@@ -11,28 +11,31 @@ window.THREE_BASE = location.protocol === "file:" ? "https://cdn.jsdelivr.net/np
 <meta name="description" content="A 2.5D pixel-art street-skating racer through Warsaw, Rzeszów, Gdańsk and Wrocław.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Barlow+Semi+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&display=swap">
 <style>
 /* Layout: the game canvas fills the screen; menus are stickers pasted over the live street. */
 :root{
-  --ink:#17162a;          /* outlines, text */
-  --ink2:#2b2946;
-  --concrete:#e4dfd2;     /* panels */
-  --concrete2:#cfc8b6;
-  --red:#e2304a;          /* biało-czerwona */
-  --tram:#f6c443;         /* tram yellow, highlights */
-  --cyan:#59d8e6;         /* boost */
+  /* art bible palette: asphalt, paper, Polish red, amber, teal */
+  --ink:#181922;          /* asphalt: outlines, text */
+  --ink2:#2c2d38;
+  --concrete:#e9dec6;     /* paper: panels */
+  --concrete2:#d6c9ad;
+  --red:#e83a43;          /* Polish red: primary actions */
+  --tram:#ffc445;         /* amber: rewards, highlights */
+  --cyan:#549dab;         /* teal: boost */
+  --teal2:#9ad6df;
   --pink:#ff4fa0;         /* paint shot */
   --ok:#4fbf6a;
   --muted:#6d6a7d;
-  --display:"Pixelify Sans","Courier New",monospace;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;   /* bold condensed italic, street-poster style */
+  --pixel:"Pixelify Sans","Courier New",monospace;
   --body:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
   --ui:1;
   color-scheme:dark;
 }
-html,body{height:100%;margin:0;background:#0d0c1a;color:var(--concrete);overflow:hidden;font-family:var(--body);font-size:calc(16px * var(--ui));-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#14151c;color:var(--concrete);overflow:hidden;font-family:var(--body);font-size:calc(16px * var(--ui));-webkit-tap-highlight-color:transparent}
 body{overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
-#app{position:fixed;inset:0;display:grid;place-items:center;background:#0d0c1a}
+#app{position:fixed;inset:0;display:grid;place-items:center;background:#14151c}
 #game,#game3d{width:min(100vw, calc(100vh * 16 / 9));aspect-ratio:16/9;height:auto;max-height:100vh;image-rendering:pixelated;image-rendering:crisp-edges;display:block;background:#000}
 #game3d{image-rendering:auto}
 #game[hidden],#game3d[hidden]{display:none}
@@ -45,8 +48,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #screens{position:fixed;inset:0;pointer-events:none;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:max(14px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-bottom, 0px))}
 .screen{position:absolute;inset:max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));pointer-events:auto;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:thin}
 .screen[hidden]{display:none!important}
-.dim{background:linear-gradient(90deg, rgba(13,12,26,.82) 0%, rgba(13,12,26,.55) 46%, rgba(13,12,26,0) 75%)}
-.full{background:rgba(13,12,26,.86);backdrop-filter:blur(2px)}
+.dim{background:linear-gradient(90deg, rgba(20,21,28,.84) 0%, rgba(20,21,28,.5) 42%, rgba(20,21,28,0) 72%)}
+.full{background:rgba(20,21,28,.88)}
 .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .head h2{font-family:var(--display);font-weight:700;font-size:calc(30px * var(--ui));margin:0;letter-spacing:.02em;color:#fff;text-shadow:3px 3px 0 var(--red)}
 .back{background:none;border:2px solid var(--concrete);border-radius:999px;padding:6px 14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.8em}
@@ -90,7 +93,7 @@ table.spec td:first-child{color:var(--muted)}
 
 /* character + customize */
 .charwrap{display:grid;grid-template-columns:minmax(200px, 300px) 1fr;gap:18px;align-items:start}
-.portrait{background:radial-gradient(circle at 50% 70%, #3a3560 0, #17162a 70%);border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;padding:10px;position:relative;overflow:hidden}
+.portrait{background:radial-gradient(circle at 50% 70%, #3c3d4a 0, #181922 70%);border:3px solid var(--ink);border-radius:8px;box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;padding:10px;position:relative;overflow:hidden}
 .portrait canvas{width:100%;max-width:216px;aspect-ratio:2/3;image-rendering:pixelated}
 .portrait .nm{position:absolute;left:10px;top:8px;font-family:var(--display);font-size:calc(30px * var(--ui));color:#fff;text-shadow:3px 3px 0 var(--red)}
 .arrows{display:flex;gap:8px;margin-top:10px}
@@ -214,6 +217,56 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
   .head h2{font-size:calc(22px * var(--ui))}
   .tb{width:54px;height:54px}
 }
+/* ---------- street-poster pass (art bible): condensed italic type, slanted plates, paper texture ---------- */
+.head h2,.portrait .nm,.card h3,.panel h3,.place,#big,.hscore,.hpos,.hspeed,.mbtn,.abtn,.logo .l1,#rotate{font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.head h2{font-size:calc(38px * var(--ui));text-shadow:3px 3px 0 var(--red)}
+.logo{transform:rotate(-4deg)}
+.logo .l1{font-size:calc(104px * var(--ui));line-height:.82;letter-spacing:-.03em;text-shadow:5px 5px 0 var(--red),10px 10px 0 var(--ink);padding:0 .08em}
+.logo::before{content:"";position:absolute;left:-14px;right:-40px;top:22%;height:56%;z-index:-1;background:var(--red);clip-path:polygon(2% 18%,100% 0,97% 88%,0 100%);opacity:.92}
+.logo{position:relative;isolation:isolate}
+.logo .l1{color:#fff;text-shadow:5px 5px 0 var(--ink)}
+.logo .l2{background:var(--concrete);color:var(--ink);font-style:italic}
+.mbtn{border-radius:3px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-right:26px;letter-spacing:.02em}
+.mbtn:hover,.mbtn:focus-visible{box-shadow:none;transform:translateX(6px);background:#fff}
+.mbtn.go{font-size:calc(30px * var(--ui));padding:10px 34px 10px 18px;clip-path:polygon(0 6%,100% 0,calc(100% - 14px) 100%,0 94%)}
+.mbtn.go:hover,.mbtn.go:focus-visible{background:#ff4a53}
+.mbtn:focus-visible{outline:none;background:var(--tram);color:var(--ink)}
+.mbtn.go:focus-visible{background:#ff4a53;color:#fff;box-shadow:inset 0 0 0 3px var(--tram)}
+.panel,.card,.portrait{border-radius:4px}
+.panel,.card,.item,.stat{background-image:radial-gradient(rgba(24,25,34,.05) 1px, transparent 1.3px);background-size:5px 5px}
+.card.sel{outline:4px solid var(--red)}
+.card.sel::after{content:"✔ CHOSEN";position:absolute;top:8px;right:-30px;transform:rotate(35deg);background:var(--red);color:#fff;font-weight:800;font-size:.72em;padding:2px 34px;letter-spacing:.08em}
+.card{position:relative}
+.chip{background:rgba(24,25,34,.88);border-color:#3a3b48;border-radius:3px}
+.tab[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.item.on{background:var(--tram)}
+.pip.on{background:var(--red)}
+#toast{border-radius:3px}
+
+/* HUD: score and position on slanted plates, speed and boost grouped bottom-left */
+#hud{text-shadow:none}
+.hscore,.hpos{position:relative;padding:6px 18px 8px 12px;background:var(--red);color:#fff;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.hscore small,.hpos .t{font-style:normal;font-weight:800;letter-spacing:.14em}
+.hscore small{background:var(--concrete);color:var(--ink);display:block;width:max-content;padding:1px 8px;margin:-2px 0 4px -4px;font-size:.38em}
+.hpos{padding:6px 12px 8px 22px;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);font-size:calc(38px * var(--ui))}
+.hpos small{font-size:.5em;opacity:.9}
+.hpos .t{font-size:.36em;opacity:.95}
+.hcombo{display:inline-block;margin-top:6px;background:var(--concrete);color:var(--ink);padding:2px 12px 3px 8px;font-style:italic;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.hcombo:empty{display:none}
+.hmap{background:rgba(24,25,34,.55);border:2px solid var(--concrete);height:6px}
+.hmap i.me{background:var(--red);border-color:#fff}
+.hbot{gap:14px}
+.hspeed{background:var(--ink);color:#fff;padding:4px 16px 6px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);font-size:calc(34px * var(--ui))}
+.hspeed small{font-style:normal;color:var(--concrete)}
+.hboost label{font-style:italic;font-weight:800;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.bar{border:2px solid var(--concrete);border-radius:2px;background:rgba(24,25,34,.6);transform:skewX(-14deg)}
+.bar i{background:linear-gradient(90deg,var(--cyan),var(--teal2))}
+.bar.on i{background:linear-gradient(90deg,var(--teal2),#fff)}
+.hshot,.hcollect{font-family:var(--body);font-weight:800;text-shadow:1px 1px 0 var(--ink)}
+#big{font-size:calc(72px * var(--ui));text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--ink)}
+#feed,#pops div{font-family:var(--body);font-weight:800;font-style:italic;text-shadow:2px 2px 0 var(--ink)}
+@media (max-width:760px){ .logo .l1{font-size:calc(52px * var(--ui))} .hpos{font-size:calc(26px * var(--ui))} .hscore{font-size:calc(20px * var(--ui))} .hspeed{font-size:calc(24px * var(--ui))} }
+@media (max-height:460px){ .logo .l1{font-size:calc(40px * var(--ui))} .mbtn.go{font-size:calc(20px * var(--ui))} }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms!important;transition:none!important} }
 .reduced *{animation-duration:.01ms!important;transition:none!important}
 </style>
@@ -668,7 +721,7 @@ function pixText(x, s, X, Y, col, sc = 1) {
 const TOD = ["dawn", "day", "sunset", "night"];
 const TOD_NAMES = { auto: "Auto (changes)", dawn: "Dawn", day: "Day", sunset: "Sunset", night: "Night" };
 const SKIES = {
-  warsaw:  [["#3a4a7e", "#d98c86", "#ffd2a2"], ["#3f7fd6", "#8fc1ef", "#e2eef4"], ["#34416e", "#d9776a", "#ffc98a"], ["#0b1226", "#1d2748", "#4a3550"]],
+  warsaw:  [["#3a4a7e", "#d98c86", "#ffd2a2"], ["#3f7fd6", "#8fc1ef", "#e2eef4"], ["#2f4a82", "#e3907e", "#ffcf96"], ["#0b1226", "#1d2748", "#4a3550"]],
   rzeszow: [["#4a5a8f", "#e6a07a", "#ffd5a0"], ["#5a9ee0", "#a8d2f0", "#f1e6c8"], ["#4a2f63", "#d9714f", "#ffc165"], ["#0e1430", "#26305a", "#5b3f4f"]],
   gdansk:  [["#3c5577", "#b8889a", "#f2c2a0"], ["#5d8fc0", "#a9c8de", "#e3ecef"], ["#2f3560", "#b5555a", "#ff9d6b"], ["#081428", "#132a4a", "#2a3f5e"]],
   wroclaw: [["#3d4870", "#a98aa6", "#f0cdb3"], ["#6a9bd1", "#b3cfe8", "#e9eef2"], ["#33305a", "#9c5a7a", "#f2a46b"], ["#0a0f22", "#1b2444", "#3a3358"]]
@@ -3150,7 +3203,7 @@ const R3 = {
     this.sky.position.copy(cam.position);
     this.fog.color.set(pal.fog); this.fog.near = 60; this.fog.far = this.q.view * SEG * W3 * 0.95;
     this.scene.background = null;
-    this.hemi.color.set(mixHex(pal.sky[1], "#ffffff", 0.35)); this.hemi.groundColor.set(mixHex(GROUND[G.city][5], "#20202a", 0.5)); this.hemi.intensity = lerp(0.95, 0.42, night);
+    this.hemi.color.set(mixHex(pal.sky[1], "#ffffff", 0.35)); this.hemi.groundColor.set(mixHex(GROUND[G.city][5], "#20202a", 0.5)); this.hemi.intensity = lerp(1.2, 0.5, night);   // a brighter fill keeps the road, props and skaters readable at golden hour
     this.sun.color.set(pal.isMoon ? "#9aa8e8" : pal.sun); this.sun.intensity = pal.isMoon ? 0.4 : lerp(1.9, 0.9, clamp((0.35 - sunH) * 2, 0, 1)) * (1 - night * 0.6);
     this.sun.color.lerp(new THREE.Color("#ffffff"), 0.45);
     const pp = this.at(pl.z, 0, 0); this.sun.position.copy(pp).addScaledVector(sunDir, 120); this.sun.target.position.copy(pp).addScaledVector(fwd, 20);
@@ -3213,11 +3266,12 @@ Object.assign(R3, {
     mesh(this.rbox(10, 4.4, 6.4, 1.8), pc, hips, 0, 0.4, 0.2);
     const legs = [-1, 1].map(side => {
       const thigh = G(); thigh.position.set(side * 2.6, 0, 0); hips.add(thigh);
-      mesh(this.caps(2.25, 7.2), pc, thigh);
+      const baggy = L.pants.kind === "cargo" || L.pants.kind === "camo" ? 1.16 : 1;   // wide skate cargos
+      mesh(this.caps(2.25 * baggy, 7.2), pc, thigh);
       if (L.pants.kind === "cargo" || L.pants.kind === "camo") mesh(this.rbox(1.2, 2.6, 2.4, 0.4), shade(pc, -0.25), thigh, side * 2, -4, 0.3, false);
       const shin = G(); shin.position.y = -6.6; thigh.add(shin);
       if (L.pants.kind === "shorts") { mesh(this.caps(1.5, 6.6), sk, shin); mesh(this.cyl(2.2, 2.3, 1.6), pc, shin, 0, 0.2, 0, false); }
-      else { mesh(this.caps(2, 6.8), pc, shin); mesh(this.cyl(2.3, 2.5, 1.6), shade(pc, -0.18), shin, 0, -5.4, 0, false); }
+      else { mesh(this.caps(2 * baggy, 6.8), pc, shin); mesh(this.cyl(2.3 * baggy, 2.5 * baggy, 1.6), shade(pc, -0.18), shin, 0, -5.4, 0, false); }
       if (L.pants.kind === "camo") for (const [y, z, c] of [[-1.5, -1.6, "#3f4a2f"], [-4, 1.7, shade(pc, -0.25)]]) mesh(this.sph(0.9, 8, 6), c, shin, 0.4, y, z, false);
       const foot = G(); foot.position.y = -6.4; shin.add(foot);
       mesh(this.rbox(3.8, 2.4, 6.4, 1), L.shoes.c, foot, 0, -0.6, -0.9);
@@ -3233,8 +3287,9 @@ Object.assign(R3, {
     if (kind === "jersey") { mesh(this.rbox(11.6, 1.6, 7.2, 0.5), L.top.c2, spine, 0, torsoH * 0.62, 0, false); }
     if (kind === "jacket") mesh(this.rbox(0.4, torsoH - 2, 7.3, 0.2), shade(topC, 0.25), spine, 0, torsoH / 2, 0, false);
     if (L.bag) {
-      mesh(this.rbox(8.4, 9, 3.8, 1.6), "#202027", spine, 0, 6.8, 5.1);
-      mesh(this.rbox(6, 4, 1.2, 0.6), "#2e2e37", spine, 0, 4.6, 7.1, false);
+      const bagC = { stary: "#c4302e", stara: "#d9962f", kuba: "#3f7f8c" }[L.char] || "#202027";   // a colour per skater, readable from behind
+      mesh(this.rbox(8.4, 9, 3.8, 1.6), bagC, spine, 0, 6.8, 5.1);
+      mesh(this.rbox(6, 4, 1.2, 0.6), shade(bagC, -0.3), spine, 0, 4.6, 7.1, false);
       for (const x of [-3, 3]) mesh(this.rbox(1, 9, 0.8, 0.3), "#18181d", spine, x, 7.2, 3.4, false);
     } else if (kind === "jersey") {
       const t = this.textTex(["10"], 64, 64, null, L.top.c2); const p = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshToonMaterial({ map: t, transparent: true, gradientMap: this.ramp })); p.position.set(0, 4.4, 3.55); spine.add(p);
@@ -3252,7 +3307,7 @@ Object.assign(R3, {
     // head
     const neck = G(); neck.position.y = torsoH + (kind === "crop" ? 2.4 : 0); spine.add(neck);
     mesh(this.cyl(1.8, 2, 2.2, 12), shade(sk, -0.15), neck, 0, 0.6, 0, false);
-    const head = G(); head.position.y = 5.8; neck.add(head);
+    const head = G(); head.position.y = 5.05; head.scale.setScalar(0.86); neck.add(head);   // a smaller head: less toy-like, more rider
     const skull = mesh(this.sph(5), sk, head); skull.scale.set(1, 1.04, 0.98);
     for (const x of [-5, 5]) mesh(this.sph(1.2, 10, 8), sk, head, x, -0.2, 0.3, false);
     for (const x of [-1.9, 1.9]) { const e = mesh(this.sph(0.95, 12, 10), "#ffffff", head, x, -0.7, -4.35, false); e.scale.set(0.9, 1.1, 0.5); const pu = mesh(this.sph(0.55, 10, 8), "#2a1d16", head, x * 1.02, -0.75, -4.75, false); pu.scale.set(1, 1.15, 0.5); mesh(this.sph(0.18, 6, 4), "#ffffff", head, x * 1.02 + 0.2, -0.45, -4.95, false); const br = mesh(this.rbox(1.8, 0.35, 0.4, 0.15), shade(L.hair, -0.25), head, x, 0.9, -4.5, false); br.rotation.z = -x * 0.08; }
@@ -4078,7 +4133,7 @@ const UI = {
       <div class="panel" style="max-width:620px">
         <h3>Jazda! Polish Streets</h3>
         <p>Game design and direction: <b>Dasz</b>.<br>Code, pixel art and music: generated in the browser by Claude for this project. Every sprite, building and song is drawn or played by code, with no image or audio files.</p>
-        <p>Fonts: Pixelify Sans and Barlow Semi Condensed (SIL Open Font Licence), via Google Fonts.</p>
+        <p>Fonts: Barlow Semi Condensed and Pixelify Sans (SIL Open Font Licence), via Google Fonts. 3D: Three.js (MIT licence), bundled in vendor/three.</p>
         <p>Shops, brands and adverts in the streets (Bociek 24/7, Pączuś, Kompot Babci) are invented for the game. Landmarks are drawn as simplified silhouettes in tribute to Warsaw, Rzeszów, Gdańsk and Wrocław.</p>
         <p class="note" style="color:#3d3a4f">Version ${VERSION} · save format ${SAVE_VERSION}</p>
       </div>`);
