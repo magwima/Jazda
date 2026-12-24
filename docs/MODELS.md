@@ -1,0 +1,84 @@
+# Your own 3D models in Jazda!
+
+The 3D view can use your Blender models instead of the built-in ones: the four skaters, and the kiosk, road barrier, tram shelter and tram. Everything else (gameplay, collisions, tricks, animation timing) stays the same. A model you don't supply keeps the built-in version.
+
+## 1. Where the files go
+
+Put the `.glb` files in `assets/models/` and list them in `assets/manifest.json`:
+
+```json
+{
+  "models3d": {
+    "skaters": {
+      "stary": "models/stary.glb",
+      "stara": "models/stara.glb",
+      "kuba": "models/kuba.glb",
+      "ola": "models/ola.glb",
+      "default": "models/skater.glb"
+    },
+    "props": {
+      "kiosk": "models/kiosk.glb",
+      "barrier": "models/barrier.glb",
+      "stop": "models/tram_shelter.glb",
+      "tram": "models/tram.glb"
+    }
+  }
+}
+```
+
+- `default` is used for any skater without their own file. List only what you have.
+- Models load over HTTP only (GitHub Pages, or `python3 -m http.server` in the game folder). If a file is missing or broken, the console says which, and the built-in version stays.
+
+## 2. Skaters
+
+**Rig.** One armature. You can skin the mesh to the bones (weights), or parent rigid parts to bones; both work. The game finds bones by name. Case, dots, spaces and underscores don't matter, and Rigify-style and Mixamo names also work.
+
+| Joint | Name to use | Also accepted |
+| --- | --- | --- |
+| Pelvis (root of the legs and spine) | `hips` | `pelvis` |
+| Upper body | `spine` | `chest`, `torso` |
+| Neck | `neck` | |
+| Head | `head` | |
+| Left thigh / shin / foot | `thigh.L`, `shin.L`, `foot.L` | `upper_leg.L`, `calf.L`, `LeftUpLeg`, `LeftLeg`, `LeftFoot` |
+| Right thigh / shin / foot | `thigh.R`, `shin.R`, `foot.R` | same with R / Right |
+| Left upper arm / forearm / hand | `upper_arm.L`, `forearm.L`, `hand.L` | `LeftArm`, `LeftForeArm`, `LeftHand` |
+| Right upper arm / forearm / hand | `upper_arm.R`, `forearm.R`, `hand.R` | same with R / Right |
+| Skateboard (optional) | `board` | `skateboard`, `deck` |
+
+The legs (hips, thighs, shins, feet) are required. Arms, neck, head and board are optional: missing ones simply stay in their rest pose.
+
+**Hierarchy.** hips → spine → neck → head; hips → thigh → shin → foot; spine → upper arm → forearm → hand. Extra bones (fingers, a backpack, a cap, hair, a chain) are fine: they ride along with their parent.
+
+**Rest pose.** Anything works: A-pose, T-pose or arms down. The game measures each bone's direction and corrects for it. Keep the legs straight and the feet flat at the rest pose.
+
+**Size and facing.** Model at real size (about 1.6 to 1.9 m, feet on the ground at Z = 0 in Blender). The character faces Blender's **-Y** (the Front view, numpad 1), with its left hand on +X. The game scales the model so its leg length matches the game's, and puts the hips where the game expects them.
+
+**Skateboard.** If the rig has a `board` bone, your board is used and flipped during tricks. Without one, the built-in board stays under your skater's feet.
+
+**Materials.** Principled BSDF with a base-colour texture exports cleanly. Flat colours with a little texture painting suit the game's cel-shaded, ink-outlined look best. Avoid heavy glossy or metal settings on cloth.
+
+**Polygon budget.** About 5,000 to 15,000 triangles per skater, and one or two 1024 × 1024 textures. Four skaters are on screen at once, including on phones.
+
+## 3. Props
+
+The front of each prop faces Blender's **-Y** (Front view). The base sits on the ground at Z = 0, centred on X. The game scales each prop to the width of the footprint it uses, keeping your proportions:
+
+| Prop | Key | Width the game fits it to | Notes |
+| --- | --- | --- | --- |
+| Street kiosk | `kiosk` | 12 m | A gameplay obstacle; the hitbox stays the game's own. Front = the side with the sign and window |
+| Road barrier | `barrier` | 7.6 m | A gameplay obstacle, jumped over. Keep it low (about 3 m tall at that width) |
+| Tram shelter | `stop` | 4.2 m deep (X) | Model it for the right-hand pavement, with the back wall on +X and the open side towards -X (the road). The game mirrors it for the left side, so writing on it will appear mirrored there |
+| Tram | `tram` | 8.2 m wide | Its length is stretched to the tram's length in the game. Front (windscreen, destination display) on -Y; you see its rear while you ride behind it |
+
+## 4. Export from Blender
+
+File → Export → glTF 2.0 (.glb), with:
+
+- **Format:** glTF Binary (.glb)
+- **Include:** Selected Objects (select the armature and its meshes); Custom Properties off
+- **Transform:** +Y Up **on**
+- **Data:** Mesh with UVs, Normals, Materials; Apply Modifiers on; Skinning on for rigged characters
+- **Animation:** off. The game animates the bones itself
+- **Compression:** off (keeps loading simple)
+
+Then add the file to `assets/manifest.json` and reload the game. To check a rig before exporting, compare your bone names with the table above.

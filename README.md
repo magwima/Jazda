@@ -62,6 +62,8 @@ Every asset is optional. To replace generated art or music, add an `assets` fold
 - **Voice lines:** short mono clips named `go`, `trick`, `crash`, `hit`, `win` and `lose`.
 - **Backgrounds** (`<city>_sky.png`, `_far.png`, `_near.png`): 800 × 225 px.
 
+- **3D models (GLB):** your own Blender skaters and props (kiosk, barrier, tram shelter, tram) for the 3D view, under `"models3d"`. Bone names, sizes and export settings are in `docs/MODELS.md`.
+
 Character ids are `stary`, `stara`, `kuba` and `ola`. City ids are `warsaw`, `rzeszow`, `gdansk` and `wroclaw`. The full asset list, with naming rules, is in the design pack.
 
 ## Code layout (inside `index.html`)

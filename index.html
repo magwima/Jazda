@@ -2874,7 +2874,7 @@ const R3 = {
       const [ec, rp, ub, op, bu, rb, ps, sp] = await Promise.all(["postprocessing/EffectComposer.js", "postprocessing/RenderPass.js", "postprocessing/UnrealBloomPass.js", "postprocessing/OutputPass.js", "utils/BufferGeometryUtils.js", "geometries/RoundedBoxGeometry.js", "postprocessing/Pass.js", "postprocessing/ShaderPass.js"].map(f => import(THREE_BASE + "examples/jsm/" + f)));
       T3 = { ...THREE, EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass, OutputPass: op.OutputPass, merge: bu.mergeGeometries, RoundedBoxGeometry: rb.RoundedBoxGeometry, Pass: ps.Pass, FullScreenQuad: ps.FullScreenQuad, ShaderPass: sp.ShaderPass };
     };
-    load().then(() => { this.init(); this.state = "ready"; if (S.opt.gfx === "3d") this.activate(true); })
+    load().then(() => { this.init(); this.state = "ready"; if (S.opt.gfx === "3d") this.activate(true); this.loadModels(); })
       .catch(e => { console.error(e); this.state = "failed"; if (this.cv) this.cv.hidden = true; Render.cv.hidden = false; UI.toast("3D couldn't start on this device, so you're seeing the HD view.", 4); });
   },
   activate(on) {
@@ -3506,8 +3506,9 @@ Object.assign(R3, {
     if (!this.skin3) this.skin3 = new Map();
     for (const s of G.all) {
       let m = this.skin3.get(s);
-      if (!m || m.lookKey !== s.look.key) { if (m) { this.scene.remove(m.root); this.scene.remove(m.blob); } m = this.makeSkater(s); m.lookKey = s.look.key; this.skin3.set(s, m); this.scene.add(m.root); this.scene.add(m.blob); }
+      if (!m || m.lookKey !== s.look.key) { if (m) { this.scene.remove(m.root); this.scene.remove(m.blob); } m = this.makeSkater(s); m.lookKey = s.look.key; this.skin3.set(s, m); this.scene.add(m.root); this.scene.add(m.blob); if (this.models) this.attachSkaterModel(s, m); }
       this.poseSkater(s, m, G, dt, night);
+      if (m.model && m.root.visible) this.retarget(m);
     }
   },
   poseSkater(s, m, G, dt, night) {
@@ -3584,6 +3585,105 @@ Object.assign(R3, {
       m.tag.visible = !behind && d > 1 && d < 28 && s.aimT <= 0; m.tag.position.set(0, 9.6, 0);
       m.warn.visible = !behind && s.aimT > 0 && Math.floor(s.aimT * 12) % 2 === 0; m.warn.position.set(0, 10, 0);
     }
+  }
+});
+
+/* ---------- your own 3D models (GLB) for skaters and props, listed in assets/manifest.json under "models3d" ----------
+   Skaters: the game's own joints keep doing all the posing (rides, tricks, grinds, bails); each frame their rotations are
+   copied onto your model's bones, matched by name. Any rest pose works (A-pose, T-pose, arms down): a per-bone correction
+   is measured at load time from the bone directions. Props are fitted to the footprint the game uses. See docs/MODELS.md. */
+Object.assign(R3, {
+  JOINTS: { hips: ["hips", "pelvis"], spine: ["spine", "chest", "torso", "spine1", "spine2"], neck: ["neck"], head: ["head"],
+    thighL: ["thighl", "upperlegl", "leftupleg", "thighleft", "lthigh"], shinL: ["shinl", "lowerlegl", "calfl", "leftleg", "shinleft", "lshin"], footL: ["footl", "leftfoot", "footleft", "lfoot"],
+    thighR: ["thighr", "upperlegr", "rightupleg", "thighright", "rthigh"], shinR: ["shinr", "lowerlegr", "calfr", "rightleg", "shinright", "rshin"], footR: ["footr", "rightfoot", "footright", "rfoot"],
+    upperArmL: ["upperarml", "arml", "leftarm", "upperarmleft", "luparm"], forearmL: ["forearml", "lowerarml", "leftforearm", "forearmleft", "lforearm"], handL: ["handl", "lefthand", "handleft", "lhand"],
+    upperArmR: ["upperarmr", "armr", "rightarm", "upperarmright", "ruparm"], forearmR: ["forearmr", "lowerarmr", "rightforearm", "forearmright", "rforearm"], handR: ["handr", "righthand", "handright", "rhand"],
+    board: ["board", "skateboard", "deck"] },
+  CHILD: { hips: "spine", spine: "neck", neck: "head", thighL: "shinL", shinL: "footL", thighR: "shinR", shinR: "footR", upperArmL: "forearmL", forearmL: "handL", upperArmR: "forearmR", forearmR: "handR" },
+  PARENT_R: { head: "neck", footL: "shinL", footR: "shinR", handL: "forearmL", handR: "forearmR" },
+  async loadModels() {
+    const list = Assets.models3d; if (!list || this.state !== "ready" || this._modelsLoading) return;
+    this._modelsLoading = true;
+    try {
+      const [{ GLTFLoader }, SU] = await Promise.all([import(THREE_BASE + "examples/jsm/loaders/GLTFLoader.js"), import(THREE_BASE + "examples/jsm/utils/SkeletonUtils.js")]);
+      this.SU = SU; const loader = new GLTFLoader(), out = { skaters: {}, props: {} };
+      const one = async (url) => { try { const g = await loader.loadAsync("assets/" + url); return g.scene; } catch (e) { console.warn("3D model failed to load:", url, e); return null; } };
+      for (const group of ["skaters", "props"]) for (const [k, url] of Object.entries(list[group] || {})) { const sc = await one(url); if (sc) out[group][k] = sc; }
+      this.models = out;
+      // rebuild skaters and the street with the new models
+      if (this.skin3) for (const [, mm] of this.skin3) { this.scene.remove(mm.root); this.scene.remove(mm.blob); }
+      this.skin3 = new Map(); this.T = null;
+    } finally { this._modelsLoading = false; }
+  },
+  norm(n) { return String(n || "").toLowerCase().replace(/^mixamorig[:_]?/, "").replace(/[^a-z0-9]/g, ""); },
+  findJoints(obj) {
+    const byName = new Map(); obj.traverse(o => { const k = this.norm(o.name); if (k && !byName.has(k)) byName.set(k, o); });
+    const out = {}; for (const [j, names] of Object.entries(this.JOINTS)) for (const n of names) { const o = byName.get(n); if (o) { out[j] = o; break; } }
+    return out;
+  },
+  /** Replace a skater's built-in body with the GLB model (if one is listed for this character, or a "default"). */
+  attachSkaterModel(s, m) {
+    const src = this.models && (this.models.skaters[s.char] || this.models.skaters.default); if (!src) return;
+    const THREE = T3, model = this.SU.clone(src), J = this.findJoints(model);
+    if (!J.hips || !J.thighL || !J.shinL || !J.footL || !J.thighR || !J.shinR || !J.footR) { console.warn("Skater model is missing leg bones (see docs/MODELS.md)"); return; }
+    const ours = { hips: m.hips, spine: m.spine, neck: m.neck, head: m.head, board: m.board };
+    for (const lg of m.legs) { const sd = lg.side < 0 ? "L" : "R"; ours["thigh" + sd] = lg.thigh; ours["shin" + sd] = lg.shin; ours["foot" + sd] = lg.foot; }
+    for (const ar of m.arms) { const sd = ar.side < 0 ? "L" : "R"; ours["upperArm" + sd] = ar.sh; ours["forearm" + sd] = ar.fore; ours["hand" + sd] = ar.hand; }
+    const root = m.root; root.updateMatrixWorld(true);
+    const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rootQinv = new THREE.Quaternion().setFromRotationMatrix(root.matrixWorld).invert();
+    const lpos = o => o.getWorldPosition(new THREE.Vector3()).applyMatrix4(rootInv), lq = o => rootQinv.clone().multiply(o.getWorldQuaternion(new THREE.Quaternion()));
+    // scale by leg length, face the model forward (glTF +Z front -> the game's -Z), line its hips up with ours
+    model.rotation.y = Math.PI; root.add(model); model.updateMatrixWorld(true);
+    const leg = (a, b, c) => lpos(a).distanceTo(lpos(b)) + lpos(b).distanceTo(lpos(c));
+    const k = leg(ours.thighL, ours.shinL, ours.footL) / Math.max(1e-4, leg(J.thighL, J.shinL, J.footL)); model.scale.setScalar(k); model.updateMatrixWorld(true);
+    model.position.add(lpos(ours.hips).sub(lpos(J.hips))); model.updateMatrixWorld(true);
+    // rest data and per-bone corrections (from the model's rest pose to the game's)
+    const map = [], R = {};
+    for (const j of Object.keys(J)) {
+      if (!ours[j]) continue;
+      let corr = new THREE.Quaternion();
+      const c = this.CHILD[j];
+      if (c && J[c] && ours[c]) { const dm = lpos(J[c]).sub(lpos(J[j])).normalize(), dg = lpos(ours[c]).sub(lpos(ours[j])).normalize(); if (dm.lengthSq() > 0.5 && dg.lengthSq() > 0.5) corr.setFromUnitVectors(dm, dg); }
+      R[j] = corr;
+    }
+    for (const [j, p] of Object.entries(this.PARENT_R)) if (J[j] && R[p]) R[j] = R[p].clone();
+    for (const j of Object.keys(R)) {
+      let depth = 0; for (let o = J[j]; o && o !== model; o = o.parent) depth++;
+      map.push({ j, node: J[j], our: ours[j], depth, ourRest: lq(ours[j]), nodeRest: R[j].clone().multiply(lq(J[j])), ourRestPos: lpos(ours[j]), nodeRestPos: lpos(J[j]), movePos: j === "hips" || j === "board" });
+    }
+    map.sort((a, b) => a.depth - b.depth);
+    // hide the built-in body (and the built-in board if the model brings its own), keep the spray can
+    const keep = new Set(); m.can.traverse(o => keep.add(o));
+    m.rig.traverse(o => { if (!o.isMesh || keep.has(o)) return; let inBoard = false; for (let p = o; p; p = p.parent) if (p === m.board) inBoard = true; if (!inBoard || J.board) o.visible = false; });
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = Array.isArray(o.material) ? o.material.map(x => x.clone()) : o.material.clone(); for (const mt of [].concat(o.material)) { if (!mt.emissive) mt.emissive = new THREE.Color(0); m.mats.push(mt); } } } });
+    m.model = { model, map };
+  },
+  /** Copy the game's pose onto the model's bones (world-space deltas, so bone axes don't matter). */
+  retarget(m) {
+    const THREE = T3, root = m.root; root.updateMatrixWorld(true);
+    const rootInv = this._ri || (this._ri = new THREE.Matrix4()); rootInv.copy(root.matrixWorld).invert();
+    const rq = (this._rq || (this._rq = new THREE.Quaternion())).setFromRotationMatrix(root.matrixWorld).invert();
+    const q = new THREE.Quaternion(), pq = new THREE.Quaternion(), d = new THREE.Quaternion(), v = new THREE.Vector3();
+    for (const e of m.model.map) {
+      e.our.getWorldQuaternion(q); q.premultiply(rq);                       // our joint, root-local
+      d.copy(e.ourRest).invert().premultiply(q);                            // delta from rest
+      const target = d.multiply(e.nodeRest);                                // root-local target for the bone
+      e.node.parent.getWorldQuaternion(pq); pq.premultiply(rq);
+      e.node.quaternion.copy(pq.invert().multiply(target));
+      if (e.movePos) { e.our.getWorldPosition(v).applyMatrix4(rootInv).sub(e.ourRestPos).add(e.nodeRestPos); root.localToWorld(v); e.node.parent.worldToLocal(v); e.node.position.copy(v); }
+      e.node.updateMatrixWorld(true);
+    }
+  },
+  /** A prop model fitted to the game's footprint: w (across), h (up), d (along the road); bottom centred on the origin. */
+  propModel(kind, w, h, d, stretchD = false, turn = false) {
+    const src = this.models && this.models.props[kind]; if (!src) return null;
+    // your model's front (glTF +Z, Blender -Y "Front") faces oncoming skaters; trams drive away from you, so they are turned round
+    const THREE = T3, g = new THREE.Group(), m = this.SU.clone(src); m.rotation.y = turn ? Math.PI : 0; g.add(m); g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), k = w / Math.max(1e-4, size.x);
+    m.scale.set(k, k, stretchD ? d / Math.max(1e-4, size.z) : k); g.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
+    m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+    return g;
   }
 });
 
@@ -3682,7 +3782,7 @@ Object.assign(R3, {
       const THREE = T3, parts = [], r = RNG(variant * 31 + 7), lc = city === "rzeszow" ? ["#6a8a3a", "#88a848", "#4f6e2c"] : ["#3f7a4a", "#5a9a5a", "#2f5f3a"];
       const colorize = (geo, hex) => { const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); geo.setAttribute("color", new THREE.BufferAttribute(a, 3)); return geo; };
       const trunk = new THREE.CylinderGeometry(0.35, 0.55, 6, 8); trunk.translate(0, 3, 0); parts.push(colorize(trunk.toNonIndexed(), "#5a4028"));
-      for (let i = 0; i < 9; i++) { const s = r.range(1.6, 2.6), b = new THREE.IcosahedronGeometry(s, 1); b.translate(r.range(-2, 2), 6.2 + r.range(0, 3.2), r.range(-2, 2)); parts.push(colorize(b.toNonIndexed(), lc[i % 3])); }
+      for (let i = 0; i < 9; i++) { const s = r.range(1.6, 2.6), b = new THREE.IcosahedronGeometry(s, 1); b.translate(r.range(-2, 2), 6.2 + r.range(0, 3.2), r.range(-2, 2)); parts.push(colorize(b.index ? b.toNonIndexed() : b, lc[i % 3])); }
       for (const p of parts) { p.deleteAttribute("uv"); }
       const g = T3.merge(parts); g.computeVertexNormals(); return g;
     });
@@ -3691,6 +3791,7 @@ Object.assign(R3, {
   makeStop(sp) {
     // a Warsaw tram shelter: steel frame, glass back and side, a lit poster panel, bench, bin and the blue tram-stop sign
     const THREE = T3, g = new THREE.Group(), side = sp.x < 0 ? -1 : 1, frame = "#2a2d35";
+    const own = this.propModel("stop", 4.2, 0, 0); if (own) { if (side < 0) own.scale.x = -1; g.add(own); return this.place(g, sp.z, Math.sign(sp.x) * 1.38, 18); }
     const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, typeof mat === "string" ? this.toon(mat) : mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
     add(this.rbox(3.8, 0.35, 8.4, 0.12), frame, side * 0.2, 5.2, 0); add(this.rbox(3.6, 0.12, 8.2, 0.05), "#e9dec6", side * 0.2, 5, 0);
     for (const z of [-4, 4]) for (const x of [-1.6, 1.6]) add(this.rbox(0.18, 5.1, 0.18, 0.06), frame, side * 0.2 + x, 2.55, z);
@@ -3703,17 +3804,17 @@ Object.assign(R3, {
     px2.fillStyle = "#c4302e"; px2.beginPath(); px2.moveTo(0, 150); px2.lineTo(128, 120); px2.lineTo(128, 140); px2.lineTo(0, 170); px2.fill();
     px2.fillStyle = "#b8282f"; const cx0 = 64; px2.fillRect(cx0 - 26, 112, 52, 30); px2.fillRect(cx0 - 18, 88, 36, 30); px2.fillRect(cx0 - 12, 66, 24, 30); px2.fillRect(cx0 - 7, 48, 14, 30); px2.fillRect(cx0 - 2, 22, 4, 30);
     px2.fillStyle = "#181922"; px2.font = `800 italic 22px ${HDFONT}`; px2.textAlign = "center"; px2.fillText("WARSZAWA", 64, 186);
-    const poster = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(pm.c) })); poster.scale.set(2.4, 3.6, 1); poster.position.set(side * 0.2, 2.9, -4.36); poster.rotation.y = Math.PI; g.add(poster);   // faces oncoming skaters
-    add(this.rbox(2.8, 4, 0.3, 0.08), frame, side * 0.2, 2.9, -4.15);
-    const glow = this.glowSprite("#ffe2b0", 4.5, 0.35); glow.position.set(side * 0.2, 2.9, -4.6); g.add(glow);
+    const poster = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(pm.c) })); poster.scale.set(2.4, 3.6, 1); poster.position.set(side * 0.2, 2.9, 4.32); g.add(poster);   // +Z faces oncoming skaters
+    add(this.rbox(2.8, 4, 0.3, 0.08), frame, side * 0.2, 2.9, 4.08);
+    const glow = this.glowSprite("#ffe2b0", 4.5, 0.35); glow.position.set(side * 0.2, 2.9, 4.6); g.add(glow);
     add(this.rbox(1.1, 0.22, 5, 0.08), "#9a6a3e", side * 1.2, 1.3, -0.6); add(this.rbox(0.25, 1, 4.6, 0.06), "#9a6a3e", side * 1.6, 1.85, -0.6);
     for (const z of [-2.6, 1.4]) add(this.rbox(0.9, 1.25, 0.15, 0.05), frame, side * 1.2, 0.65, z);
     add(this.cyl(0.55, 0.5, 1.6, 12), "#3a5a4a", side * -1.2, 0.8, -3.4);
     // sign pole: blue square, white tram pictogram
     const sm = mk(64, 64), sx = sm.x; sx.fillStyle = "#1f5fae"; sx.fillRect(0, 0, 64, 64); sx.fillStyle = "#ffffff"; sx.fillRect(4, 4, 56, 56); sx.fillStyle = "#1f5fae"; sx.fillRect(8, 8, 48, 48);
     sx.fillStyle = "#ffffff"; sx.fillRect(16, 22, 32, 20); sx.fillStyle = "#1f5fae"; sx.fillRect(19, 25, 8, 7); sx.fillRect(29, 25, 8, 7); sx.fillRect(39, 25, 6, 7); sx.fillStyle = "#ffffff"; sx.fillRect(31, 14, 2, 8); sx.fillRect(25, 13, 14, 2); sx.fillRect(20, 44, 5, 4); sx.fillRect(39, 44, 5, 4);
-    add(this.cyl(0.1, 0.1, 6.6, 6), "#8a8e96", side * -1.6, 3.3, -4.8);
-    const sign = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(sm.c), side: THREE.DoubleSide })); sign.scale.set(1.3, 1.3, 1); sign.position.set(side * -1.6, 6.2, -4.86); sign.rotation.y = Math.PI; g.add(sign);
+    add(this.cyl(0.1, 0.1, 6.6, 6), "#8a8e96", side * -1.6, 3.3, 4.8);
+    const sign = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(sm.c), side: THREE.DoubleSide })); sign.scale.set(1.3, 1.3, 1); sign.position.set(side * -1.6, 6.2, 4.86); g.add(sign);
     return this.place(g, sp.z, Math.sign(sp.x) * 1.38, 18);
   },
   makeCrane(sp) {
@@ -3747,6 +3848,8 @@ Object.assign(R3, {
   makeObstacle(o) {
     const THREE = T3, g = new THREE.Group(), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, typeof mat === "string" ? this.toon(mat) : mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
     const t = o.type;
+    const own = (t === "kiosk" || t === "barrier") && this.propModel(t, t === "kiosk" ? 12 : 7.6, 0, 0);
+    if (own) { g.add(own); return this.place(g, 0, 0); }
     if (t === "bin") { add(this.cyl(1.1, 1, 3.2, 14), "#3f6b4a", 0, 1.6, 0); add(this.cyl(1.25, 1.25, 0.4, 14), "#2f4f37", 0, 3.3, 0); for (const y of [1.2, 2.2]) add(this.cyl(1.12, 1.12, 0.12, 14), "#5d8a68", 0, y, 0); }
     else if (t === "cone") { add(this.cyl(0.18, 1, 2.8, 16), "#ff7a2a", 0, 1.6, 0); add(this.cyl(0.62, 0.78, 0.5, 16), "#f4f1ea", 0, 1.7, 0); add(this.rbox(2.2, 0.3, 2.2, 0.1), "#2a2a2a", 0, 0.15, 0); }
     else if (t === "barrier") {
@@ -3845,6 +3948,7 @@ Object.assign(R3, {
   makeTram(tr) {
     // a modern low-floor tram in Warsaw yellow and red: window band, doors, sloped windscreen with a destination display, pantograph
     const THREE = T3, g = new THREE.Group(), [c1, c2] = tr.color, L = tr.len * W3;
+    const own = this.propModel("tram", 8.2, 0, L + 5, true, true); if (own) { g.add(own); g.userData.L = L; return g; }
     const side = mk(1024, 128), x = side.x; x.fillStyle = c1; x.fillRect(0, 0, 1024, 128); x.fillStyle = c2; x.fillRect(0, 88, 1024, 40); x.fillStyle = shade(c2, -0.2); x.fillRect(0, 86, 1024, 3);
     x.fillStyle = "#1f2a38"; x.fillRect(0, 22, 1024, 50);
     for (let i = 0; i < 16; i++) { const wx = 8 + i * 64; x.fillStyle = "rgba(160,190,215,.35)"; x.fillRect(wx + 4, 26, 26, 8); x.fillStyle = c1; x.fillRect(wx + 58, 22, 6, 50); }
@@ -4096,7 +4200,7 @@ const Audio2 = {
 };
 
 /* Optional assets (GitHub version): assets/manifest.json overrides generated art/music */
-const Assets = { music: {}, vo: {}, chars: {}, bg: {} };
+const Assets = { music: {}, vo: {}, chars: {}, bg: {}, models3d: null };
 async function loadAssets() {
   if (!SITE_MODE) return;
   try {
@@ -4108,6 +4212,7 @@ async function loadAssets() {
     const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
     for (const [ch, o] of Object.entries(m.chars || {})) { Assets.chars[ch] = {}; for (const [kind, f] of Object.entries(o)) { try { Assets.chars[ch][kind] = await loadImg(base + f); } catch (e) {} } }
     for (const [city, o] of Object.entries(m.bg || {})) for (const [kind, f] of Object.entries(o)) { try { const img = await loadImg(base + f); const art = cityArt(city); if (kind === "far") { art.sky.far = img; art.sky.farN = img; } if (kind === "near") { art.sky.near = img; art.sky.nearN = img; } if (kind === "sky") art.skyImg = img; } catch (e) {} }
+    if (m.models3d) { Assets.models3d = m.models3d; R3.loadModels(); }   // your own 3D models (GLB) for skaters and props
     skaterCache.clear();
   } catch (e) { /* no assets: generated versions stay */ }
 }
