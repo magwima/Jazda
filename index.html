@@ -3289,9 +3289,10 @@ const R3 = {
     const sf = clamp(pl.speed / pl.baseMax, 0, 1.5);
     this.camLat = lerp(this.camLat ?? pl.x, pl.x * 0.78, 1 - Math.exp(-dt * 5));
     this.camH = lerp(this.camH ?? 0, Math.max(0, pl.y) * 0.7, 1 - Math.exp(-dt * 4));
-    const back = 1950 + (pl.boosting ? 300 : 0) + sf * 200 + this.camH * 0.5, camZ = pl.z - back;
-    const cam = this.camera, cp = this.at(camZ, this.camLat, 1180 + this.camH);
-    const look = this.at(pl.z + 2600, this.camLat * 0.55, 200 + this.camH * 0.7);
+    const back = 1800 + (pl.boosting ? 300 : 0) + sf * 200 + this.camH * 0.5, camZ = pl.z - back;
+    // a lower, more cinematic chase camera (like the concept art), still high enough to read obstacles ahead
+    const cam = this.camera, cp = this.at(camZ, this.camLat, 960 + this.camH);
+    const look = this.at(pl.z + 2600, this.camLat * 0.55, 330 + this.camH * 0.7);
     const sh = S.opt.reduced ? 0 : G.shake; if (sh) { cp.x += rnd(-1, 1) * sh * 0.6; cp.y += rnd(-1, 1) * sh * 0.5; }
     cam.position.copy(cp); cam.lookAt(look);
     const fov = 58 + (S.opt.reduced ? 0 : clamp(sf - 0.9, 0, 0.5) * 14 + (pl.boosting ? 6 : 0));
