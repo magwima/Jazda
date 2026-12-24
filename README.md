@@ -1,14 +1,18 @@
 # Jazda! Polish Streets
 
-A street-skating racer through Warsaw, Rzeszów, Gdańsk and Wrocław. Play it in real 3D (the default), in smooth 2.5D HD, or in the original pixel-art style. It is one HTML file: no build step, no server, no paid libraries. The 3D view loads the free Three.js library from a CDN when it's used. All the art and music is generated in code.
+A street-skating racer through Warsaw, Rzeszów, Gdańsk and Wrocław. Play it in real 3D (the default), in smooth 2.5D HD, or in the original pixel-art style. It is one HTML file plus a bundled copy of the free Three.js library in `vendor/three`: no build step, no server, no paid libraries. All the art and music is generated in code.
 
 ## Play it on GitHub Pages
 
-1. Create a new repository (for example `jazda`) and upload `index.html`, `README.md` and `.nojekyll`.
+1. Create a new repository (for example `jazda`) and upload `index.html`, `README.md`, `.nojekyll` and the `vendor` folder.
 2. Go to **Settings → Pages**. Under **Source**, choose **Deploy from a branch**, then pick **main** and **/(root)**, and click **Save**.
 3. After a minute or two the game is live at `https://<your-username>.github.io/jazda/`.
 
 To play it on your own computer, open `index.html` in Chrome, Edge, Firefox or Safari. Optional asset files only load when the game is served over HTTP (GitHub Pages, or `python3 -m http.server` in this folder).
+
+## Look
+
+Art direction lives in `docs/ART_BIBLE.md`: a stylised Polish street-skate racer with street-poster UI. Palette: asphalt `#181922`, paper `#E9DEC6`, Polish red `#E83A43`, amber `#FFC445`, teal `#549DAB`. Warsaw starts at golden hour (cream tenements, socialist blocks, red kiosks, bollards and flower planters) and rolls into night during a race. Every asset and its licence is listed in `docs/ASSETS.md`.
 
 ## Controls
 
@@ -35,7 +39,7 @@ To play it on your own computer, open `index.html` in Chrome, Edge, Firefox or S
 - **Collectibles:** 20 hidden items, 5 per city (mermaid badges, golden pączki, seagulls and gnomes).
 - **Saving:** auto-saves to `localStorage` with a versioned format, plus JSON export and import.
 - **Accessibility:** colourblind mode (shapes and outlines, not only colour), three text sizes, reduced motion, subtitles for every voice line, remappable keys and full keyboard menus.
-- **3D view (default):** a chase camera behind your skater on real curved, hilly streets built from the same track: buildings with detailed facades, trees, lamps, bridges with steel arches, harbour water and cranes, trams, kiosks and obstacles in 3D, cartoon skaters with animated tricks, shadows, bloom, day/night, rain and snow, and a gently rolling world. If 3D can't start (no WebGL or no connection), the game uses the HD view.
+- **3D view (default):** a chase camera behind your skater on real curved, hilly streets built from the same track: buildings with detailed facades, trees, lamps, bridges with steel arches, harbour water and cranes, trams, kiosks and obstacles in 3D, cartoon skaters with animated tricks, shadows, bloom, day/night, rain and snow, and a gently rolling world. Three.js ships with the game, so 3D no longer needs a CDN; if the device has no WebGL, the game says so and uses the HD view.
 - **Graphics style:** HD draws the world at full screen resolution. The skaters, buildings, trees and billboards are redrawn as detailed smooth art (shaded clothes, faces, hair, window frames, cornices, balconies, brickwork, lit rooms at night); other sprites are smoothly upscaled. It also adds soft shadows, layered clouds, street-lamp light pools, wet-road reflections, bloom and detailed asphalt. Pixel switches back to the original 400 × 225 look. Change it in Options → Graphics → Style (3D, HD or Pixel).
 - **Performance:** Auto quality drops to Medium or Low when the frame rate falls, then steps back up.
 

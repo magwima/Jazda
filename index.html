@@ -265,6 +265,7 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
 .hshot,.hcollect{font-family:var(--body);font-weight:800;text-shadow:1px 1px 0 var(--ink)}
 #big{font-size:calc(72px * var(--ui));text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--ink)}
 #feed,#pops div{font-family:var(--body);font-weight:800;font-style:italic;text-shadow:2px 2px 0 var(--ink)}
+.panel .place{color:var(--ink);text-shadow:4px 4px 0 var(--red)} .panel .place small{color:var(--red)}
 @media (max-width:760px){ .logo .l1{font-size:calc(52px * var(--ui))} .hpos{font-size:calc(26px * var(--ui))} .hscore{font-size:calc(20px * var(--ui))} .hspeed{font-size:calc(24px * var(--ui))} }
 @media (max-height:460px){ .logo .l1{font-size:calc(40px * var(--ui))} .mbtn.go{font-size:calc(20px * var(--ui))} }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms!important;transition:none!important} }
@@ -3092,14 +3093,15 @@ const R3 = {
       if (i % 46 < 6 && !busy(i, side)) for (const f of [0.15, 0.65]) { const p = this.at((i + f) * SEG, side * 1.15, 18); q.setFromAxisAngle(up, -p.h); m4.compose(p, q, one); bol.push(m4.clone()); }
       else if (r < 7 && !busy(i, side)) { const p = this.at((i + 0.5) * SEG, side * 1.5, 18); q.setFromAxisAngle(up, -p.h); m4.compose(p, q, one); pla.push(m4.clone()); }
     }
-    const inst = (geo, mat, list) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((x, k) => m.setMatrixAt(k, x)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; add(m); };
+    // chunks of ~24 instances, each with its own bounds, so pieces behind the camera or past the view distance are skipped
+    const inst = (geo, mat, list) => { for (let c = 0; c < list.length; c += 24) { const part = list.slice(c, c + 24), m = new THREE.InstancedMesh(geo, mat, part.length); part.forEach((x, k) => m.setMatrixAt(k, x)); m.computeBoundingSphere(); m.castShadow = true; m.receiveShadow = true; add(m); } };
     const colorize = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) a.set([c.r, c.g, c.b], k * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; };
-    const bolGeo = this.geo("bollard", () => T3.merge([colorize(new THREE.CylinderGeometry(0.22, 0.26, 2.2, 10).translate(0, 1.1, 0), "#24262c"), colorize(new THREE.SphereGeometry(0.24, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 2.2, 0), "#24262c"), colorize(new THREE.CylinderGeometry(0.235, 0.235, 0.22, 10).translate(0, 1.75, 0), "#d8d4c8")]));
+    const bolGeo = this.geo("bollard", () => T3.merge([colorize(new THREE.CylinderGeometry(0.22, 0.26, 2.2, 8, 1, true).translate(0, 1.1, 0), "#24262c"), colorize(new THREE.ConeGeometry(0.23, 0.3, 8, 1, true).translate(0, 2.35, 0), "#24262c"), colorize(new THREE.CylinderGeometry(0.235, 0.235, 0.22, 8, 1, true).translate(0, 1.75, 0), "#d8d4c8")]));
     const plaGeo = this.geo("planter", () => {
-      const parts = [colorize(new T3.RoundedBoxGeometry(3.4, 1.7, 2.2, 2, 0.12).translate(0, 0.85, 0), "#b8b2a6"), colorize(new THREE.BoxGeometry(3.1, 0.2, 1.9).translate(0, 1.72, 0), "#4a3a2a")];
+      const parts = [colorize(new THREE.BoxGeometry(3.4, 1.7, 2.2).translate(0, 0.85, 0), "#b8b2a6"), colorize(new THREE.BoxGeometry(3.1, 0.2, 1.9).translate(0, 1.72, 0), "#4a3a2a")];
       const rr = RNG(808), cols = ["#e88aa8", "#f2b8c8", "#d85a7a", "#ffffff", "#e8a0c0"];
-      for (let k = 0; k < 10; k++) parts.push(colorize(new THREE.IcosahedronGeometry(0.42 + rr() * 0.2, 0).translate(rr.range(-1.3, 1.3), 2.05 + rr() * 0.35, rr.range(-0.7, 0.7)), cols[k % 5]));
-      for (let k = 0; k < 6; k++) parts.push(colorize(new THREE.IcosahedronGeometry(0.5, 0).translate(rr.range(-1.4, 1.4), 1.85, rr.range(-0.8, 0.8)), "#4f7a3c"));
+      for (let k = 0; k < 7; k++) parts.push(colorize(new THREE.OctahedronGeometry(0.5 + rr() * 0.2, 0).translate(rr.range(-1.3, 1.3), 2.05 + rr() * 0.35, rr.range(-0.7, 0.7)), cols[k % 5]));
+      for (let k = 0; k < 4; k++) parts.push(colorize(new THREE.OctahedronGeometry(0.6, 0).translate(rr.range(-1.4, 1.4), 1.85, rr.range(-0.8, 0.8)), "#4f7a3c"));
       const g = T3.merge(parts); g.computeVertexNormals(); return g;
     });
     const vm = this.toon("#ffffff", { vertexColors: true });
@@ -3981,7 +3983,7 @@ const UI = {
         <div class="panel">
           <h3>${esc(ch.name)}</h3><p style="margin:0 0 8px">${esc(ch.tag)}</p>
           <p class="note" style="color:#3d3a4f">Every skater has the same speed. Boards and skills change how you ride. The three you don't pick become your rivals.</p>
-          <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:10px">${CHAR_KEYS.map(c => `<button class="card ${c === k ? "sel" : ""}" type="button" data-ch="${c}" aria-pressed="${c === k}"><canvas class="pv" width="48" height="72" data-mini="${c}" style="aspect-ratio:2/3;background:#2b2946"></canvas><span class="bd"><h3 style="font-size:18px">${esc(CHARS[c].name)}</h3></span></button>`).join("")}</div>
+          <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:10px">${CHAR_KEYS.map(c => `<button class="card ${c === k ? "sel" : ""}" type="button" data-ch="${c}" aria-pressed="${c === k}"><canvas class="pv" width="48" height="72" data-mini="${c}" style="aspect-ratio:2/3;background:#2c2d38"></canvas><span class="bd"><h3 style="font-size:18px">${esc(CHARS[c].name)}</h3></span></button>`).join("")}</div>
           <p style="margin:10px 0 0"><b>Voice lines:</b> ${Object.values(ch.lines).slice(0, 3).map(l => `„${esc(l)}” <em style="color:#6d6a7d">(${esc(LINE_EN[l] || "")})</em>`).join(" · ")}</p>
         </div>
       </div>`);
