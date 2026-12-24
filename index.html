@@ -319,7 +319,7 @@ const DIFF_KEYS = ["easy", "hard", "expert"];
 
 const CITIES = {
   warsaw:  { name: "Warszawa", en: "Warsaw",  seed: 1611, hills: 0.5, curves: 1.0, tram: true,  water: false, collect: "mermaid", collectName: "Mermaid badge", collectPl: "Syrenka",
-             blurb: "Neon nights under the Palace of Culture. Trams, glass towers and late-night kiosks." },
+             blurb: "Golden evenings under the Palace of Culture. Trams, tenements and late-night kiosks." },
   rzeszow: { name: "Rzeszów",  en: "Rzeszów", seed: 4242, hills: 1.3, curves: 0.8, tram: false, water: false, collect: "paczek",  collectName: "Golden pączek", collectPl: "Złoty pączek",
              blurb: "Warm evenings round the market square. Quieter roads, steeper hills, colourful tenements." },
   gdansk:  { name: "Gdańsk",   en: "Gdańsk",  seed: 7070, hills: 0.4, curves: 1.2, tram: true,  water: true,  collect: "seagull", collectName: "Seagull", collectPl: "Mewa",
@@ -668,13 +668,13 @@ function pixText(x, s, X, Y, col, sc = 1) {
 const TOD = ["dawn", "day", "sunset", "night"];
 const TOD_NAMES = { auto: "Auto (changes)", dawn: "Dawn", day: "Day", sunset: "Sunset", night: "Night" };
 const SKIES = {
-  warsaw:  [["#3b3a78", "#c76a9a", "#ffb38a"], ["#3f7fd6", "#8fc1ef", "#d8ecf7"], ["#2b2468", "#a8417f", "#ff9a5a"], ["#0b0a26", "#22184f", "#5a2a6e"]],
+  warsaw:  [["#3a4a7e", "#d98c86", "#ffd2a2"], ["#3f7fd6", "#8fc1ef", "#e2eef4"], ["#34416e", "#d9776a", "#ffc98a"], ["#0b1226", "#1d2748", "#4a3550"]],
   rzeszow: [["#4a5a8f", "#e6a07a", "#ffd5a0"], ["#5a9ee0", "#a8d2f0", "#f1e6c8"], ["#4a2f63", "#d9714f", "#ffc165"], ["#0e1430", "#26305a", "#5b3f4f"]],
   gdansk:  [["#3c5577", "#b8889a", "#f2c2a0"], ["#5d8fc0", "#a9c8de", "#e3ecef"], ["#2f3560", "#b5555a", "#ff9d6b"], ["#081428", "#132a4a", "#2a3f5e"]],
   wroclaw: [["#3d4870", "#a98aa6", "#f0cdb3"], ["#6a9bd1", "#b3cfe8", "#e9eef2"], ["#33305a", "#9c5a7a", "#f2a46b"], ["#0a0f22", "#1b2444", "#3a3358"]]
 };
 const GROUND = {   // road, road alt, lane paint, curb a, curb b, pavement a, pavement b, water
-  warsaw:  ["#5b5a6b", "#56556a", "#e9e4f2", "#d9d6e2", "#6b6a7c", "#8f8aa0", "#86819a", "#3a5d8a"],
+  warsaw:  ["#6c6c72", "#66666c", "#f1ede2", "#d4d0c6", "#7d7a74", "#aaa397", "#9f998d", "#3a5d8a"],
   rzeszow: ["#6a625e", "#645c58", "#f3ead8", "#e2d6c0", "#8a5f4a", "#c79b78", "#bd9170", "#4a6a8a"],
   gdansk:  ["#5c5e66", "#575960", "#ece8de", "#d8d2c6", "#7a4a3e", "#9a7a6e", "#917266", "#2f5878"],
   wroclaw: ["#5e6068", "#595b63", "#eeeae2", "#d6d2ca", "#6c6e78", "#a39a8a", "#9a9182", "#3c6688"]
@@ -1559,7 +1559,7 @@ function building(style, rng, city) {
   const B = { tenement: [64, 92], block: [96, 112], glass: [70, 150], brick: [52, 104], gable: [44, 96], granary: [70, 100], shopfront: [70, 64] }[style];
   const [w, h] = B; const d = mk(w, h), n = mk(w, h); const wins = [];
   const palettes = {
-    warsaw: ["#c9c2d6", "#a8a2b8", "#d8cbb8", "#9aa4b4", "#c8b4a8"], rzeszow: ["#e8c27a", "#d98a6a", "#e8d8b0", "#b8c87a", "#e0a0a0", "#a8c8d8"],
+    warsaw: ["#e6d7b8", "#d9c29a", "#cdb89c", "#e8dcc6", "#c9a98a", "#b9b3a4", "#d4b48c"], rzeszow: ["#e8c27a", "#d98a6a", "#e8d8b0", "#b8c87a", "#e0a0a0", "#a8c8d8"],
     gdansk: ["#a8443a", "#c8a07a", "#e0c08a", "#7a8aa0", "#e8d0b0", "#c86a4a"], wroclaw: ["#e8b84a", "#7ab0c8", "#e88a6a", "#c8d8a0", "#d8a8c8", "#e8e0c8"] };
   const wall = rng.pick(palettes[city]), wd = shade(wall, -0.18), trim = shade(wall, 0.25);
   const draw = (x, isNight) => {
@@ -1605,9 +1605,9 @@ function building(style, rng, city) {
   draw(d.x, false); draw(n.x, true);
   // night version: darken everything, then light windows (and signs glow)
   n.x.globalCompositeOperation = "source-atop"; n.x.fillStyle = "rgba(10,12,40,.62)"; n.x.fillRect(0, 0, w, h); n.x.globalCompositeOperation = "source-over";
-  const lit = litWindows(0, n.x, wins, rng, city === "warsaw" ? "#ffc6e8" : "#ffd88a");
+  const lit = litWindows(0, n.x, wins, rng, city === "warsaw" ? "#ffd49a" : "#ffd88a");
   if (style === "tenement" || style === "shopfront") { const shop = d.shop, sy = h - 28; R(n.x, 2, sy, w - 4, 7, shop[1]); const tw = textW(shop[0]); pixText(n.x, shop[0], (w >> 1) - (tw >> 1), sy + 1, shop[2]); R(n.x, 4, sy + 9, w - 8, 15, "#f2d68a"); }
-  let neonWord = null; if (city === "warsaw" && style !== "glass" && rng() < 0.5) { const col = rng.pick(["#ff4fd8", "#4ff0ff", "#ffd23a"]); const word = rng.pick(["NEON", "BAR", "KLUB", "DISCO", "24H"]); pixText(n.x, word, 4, 6, col); d.neon = col; neonWord = word; }
+  let neonWord = null; if (city === "warsaw" && style !== "glass" && rng() < 0.2) { const col = rng.pick(["#ff4fd8", "#4ff0ff", "#ffd23a"]); const word = rng.pick(["NEON", "BAR", "KLUB", "DISCO", "24H"]); pixText(n.x, word, 4, 6, col); d.neon = col; neonWord = word; }
   const seed = hashStr(city + style + wall) + (BLD_N++) * 7919;
   const HP = { style, w, h, wall, wd, trim, city, shop: d.shop, wins, lit, neon: neonWord ? { word: neonWord, col: d.neon } : null, seed, balcony: seed % 2 === 0 };
   hdTwin(d.c, 5, x => buildingHD(x, HP, false)); hdTwin(n.c, 5, x => buildingHD(x, HP, true));
@@ -1615,7 +1615,7 @@ function building(style, rng, city) {
 }
 function makeCitySprites(city) {
   const rng = RNG(CITIES[city].seed + 99), out = { buildings: [], lamps: null, trees: [], extras: {} };
-  const styles = { warsaw: ["block", "glass", "tenement", "shopfront", "block", "glass"], rzeszow: ["tenement", "tenement", "shopfront", "tenement", "block"],
+  const styles = { warsaw: ["tenement", "block", "shopfront", "tenement", "glass", "block", "tenement", "shopfront"], rzeszow: ["tenement", "tenement", "shopfront", "tenement", "block"],
     gdansk: ["brick", "gable", "granary", "brick", "shopfront", "gable"], wroclaw: ["gable", "tenement", "gable", "shopfront", "tenement"] }[city];
   for (let i = 0; i < 14; i++) out.buildings.push(building(styles[i % styles.length], rng, city));
   // street lamp
@@ -1698,10 +1698,10 @@ function skylineHD(x, ops, night, layer) {
 }
 function makeSkyline(city) {
   const W = 800, H = 120, far = mk(W, H), farN = mk(W, H), near = mk(W, H), nearN = mk(W, H), rng = RNG(CITIES[city].seed);
-  const fc = { warsaw: "#6a6a98", rzeszow: "#8a7a8a", gdansk: "#6a7088", wroclaw: "#6a7690" }[city];
-  const nc = { warsaw: "#3a3a60", rzeszow: "#5a4a58", gdansk: "#3e4660", wroclaw: "#3e4864" }[city];
+  const fc = { warsaw: "#7c7488", rzeszow: "#8a7a8a", gdansk: "#6a7088", wroclaw: "#6a7690" }[city];
+  const nc = { warsaw: "#353a58", rzeszow: "#5a4a58", gdansk: "#3e4660", wroclaw: "#3e4864" }[city];
   const draw = (m, col, isNight, layer) => {
-    const x = m.x, lit = isNight ? (city === "warsaw" ? "#ff9ae0" : "#ffd88a") : null, ops = [];
+    const x = m.x, lit = isNight ? (city === "warsaw" ? "#ffcf8a" : "#ffd88a") : null, ops = [];
     const Rr = (X, Y, w, h, c) => { R(x, X, Y, w, h, c); ops.push(["r", X, Y, w, h, c]); };
     const box = (X, Y, w, h, c = col, winStep = 4) => { R(x, X, Y, w, H - Y, c); ops.push(["b", X, Y, w, H - Y, c, winStep]); if (lit) for (let j = Y + 3; j < H - 2; j += winStep) for (let i = X + 1; i < X + w - 1; i += 3) if (rng() < 0.25) { P(x, i, j, lit); ops.push(["p", i, j, lit]); } };
     if (layer === "far") {
@@ -2058,7 +2058,7 @@ const Game = {
     this.stats = { stars: 0, tricks: 0, bestCombo: 0, grindTime: 0, crashes: 0, hits: 0, airTime: 0 };
     // time of day: a fixed time, or Auto = starts at a random time and moves on during the run
     const t = S.sel.tod; this.todFixed = t !== "auto" && !attract;
-    this.tod = t === "auto" || attract ? { warsaw: 2.6, rzeszow: 1.7, gdansk: 2.2, wroclaw: 2.5 }[city] + (attract ? 0 : Math.random() * 0.4) : TOD.indexOf(t);
+    this.tod = t === "auto" || attract ? { warsaw: 2.12, rzeszow: 1.75, gdansk: 2.15, wroclaw: 2.25 }[city] + (attract ? 0 : Math.random() * 0.4) : TOD.indexOf(t);
     this.todSpeed = this.todFixed ? 0 : 1.1 / 120;     // ~ a quarter of the cycle per race
     const w = S.sel.weather;
     this.weather = attract ? (city === "gdansk" ? "rain" : "clear") : w !== "auto" ? w : (city === "gdansk" && Math.random() < 0.55 ? "rain" : Math.random() < 0.15 ? "snow" : Math.random() < 0.15 ? "rain" : "clear");
@@ -3016,6 +3016,7 @@ const R3 = {
     }
     // start / finish arches
     if (T.mode === "race") this.arch(12, "START", "#1a1a2a"); if (isFinite(T.finish)) this.arch(T.finish, "META", "#d32f3f");
+    this.streetFurniture(T, add);
     this.cityProps = null;
   },
   waterMat() {
@@ -3024,6 +3025,32 @@ const R3 = {
     for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${0.2 + r() * 0.5})`; x.fillRect(r() * 128, r() * 128, 4 + r() * 14, 1); x.fillStyle = "rgba(0,20,60,.18)"; x.fillRect(r() * 128, r() * 128, 6 + r() * 10, 1); }
     const t = this.tex(m.c, true); t.repeat.set(6, 1);
     return this._water = new T3.MeshPhongMaterial({ color: "#3a5d8a", map: t, shininess: 90, specular: 0x8899aa, transparent: true, opacity: 0.94 });
+  },
+  /* Street furniture on the pavements (visual only, outside the riding lanes): rows of bollards behind the curb and
+     concrete planters with flowers. Placed by segment index, so every run of the same track looks the same.
+     Drawn as two instanced meshes, so hundreds of them cost two draw calls. */
+  streetFurniture(T, add) {
+    const THREE = T3, N = T.segs.length - 1, bol = [], pla = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    const busy = (i, side) => { for (let k = i - 1; k <= i + 1; k++) { const sg = T.segs[clamp(k, 0, N)]; if (sg.spr.some(sp => Math.sign(sp.x) === side && !sp.s.w)) return true; } return false; };
+    const okKind = (i, side) => { const k = T.segs[i].kind; return k !== "bridge" && !(k === "harbour" && side > 0) && k !== "square"; };
+    for (let i = 16; i < N - 6; i++) for (const side of [-1, 1]) {
+      if (!okKind(i, side)) continue;
+      const r = ((i * 2654435761 + (side > 0 ? 97 : 13)) >>> 0) % 100;
+      if (i % 46 < 6 && !busy(i, side)) for (const f of [0.15, 0.65]) { const p = this.at((i + f) * SEG, side * 1.15, 18); q.setFromAxisAngle(up, -p.h); m4.compose(p, q, one); bol.push(m4.clone()); }
+      else if (r < 7 && !busy(i, side)) { const p = this.at((i + 0.5) * SEG, side * 1.5, 18); q.setFromAxisAngle(up, -p.h); m4.compose(p, q, one); pla.push(m4.clone()); }
+    }
+    const inst = (geo, mat, list) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((x, k) => m.setMatrixAt(k, x)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; add(m); };
+    const colorize = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) a.set([c.r, c.g, c.b], k * 3); g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.deleteAttribute("uv"); return g.index ? g.toNonIndexed() : g; };
+    const bolGeo = this.geo("bollard", () => T3.merge([colorize(new THREE.CylinderGeometry(0.22, 0.26, 2.2, 10).translate(0, 1.1, 0), "#24262c"), colorize(new THREE.SphereGeometry(0.24, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 2.2, 0), "#24262c"), colorize(new THREE.CylinderGeometry(0.235, 0.235, 0.22, 10).translate(0, 1.75, 0), "#d8d4c8")]));
+    const plaGeo = this.geo("planter", () => {
+      const parts = [colorize(new T3.RoundedBoxGeometry(3.4, 1.7, 2.2, 2, 0.12).translate(0, 0.85, 0), "#b8b2a6"), colorize(new THREE.BoxGeometry(3.1, 0.2, 1.9).translate(0, 1.72, 0), "#4a3a2a")];
+      const rr = RNG(808), cols = ["#e88aa8", "#f2b8c8", "#d85a7a", "#ffffff", "#e8a0c0"];
+      for (let k = 0; k < 10; k++) parts.push(colorize(new THREE.IcosahedronGeometry(0.42 + rr() * 0.2, 0).translate(rr.range(-1.3, 1.3), 2.05 + rr() * 0.35, rr.range(-0.7, 0.7)), cols[k % 5]));
+      for (let k = 0; k < 6; k++) parts.push(colorize(new THREE.IcosahedronGeometry(0.5, 0).translate(rr.range(-1.4, 1.4), 1.85, rr.range(-0.8, 0.8)), "#4f7a3c"));
+      const g = T3.merge(parts); g.computeVertexNormals(); return g;
+    });
+    const vm = this.toon("#ffffff", { vertexColors: true });
+    inst(bolGeo, vm, bol); inst(plaGeo, vm, pla);
   },
   arch(seg, word, col) {
     const THREE = T3, g = new THREE.Group(), z = seg * SEG;
@@ -3483,10 +3510,14 @@ Object.assign(R3, {
     }
     else if (t === "kiosk") {
       const names = { kiosk_bociek: ["BOCIEK 24/7", "#2b5fa8", "#eef2f6"], kiosk_paczus: ["PĄCZUŚ", "#e2508a", "#fde6ef"], kiosk_prasa: ["PRASA", "#4a6a3a", "#d8e2c8"] }[o.sprite] || ["KIOSK", "#2b5fa8", "#eef2f6"];
-      add(this.rbox(11, 7.5, 7, 0.4), names[2], 0, 4.4, 0); add(this.rbox(12, 0.8, 8, 0.3), names[1], 0, 8.5, 0);
-      const sign = add(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.textTex([names[0]], 256, 48, names[1], "#ffffff") }), 0, 7.4, 3.55); sign.scale.set(10, 1.9, 1);
-      const win = add(this.geo("plane1"), this.lam("#9ac0d8"), 0, 4.6, 3.52); win.scale.set(9, 3.4, 1);
-      for (let i = 0; i < 5; i++) add(this.rbox(1.2, 1.2 + (i % 3) * 0.6, 0.4, 0.2), ["#e86a5a", "#f2d04a", "#5aa0e8", "#8ad06a", "#ffffff"][i], -3.6 + i * 1.8, 3.6, 3.5);
+      // a red street kiosk: panelled body, cream frame, striped awning, a window full of papers lit warm at dusk
+      add(this.rbox(11, 7.5, 7, 0.4), "#c4302e", 0, 4.4, 0); add(this.rbox(12, 0.8, 8, 0.3), "#8f1f22", 0, 8.5, 0);
+      add(this.rbox(11.2, 0.5, 7.2, 0.2), "#e9dec6", 0, 7.95, 0); for (const x2 of [-5.3, 5.3]) add(this.rbox(0.4, 7, 7.2, 0.1), "#e9dec6", x2, 4.3, 0);
+      const sign = add(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.textTex([names[0]], 256, 48, "#e9dec6", "#181922") }), 0, 7.4, 3.62); sign.scale.set(9.4, 1.4, 1);
+      const win = add(this.geo("plane1"), new THREE.MeshBasicMaterial({ color: "#ffd9a0" }), 0, 4.4, 3.52); win.scale.set(9, 3.6, 1); g.userData.kioskWin = win.material;
+      const rr = RNG(o.x * 1000 | 0); for (let i = 0; i < 7; i++) add(this.rbox(1.05, 1.3 + rr() * 0.9, 0.3, 0.1), rr.pick(["#e86a5a", "#f2d04a", "#5aa0e8", "#8ad06a", "#ffffff", "#e83a43"]), -3.9 + i * 1.3, 3.5 + rr() * 0.6, 3.56);
+      const aw = mk(128, 32), ax = aw.x; for (let i = 0; i < 8; i++) { ax.fillStyle = i % 2 ? "#f4efe2" : "#e83a43"; ax.fillRect(i * 16, 0, 16, 32); }
+      const awn = add(this.rbox(11.6, 0.25, 2.4, 0.1), new THREE.MeshToonMaterial({ map: this.tex(aw.c), gradientMap: this.ramp }), 0, 6.75, 4.4); awn.rotation.x = 0.32;
       add(this.rbox(11.2, 0.8, 7.2, 0.2), "#2a2a2a", 0, 0.4, 0);
     }
     else if (t === "column") {
