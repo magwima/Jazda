@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jazda! Polish Streets</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script>
+/* Three.js for the 3D view ships with the game (vendor/three), so 3D doesn't depend on a CDN being reachable.
+   Opened straight from disk (file://), browsers refuse local modules, so it falls back to the CDN copy. */
+window.THREE_BASE = location.protocol === "file:" ? "https://cdn.jsdelivr.net/npm/three@0.160.0/" : new URL("vendor/three/", location.href).href;
+{ const m = document.createElement("script"); m.type = "importmap"; m.textContent = JSON.stringify({ imports: { three: THREE_BASE + "build/three.module.min.js" } }); document.currentScript.after(m); }
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="A 2.5D pixel-art street-skating racer through Warsaw, Rzeszów, Gdańsk and Wrocław.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2790,7 +2795,7 @@ const Render = {
    logic is untouched: the same track, skaters and rules, just seen through
    a chase camera. Track z = distance along the road, x = lane offset.
    --------------------------------------------------------------------- */
-const THREE_BASE = "https://cdn.jsdelivr.net/npm/three@0.160.0/";
+const THREE_BASE = window.THREE_BASE;   // set in <head>: the bundled copy in vendor/three, or the CDN when opened from disk
 const W3 = 0.01;                  // world units → scene metres
 const HILL3 = 0.55;               // hills are gentler in 3D than in the pseudo-3D view
 const TURN3 = 0.42 / SEG;         // heading change per segment per unit of curve
@@ -2806,6 +2811,8 @@ const R3 = {
     if (this.state === "ready") { this.activate(true); return; }
     if (this.state === "loading" || this.state === "failed") return;
     this.state = "loading";
+    const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
+    if (!gl) { this.state = "failed"; console.warn("3D: WebGL is not available, using the HD view."); UI.toast("This device can't show 3D (no WebGL), so you're seeing the HD view.", 4); return; }
     const load = async () => {
       const THREE = await import("three");
       const [ec, rp, ub, op, bu, rb] = await Promise.all(["postprocessing/EffectComposer.js", "postprocessing/RenderPass.js", "postprocessing/UnrealBloomPass.js", "postprocessing/OutputPass.js", "utils/BufferGeometryUtils.js", "geometries/RoundedBoxGeometry.js"].map(f => import(THREE_BASE + "examples/jsm/" + f)));
