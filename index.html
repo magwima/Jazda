@@ -1329,9 +1329,9 @@ function registerPropTwins() {
   const K = 5;
   hdTwin(SPR.bin, K, PROP_HD.bin); hdTwin(SPR.cone, K, PROP_HD.cone); hdTwin(SPR.barrier, K, PROP_HD.barrier); hdTwin(SPR.bench, K, PROP_HD.bench);
   hdTwin(SPR.ramp, K, PROP_HD.ramp); hdTwin(SPR.column, K, PROP_HD.column); hdTwin(SPR.crate, K, PROP_HD.crate);
-  hdTwin(SPR.kiosk_bociek, K, PROP_HD.kiosk("#eef2f6", "#2b5fa8", "#2b5fa8", "#fff", "BOCIEK 24/7", "#ffffff"));
-  hdTwin(SPR.kiosk_paczus, K, PROP_HD.kiosk("#fde6ef", "#e2508a", "#e2508a", "#fff", "PĄCZUŚ", "#ffffff"));
-  hdTwin(SPR.kiosk_prasa, K, PROP_HD.kiosk("#d8e2c8", "#4a6a3a", "#f2f0e2", "#000", "PRASA", "#2a3a1a"));
+  hdTwin(SPR.kiosk_bociek, K, PROP_HD.kiosk("#c4302e", "#8f1f22", "#e9dec6", "#fff", "BOCIEK 24/7", "#181922"));
+  hdTwin(SPR.kiosk_paczus, K, PROP_HD.kiosk("#c4302e", "#8f1f22", "#e9dec6", "#fff", "PĄCZUŚ", "#181922"));
+  hdTwin(SPR.kiosk_prasa, K, PROP_HD.kiosk("#c4302e", "#8f1f22", "#e9dec6", "#000", "PRASA", "#181922"));
   hdTwin(SPR.c_mermaid, 6, PROP_HD.mermaid); hdTwin(SPR.c_paczek, 6, PROP_HD.paczek); hdTwin(SPR.c_seagull, 6, PROP_HD.seagull); hdTwin(SPR.c_gnome, 6, PROP_HD.gnome);
   const coats = [["#8a3a3a", "#2a2a3a"], ["#3a5a8a", "#3a3a3a"], ["#c8a24a", "#4a3a2a"], ["#5a7a4a", "#2a2a2a"], ["#7a4a8a", "#222"]], hairs = ["#3a2a1a", "#7a5a3a", "#c8c0b0", "#1a1a1a", "#5a3a22"];
   SPR.peds.forEach((frames, i) => frames.forEach((c, f) => hdTwin(c, K, PROP_HD.ped(coats[i][0], coats[i][1], hairs[i], f))));
@@ -1609,9 +1609,10 @@ const SHOPS = [["BAR MLECZNY", "#e8e0c8", "#2a5a3a"], ["ZAPIEKANKI", "#ffd23a", 
 function litWindows(n, x, wins, rng, warm) {  // night: random lit windows (returned so the HD art lights the same ones)
   const lit = []; for (const [X, Y, W, H] of wins) if (rng() < 0.55) { const col = rng() < 0.2 ? "#9ad0ff" : warm; R(x, X, Y, W, H, col); lit.push([X, Y, W, H, col]); } return lit;
 }
-function building(style, rng, city) {
+function building(style, rng, city, wOverride) {
   const B = { tenement: [64, 92], block: [96, 112], glass: [70, 150], brick: [52, 104], gable: [44, 96], granary: [70, 100], shopfront: [70, 64] }[style];
-  const [w, h] = B; const d = mk(w, h), n = mk(w, h); const wins = [];
+  const w = wOverride || B[0], h = B[1];   // the track spaces scenery by building width, so restyled slots keep their original width
+  const d = mk(w, h), n = mk(w, h); const wins = [];
   const palettes = {
     warsaw: ["#e6d7b8", "#d9c29a", "#cdb89c", "#e8dcc6", "#c9a98a", "#b9b3a4", "#d4b48c"], rzeszow: ["#e8c27a", "#d98a6a", "#e8d8b0", "#b8c87a", "#e0a0a0", "#a8c8d8"],
     gdansk: ["#a8443a", "#c8a07a", "#e0c08a", "#7a8aa0", "#e8d0b0", "#c86a4a"], wroclaw: ["#e8b84a", "#7ab0c8", "#e88a6a", "#c8d8a0", "#d8a8c8", "#e8e0c8"] };
@@ -1669,9 +1670,10 @@ function building(style, rng, city) {
 }
 function makeCitySprites(city) {
   const rng = RNG(CITIES[city].seed + 99), out = { buildings: [], lamps: null, trees: [], extras: {} };
-  const styles = { warsaw: ["tenement", "block", "shopfront", "tenement", "glass", "block", "tenement", "shopfront"], rzeszow: ["tenement", "tenement", "shopfront", "tenement", "block"],
+  const styles = { warsaw: [["block"], ["tenement", 70], ["tenement"], ["shopfront"], ["tenement", 96], ["glass"]], rzeszow: ["tenement", "tenement", "shopfront", "tenement", "block"],
     gdansk: ["brick", "gable", "granary", "brick", "shopfront", "gable"], wroclaw: ["gable", "tenement", "gable", "shopfront", "tenement"] }[city];
-  for (let i = 0; i < 14; i++) out.buildings.push(building(styles[i % styles.length], rng, city));
+  // Warsaw's slots were restyled (more tenements, fewer glass towers) but keep the original widths, so its track is unchanged
+  for (let i = 0; i < 14; i++) { const st = styles[i % styles.length], [style, wOv] = Array.isArray(st) ? st : [st]; out.buildings.push(building(style, rng, city, wOv)); }
   // street lamp
   const lampD = mk(14, 64), lampN = mk(14, 64);
   for (const [m, night] of [[lampD, false], [lampN, true]]) {
