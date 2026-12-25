@@ -2570,7 +2570,8 @@ const R3 = {
   resize() {
     if (!this.renderer) return;
     const r = this.cv.getBoundingClientRect(), w = Math.max(320, Math.round(r.width || innerWidth)), h = Math.max(180, Math.round(w * 9 / 16));
-    const pr = Math.min(window.devicePixelRatio || 1, this.q.pr);
+    const pr = Math.min(window.devicePixelRatio || 1, this.q.pr), key = w + "x" + h + "@" + pr;
+    if (this._size === key) return; this._size = key;   // resizing clears the canvas, so skip it when nothing changed
     this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(pr); this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   },
