@@ -3540,7 +3540,7 @@ Object.assign(R3, {
 
   /* ---------- particles and weather ---------- */
   burst(kind, s) {
-    if (!this.active || !this.path) return;
+    if (!this.active || !this.path || !this.T) return;   // the street is being rebuilt (e.g. right after the models load)
     const base = this.at(s.z, s.x, Math.max(0, s.y) + 300), n = Math.round({ confetti: 160, crash: 40, star: 16, secret: 40, dust: 18, paint: 26, crate: 24 }[kind] * (this.qName === "low" ? 0.5 : 1));
     const hd = base.h, fwd = [Math.sin(hd), -Math.cos(hd)];
     for (let i = 0; i < n; i++) {
