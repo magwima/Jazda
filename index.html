@@ -473,7 +473,7 @@ const COSMETICS = [
   { id: "dance", slot: "pose", name: "Krakowiak step", need: { wins: 5 } }
 ];
 const COS = Object.fromEntries(COSMETICS.map(c => [c.id, c]));
-const SLOTS = [["top", "Top"], ["pants", "Trousers"], ["shoes", "Shoes"], ["hat", "Hat"], ["board", "Board"], ["decal", "Decal"], ["trail", "Trail"], ["pose", "Victory pose"]];
+const SLOTS = [["board", "Board"], ["decal", "Decal"], ["trail", "Trail"], ["pose", "Victory pose"]];   // clothes come with each skater's 3D model
 
 const SKILLS = {
   shot:  { name: "Paint Shot", icon: "shot",  tiers: ["Unlocks shooting (cooldown 4 s)", "Faster reload (2.5 s)", "Double shot (two pellets)"] },
@@ -631,6 +631,15 @@ function setupTouch(el) {
    Palettes, pixel font, characters, props, buildings and skylines.
    --------------------------------------------------------------------- */
 /* Menu previews: in HD, give a small preview canvas 4× the pixels and draw smooth sprites into it. */
+/* Sprite sheets rendered from the 3D skater models (assets/chars/<char>_back.webp and _front.webp).
+   back: 8×8 frames from behind, rows ride, push, ride, air, flip, grab, grind, bail; each frame covers SHEET_BACK sprite px
+   with the ground SHEET_BACK.g px above its bottom. front: 4 frames per row, one row per portrait pose (SHEET_FRONT_ROWS). */
+const SHEET_BACK = { w: 40, h: 50, g: 4 }, SHEET_FRONT_ROWS = ["idle", "arms", "peace", "board", "bow", "jump", "dance"];
+function drawPortrait(x, ch, pose, f) {
+  const sheet = Assets.chars[ch] && Assets.chars[ch].front; if (!sheet) return false;
+  const row = Math.max(0, SHEET_FRONT_ROWS.indexOf(pose)), n = pose === "idle" ? 4 : 2, fw = sheet.width / 4, fh = sheet.height / SHEET_FRONT_ROWS.length;
+  x.drawImage(sheet, (f % n) * fw, row * fh, fw, fh, 0, 0, 48, 72); return true;
+}
 function previewCtx(cv, w, h) {
   const k = HD ? 4 : 1; if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; }
   const x = cv.getContext("2d"); x.setTransform(k, 0, 0, k, 0, 0); x.imageSmoothingEnabled = HD; if (HD) x.imageSmoothingQuality = "high"; return x;
@@ -767,147 +776,8 @@ function drawDecal(x, kind, cx, cy, col) {
   else if (kind === "flame") { R(x, cx - 2, cy, 5, 2, "#ff8a2a"); R(x, cx - 1, cy - 2, 2, 2, "#ffc94a"); P(x, cx + 1, cy - 1, "#ffc94a"); }
   else if (kind === "gnome") { R(x, cx - 1, cy - 2, 3, 2, "#d6453c"); R(x, cx - 1, cy, 3, 2, "#f0c9a4"); P(x, cx, cy - 3, "#d6453c"); }
 }
-/* Board, seen end-on (from behind), flipping, sideways (grind), nose up (manual) or held. */
-function drawBoardBack(x, L, mode, ang, by) {
-  const d = L.board.deck, w = L.board.wheel, k = "#9aa0a8";
-  if (mode === "flat") { R(x, 9, by, 14, 2, d); R(x, 9, by, 14, 1, shade(d, 0.18)); R(x, 11, by + 2, 10, 1, k); R(x, 9, by + 2, 3, 2, w); R(x, 20, by + 2, 3, 2, w); }
-  else if (mode === "flip") {
-    const c = Math.cos(ang), s = Math.sin(ang), hh = Math.round(Math.abs(s) * 4) + 1, top = by - Math.round(Math.abs(s) * 2);
-    R(x, 9, top, 14, hh, c > 0 ? d : "#3b3b40"); if (c < 0) drawDecal(x, L.decal.id, 16, top + Math.floor(hh / 2), L.decal.c);
-    if (Math.abs(s) < 0.6) { R(x, 9, top + hh, 3, 2, w); R(x, 20, top + hh, 3, 2, w); }
-  }
-  else if (mode === "slide") { R(x, 2, by, 28, 2, d); R(x, 2, by, 28, 1, shade(d, 0.2)); R(x, 6, by + 2, 3, 2, k); R(x, 23, by + 2, 3, 2, k); R(x, 5, by + 3, 2, 1, w); R(x, 25, by + 3, 2, 1, w); }
-  else if (mode === "nose") { for (let i = 0; i < 14; i++) R(x, 9 + i, by - Math.round(i / 4), 1, 2, d); R(x, 9, by + 2, 3, 2, w); }
-  else if (mode === "grab") { R(x, 9, by, 14, 2, d); R(x, 9, by + 2, 3, 2, w); R(x, 20, by + 2, 3, 2, w); }
-}
-/* One back-view frame, 32×48. pose: {crouch, legs, arms, board, ang, lean} */
-function drawSkaterBack(x, L, p) {
-  const c = p.crouch || 0, dy = Math.round(c * 5), sk = L.skin, sh = shade(sk, -0.18);
-  const topC = L.top.c, topD = shade(topC, -0.22), pc = L.pants.c, pd = shade(pc, -0.25);
-  const shoe = L.shoes.c, sole = L.shoes.c2;
-  const ground = p.board === "none" ? 46 : (p.board === "grab" ? 38 : p.board === "slide" ? 40 : 41);
-  const boardY = p.board === "grab" ? 36 : p.board === "slide" ? 42 : 43;
-  // legs
-  const hipY = 27 + dy, footY = ground - 1;
-  if (p.legs === "push") {
-    const ph = p.phase || 0, fx = 23 + Math.round(Math.sin(ph) * 2), fy = 44 - Math.max(0, Math.round(Math.cos(ph) * 2));
-    limb(x, 13, hipY, 12, footY - 1, 4, pc); limb(x, 19, hipY, fx, fy - 1, 4, pc);
-    R(x, 10, footY - 1, 5, 2, shoe); R(x, 10, footY + 1, 5, 1, sole); R(x, fx - 2, fy - 1, 5, 2, shoe); R(x, fx - 2, fy + 1, 5, 1, sole);
-  } else {
-    const spread = p.legs === "tuck" ? 1 : 0, kneeY = lerp(hipY, footY, 0.5) - (p.legs === "tuck" ? 2 : 0);
-    limb(x, 13, hipY, 11 - spread, kneeY, 4, pc); limb(x, 11 - spread, kneeY, 12, footY - 1, 4, pc);
-    limb(x, 19, hipY, 21 + spread, kneeY, 4, pc); limb(x, 21 + spread, kneeY, 20, footY - 1, 4, pc);
-    if (L.pants.kind === "shorts") { R(x, 10, kneeY + 1, 4, footY - kneeY - 1, sk); R(x, 18, kneeY + 1, 4, footY - kneeY - 1, sk); }
-    if (L.pants.kind === "camo") { P(x, 11, hipY + 3, pd); P(x, 20, hipY + 5, pd); P(x, 12, kneeY + 2, "#3f4a2f"); }
-    if (L.pants.kind === "cargo" || L.pants.kind === "camo") { R(x, 9, kneeY - 2, 2, 3, pd); R(x, 21, kneeY - 2, 2, 3, pd); }
-    R(x, 10, footY - 1, 5, 2, shoe); R(x, 10, footY + 1, 5, 1, sole); R(x, 18, footY - 1, 5, 2, shoe); R(x, 18, footY + 1, 5, 1, sole);
-  }
-  R(x, 11, hipY - 2, 10, 4, pc); R(x, 11, hipY - 2, 10, 1, pd);  // seat
-  // torso
-  const tY = 15 + dy, tH = 13;
-  R(x, 10, tY, 12, tH, topC); R(x, 10, tY, 1, tH, topD); R(x, 21, tY, 1, tH, topD);
-  if (L.top.kind === "crop") R(x, 11, tY + tH - 2, 10, 2, sk);
-  if (L.top.kind === "hoodie" || L.top.kind === "crop") { R(x, 12, tY, 8, 4, topD); R(x, 13, tY, 6, 3, shade(topC, -0.1)); }
-  if (L.top.kind === "jersey") { R(x, 10, tY + 4, 12, 2, L.top.c2); pixText(x, "10", 13, tY + 7, L.top.c2); }
-  if (L.top.kind === "jacket") { R(x, 15, tY + 1, 2, tH - 1, shade(topC, -0.3)); R(x, 10, tY + tH - 1, 12, 1, shade(topC, 0.15)); }
-  if (L.bag) { R(x, 12, tY + 2, 8, 9, "#1d1d22"); R(x, 13, tY + 3, 6, 1, "#33333a"); R(x, 12, tY, 1, 3, "#1d1d22"); R(x, 19, tY, 1, 3, "#1d1d22"); }
-  // arms
-  const sl = (L.top.kind === "tee" || L.top.kind === "jersey") ? 0.35 : 1;
-  const armR = p.arms || "down";
-  const A = { down: [[9, tY + 1, 7, tY + 12], [22, tY + 1, 24, tY + 12]], out: [[9, tY + 1, 2, tY + 6], [22, tY + 1, 29, tY + 6]], up: [[9, tY + 1, 5, tY - 6], [22, tY + 1, 27, tY - 6]],
-    grab: [[9, tY + 1, 6, tY + 9], [22, tY + 1, 19, boardY]], fire: [[9, tY + 1, 6, tY + 11], [22, tY + 1, 25, tY - 2]], flail: [[9, tY + 1, 1, tY - 4], [22, tY + 1, 30, tY + 9]] }[armR];
-  for (const [x0, y0, x1, y1] of A) {
-    const mx = lerp(x0, x1, sl), my = lerp(y0, y1, sl);
-    limb(x, x0, y0, mx, my, 3, topC); limb(x, mx, my, x1, y1, 3, L.top.kind === "tee" || L.top.kind === "jersey" ? sk : topC);
-    R(x, x1 - 1, y1, 3, 2, sk);
-  }
-  // neck + head
-  R(x, 14, tY - 1, 4, 2, sh);
-  const hY = 6 + dy; R(x, 12, hY, 8, 9, L.hair); R(x, 11, hY + 3, 1, 3, sk); R(x, 20, hY + 3, 1, 3, sk);
-  R(x, 12, hY + 7, 8, 1, shade(L.hair, -0.2));
-  if (L.hairLen >= 3) { R(x, 11, hY + 4, 10, 10, L.hair); R(x, 12, hY + 13, 8, 4, L.hair); R(x, 13, hY + 16, 6, 2, shade(L.hair, -0.12)); R(x, 11, hY + 4, 1, 9, shade(L.hair, -0.18)); }
-  // hat
-  const hc = L.hat.c, hd = L.hat.c2 || shade(hc, -0.3);
-  if (L.hat.kind === "capback") { R(x, 12, hY - 2, 8, 5, hc); R(x, 11, hY + 2, 10, 2, shade(hc, -0.12)); R(x, 12, hY + 4, 8, 1, hd); R(x, 14, hY + 1, 4, 1, hd); }
-  else if (L.hat.kind === "cap") { R(x, 12, hY - 2, 8, 5, hc); R(x, 14, hY + 2, 4, 1, hd); R(x, 13, hY + 3, 6, 1, shade(hc, -0.15)); }
-  else if (L.hat.kind === "beanie") { R(x, 12, hY - 3, 8, 7, hc); R(x, 11, hY + 2, 10, 2, shade(hc, 0.12)); R(x, 14, hY + 2, 4, 2, hd); }
-  else if (L.hat.kind === "bucket") { R(x, 12, hY - 2, 8, 5, hc); R(x, 9, hY + 2, 14, 2, hd); }
-  else if (L.hat.kind === "crown") { R(x, 12, hY - 1, 8, 3, hc); P(x, 12, hY - 3, hc); P(x, 12, hY - 2, hc); P(x, 16, hY - 3, hc); P(x, 16, hY - 2, hc); P(x, 19, hY - 3, hc); P(x, 19, hY - 2, hc); R(x, 13, hY, 6, 1, hd); }
-  // board
-  if (p.board !== "none") drawBoardBack(x, L, p.board, p.ang || 0, boardY);
-}
-/* Front view for menus, 48×72. pose names: idle frames, victory poses. */
-function drawSkaterFront(x, L, pose, f) {
-  const sk = L.skin, sh = shade(sk, -0.16), topC = L.top.c, topD = shade(topC, -0.2), pc = L.pants.c, pd = shade(pc, -0.22);
-  let lift = 0, headDy = 0, bodyDy = 0, armL = [16, 26, 13, 41], armR = [32, 26, 36, 33], legL = [21, 44, 20, 63], legR = [27, 44, 28, 63], board = "side", bAng = 0;
-  const ch = CHARS[L.char];
-  if (pose === "idle") {
-    if (ch.idle === "nod") headDy = (f === 1 || f === 2) ? 1 : 0;
-    if (ch.idle === "beanie") armL = (f === 1 || f === 2) ? [16, 26, 17, 12] : armL;
-    if (ch.idle === "spin") { board = "hand"; bAng = f * Math.PI / 2; armR = [32, 26, 37, 37]; }
-    if (ch.idle === "tap") legR = [27, 44, 29, f % 2 ? 61 : 63];
-  } else if (pose === "arms") { armL = [16, 26, 10, 10]; armR = [32, 26, 38, 10]; lift = f % 2; board = "ground"; }
-  else if (pose === "peace") { armR = [32, 26, 31, 16]; board = "side"; }
-  else if (pose === "board") { armL = [16, 26, 13, 12]; armR = [32, 26, 35, 12]; board = "over"; lift = f % 2; }
-  else if (pose === "bow") { headDy = 5; bodyDy = 3; armL = [16, 29, 22, 40]; armR = [32, 29, 26, 40]; board = "ground"; }
-  else if (pose === "jump") { lift = 6 + (f % 2); armL = [16, 26, 8, 14]; armR = [32, 26, 40, 14]; legL = [21, 44, 15, 60]; legR = [27, 44, 33, 60]; board = "ground"; }
-  else if (pose === "dance") { armL = [16, 26, 15, 40]; armR = [32, 26, 33, 40]; legR = f % 2 ? [27, 44, 36, 58] : [27, 44, 28, 63]; board = "ground"; }
-  x.save(); x.translate(0, -lift);
-  // board behind
-  const bd = L.board.deck;
-  const boardSide = (bx, top, h) => { R(x, bx, top, 6, h, bd); R(x, bx, top, 1, h, shade(bd, 0.2)); drawDecal(x, L.decal.id, bx + 3, top + Math.floor(h / 2), L.decal.c); R(x, bx + 1, top + 4, 4, 1, "#9aa0a8"); R(x, bx + 1, top + h - 5, 4, 1, "#9aa0a8"); R(x, bx - 1, top + 3, 2, 3, L.board.wheel); R(x, bx + 5, top + 3, 2, 3, L.board.wheel); R(x, bx - 1, top + h - 6, 2, 3, L.board.wheel); R(x, bx + 5, top + h - 6, 2, 3, L.board.wheel); };
-  if (board === "side") boardSide(37, 30, 38);
-  // legs
-  for (const [x0, y0, x1, y1] of [legL, legR]) { limb(x, x0, y0 + bodyDy, x1, y1, 6, pc); }
-  if (L.pants.kind === "cargo" || L.pants.kind === "camo") { R(x, 15, 50, 3, 5, pd); R(x, 30, 50, 3, 5, pd); }
-  if (L.pants.kind === "shorts") { R(x, 17, 55, 6, 8, sk); R(x, 25, 55, 6, 8, sk); }
-  if (L.pants.kind === "camo") { R(x, 19, 47, 2, 2, pd); R(x, 27, 53, 3, 2, "#3f4a2f"); }
-  for (const [, , x1, y1] of [legL, legR]) { R(x, x1 - 4, y1, 8, 3, L.shoes.c); R(x, x1 - 4, y1 + 3, 8, 2, L.shoes.c2); R(x, x1 - 3, y1, 2, 1, L.shoes.c2); }
-  R(x, 17, 41 + bodyDy, 14, 5, pc); R(x, 17, 41 + bodyDy, 14, 1, "#1b1b1f"); // belt
-  if (L.char === "stara") limb(x, 18, 44, 24, 48, 1, "#c9ccd2");
-  // torso
-  const tY = 22 + bodyDy;
-  R(x, 16, tY, 16, 20, topC); R(x, 16, tY, 2, 20, topD); R(x, 30, tY, 2, 20, topD);
-  if (L.top.kind === "crop") R(x, 18, tY + 15, 12, 4, sk);
-  if (L.top.kind === "hoodie" || L.top.kind === "crop") { R(x, 18, tY + 10, 12, 5, shade(topC, -0.08)); R(x, 21, tY, 1, 6, "#9a9a9a"); R(x, 26, tY, 1, 6, "#9a9a9a"); }
-  if (L.top.kind === "jacket") { R(x, 21, tY + 1, 6, 18, "#f0efe9"); R(x, 16, tY, 5, 20, topC); R(x, 27, tY, 5, 20, topC); }
-  if (L.top.kind === "jersey") { R(x, 16, tY + 5, 16, 2, L.top.c2); }
-  if (L.top.kind === "tee" && L.char === "stary") { limb(x, 20, tY, 24, tY + 6, 1, "#c9ccd2"); limb(x, 28, tY, 24, tY + 6, 1, "#c9ccd2"); R(x, 23, tY + 6, 3, 4, "#b8bcc4"); }
-  const decalCol = L.top.kind === "jacket" ? "#2a2a2a" : (L.top.c2 || "#2a2a2a");
-  drawDecal(x, L.decal.id === "pinkstar" ? "star" : L.decal.id, L.top.kind === "jacket" ? 24 : 26, tY + 9, decalCol);
-  // arms
-  const short = L.top.kind === "tee" || L.top.kind === "jersey";
-  for (const a of [armL, armR]) {
-    const [x0, y0, x1, y1] = a, mx = lerp(x0, x1, short ? 0.35 : 1), my = lerp(y0 + bodyDy, y1, short ? 0.35 : 1);
-    limb(x, x0, y0 + bodyDy, mx, my, 4, topC); limb(x, mx, my, x1, y1, 4, short ? sk : topC); R(x, x1 - 2, y1, 4, 3, sk);
-  }
-  if (pose === "peace") { R(x, 30, 13, 1, 3, sk); R(x, 32, 13, 1, 3, sk); }
-  // head
-  const hY = 8 + headDy + bodyDy;
-  R(x, 22, hY + 12, 4, 3, sh);
-  if (L.hairLen >= 3) { R(x, 16, hY + 1, 3, 23, L.hair); R(x, 29, hY + 1, 3, 23, L.hair); R(x, 15, hY + 14, 3, 9, L.hair); R(x, 30, hY + 14, 3, 9, L.hair); R(x, 16, hY + 1, 1, 23, shade(L.hair, -0.15)); R(x, 31, hY + 1, 1, 22, shade(L.hair, -0.15)); }
-  R(x, 18, hY, 12, 13, sk); R(x, 18, hY + 11, 12, 2, sh);
-  R(x, 18, hY - 1, 12, 4, L.hair); R(x, 18, hY + 2, 3, 3, L.hair); R(x, 27, hY + 2, 3, 2, L.hair);
-  R(x, 20, hY + 6, 2, 2, "#2a1d16"); R(x, 26, hY + 6, 2, 2, "#2a1d16"); P(x, 20, hY + 6, "#ffffff"); P(x, 26, hY + 6, "#ffffff");
-  R(x, 20, hY + 5, 2, 1, shade(L.hair, -0.3)); R(x, 26, hY + 5, 2, 1, shade(L.hair, -0.3));
-  R(x, 23, hY + 9, 3, 1, pose === "idle" ? shade(sk, -0.3) : "#9a3f3a");
-  if (L.sex === "f") { P(x, 19, hY + 7, "#e89a92"); P(x, 28, hY + 7, "#e89a92"); }
-  if (L.char === "ola") { R(x, 17, hY + 8, 1, 2, "#e0c070"); R(x, 30, hY + 8, 1, 2, "#e0c070"); }
-  const hc = L.hat.c, hd = L.hat.c2 || shade(hc, -0.3);
-  if (L.hat.kind === "capback") { R(x, 17, hY - 4, 14, 5, hc); R(x, 17, hY, 14, 1, shade(hc, -0.15)); R(x, 22, hY - 2, 4, 1, hd); }
-  else if (L.hat.kind === "cap") { R(x, 17, hY - 4, 14, 5, hc); R(x, 16, hY, 17, 2, shade(hc, -0.12)); R(x, 22, hY - 2, 4, 2, hd); }
-  else if (L.hat.kind === "beanie") { R(x, 17, hY - 5, 14, 7, hc); R(x, 16, hY + 0, 16, 3, shade(hc, 0.12)); R(x, 21, hY, 6, 2, hd); }
-  else if (L.hat.kind === "bucket") { R(x, 17, hY - 4, 14, 5, hc); R(x, 14, hY, 20, 2, hd); }
-  else if (L.hat.kind === "crown") { R(x, 18, hY - 3, 12, 3, hc); for (const cx of [18, 23, 28]) R(x, cx, hY - 6, 2, 3, hc); R(x, 19, hY - 2, 10, 1, hd); }
-  // board in hand / over head / on ground
-  if (board === "over") { R(x, 6, 7, 36, 4, bd); R(x, 6, 7, 36, 1, shade(bd, 0.2)); drawDecal(x, L.decal.id, 24, 9, L.decal.c); R(x, 9, 11, 3, 2, L.board.wheel); R(x, 36, 11, 3, 2, L.board.wheel); }
-  if (board === "hand") { const w = Math.max(1, Math.round(Math.abs(Math.cos(bAng)) * 6)); R(x, 38 - w / 2, 30, w, 30, bd); if (w > 3) drawDecal(x, L.decal.id, 38, 45, L.decal.c); }
-  if (board === "ground") { R(x, 6, 67, 36, 2, bd); R(x, 9, 69, 3, 2, L.board.wheel); R(x, 36, 69, 3, 2, L.board.wheel); }
-  x.restore();
-}
-
 /* ---------------------------------------------------------------------
-   ART HD: detailed versions of the characters and buildings, drawn with
+   ART HD: detailed versions of the buildings and props, drawn with
    smooth paths in the same coordinates as the 1× pixel art, so every
    size, pose and hitbox in the game stays exactly the same.
    --------------------------------------------------------------------- */
@@ -946,270 +816,6 @@ function drawDecalHD(x, kind, cx, cy, col, s = 1) {
   else if (kind === "flag") { A.rr(x, -2.6, -2, 5.2, 2, 0.3, "#ffffff"); A.rr(x, -2.6, 0, 5.2, 2, 0.3, "#d32f3f"); }
   else if (kind === "flame") { x.fillStyle = "#ff8a2a"; x.beginPath(); x.moveTo(-2.4, 1.8); x.quadraticCurveTo(-2.6, -0.8, -0.6, -2.6); x.quadraticCurveTo(-0.2, -0.6, 0.8, -1.2); x.quadraticCurveTo(2.8, 0, 2.4, 1.8); x.closePath(); x.fill(); A.el(x, 0, 0.6, 1, 1.2, "#ffc94a"); }
   else if (kind === "gnome") { A.poly(x, [-1.6, -0.6, 0, -3.4, 1.6, -0.6], "#d6453c"); A.el(x, 0, 0.4, 1.4, 1.2, "#f0c9a4"); A.el(x, 0, 1.6, 1.3, 0.9, "#f4f4f4"); }
-  x.restore();
-}
-
-/* Board seen from behind (racing view). by = deck top line, as in the pixel art. */
-function drawBoardBackHD(x, L, mode, ang, by) {
-  const d = L.board.deck, w = L.board.wheel, metal = "#a8aeb8", grip = "#26262b";
-  const wheel = (cx, cy, rw = 1.5, rh = 1.15) => { A.rr(x, cx - rw, cy - rh, rw * 2, rh * 2, 0.8, w); A.rr(x, cx - rw, cy - rh, rw * 2, rh * 0.8, 0.6, shade(w, 0.18)); A.ln(x, [cx - rw + 0.4, cy + rh - 0.25, cx + rw - 0.4, cy + rh - 0.25], 0.35, shade(w, -0.3), 0.8); };
-  if (mode === "flat" || mode === "grab") {
-    A.ln(x, [11.2, by + 2.4, 20.8, by + 2.4], 0.9, metal); A.rr(x, 14.2, by + 1.5, 3.6, 1.1, 0.4, shade(metal, -0.25));
-    wheel(10.5, by + 3); wheel(21.5, by + 3);
-    A.rr(x, 8.6, by - 0.1, 14.8, 2.1, 1, d); A.rr(x, 8.6, by - 0.1, 14.8, 0.8, 0.5, grip); A.ln(x, [9.4, by + 1.6, 22.6, by + 1.6], 0.35, shade(d, -0.3), 0.7);
-  } else if (mode === "flip") {
-    const c = Math.cos(ang), s = Math.sin(ang), hh = Math.abs(s) * 4 + 1.2, top = by - Math.abs(s) * 2;
-    if (Math.abs(s) < 0.6) { wheel(10.5, top + hh + 0.9); wheel(21.5, top + hh + 0.9); }
-    A.rr(x, 8.6, top, 14.8, hh, Math.min(1, hh / 2), c > 0 ? grip : d);
-    if (c > 0) A.ln(x, [9.6, top + hh - 0.3, 22.4, top + hh - 0.3], 0.5, d); else drawDecalHD(x, L.decal.id, 15.5, top + hh / 2 - 0.5, L.decal.c, Math.min(1, hh / 4));
-  } else if (mode === "slide") {
-    A.ln(x, [5.5, by + 2.6, 9.5, by + 2.6], 1, metal); A.ln(x, [22.5, by + 2.6, 26.5, by + 2.6], 1, metal);
-    wheel(6, by + 3.7, 1.1, 0.9); wheel(26, by + 3.7, 1.1, 0.9);
-    A.rr(x, 1.6, by - 0.1, 28.8, 2.2, 1.1, d); A.rr(x, 1.6, by - 0.1, 28.8, 0.8, 0.5, grip);
-    drawDecalHD(x, L.decal.id, 16, by + 1.1, rgba(L.decal.c, 0.9), 0.5);
-  } else if (mode === "nose") {
-    wheel(10.4, by + 2.7);
-    x.save(); x.translate(9, by + 1); x.rotate(-0.24); A.rr(x, -0.5, -1.1, 15, 2.1, 1, d); A.rr(x, -0.5, -1.1, 15, 0.8, 0.5, grip); x.restore();
-  }
-}
-
-/* One back-view racing frame in the 32×48 frame. Same pose fields as drawSkaterBack. */
-function drawSkaterBackHD(x, L, p) {
-  const c = p.crouch || 0, dy = c * 5, sk = L.skin, skD = shade(sk, -0.22), skL = shade(sk, 0.12);
-  const topC = L.top.c, topD = shade(topC, -0.26), topL = shade(topC, 0.14), pc = L.pants.c, pd = shade(pc, -0.32), pl = shade(pc, 0.16);
-  const shoe = L.shoes.c, sole = L.shoes.c2;
-  const ground = p.board === "none" ? 46 : (p.board === "grab" ? 38 : p.board === "slide" ? 40 : 41);
-  const boardY = p.board === "grab" ? 36 : p.board === "slide" ? 42 : 43;
-  const hipY = 27 + dy, footY = ground - 1;
-  // soft contact shadow under the board is drawn by the renderer; board first so feet sit on it
-  if (p.board !== "none" && p.board !== "grab") drawBoardBackHD(x, L, p.board, p.ang || 0, boardY);
-  // ---- legs
-  const shoeAt = (fx, fy) => {
-    A.rr(x, fx - 2.9, fy - 1.3, 5.8, 2.9, 1.3, shoe); A.rr(x, fx - 2.9, fy + 1, 5.8, 1.15, 0.5, sole);
-    A.ln(x, [fx - 1.8, fy - 0.7, fx + 1.4, fy - 0.7], 0.45, shade(shoe, shoe === "#f2f2f2" ? -0.15 : 0.35), 0.8);
-  };
-  const leg = (hx, hy, kx, ky, fx, fy, side) => {
-    const shorts = L.pants.kind === "shorts";
-    A.ln(x, [hx, hy, kx, ky], 4.6, pc); A.ln(x, [kx, ky, fx, fy - 0.6], shorts ? 2.7 : 4.1, shorts ? sk : pc);
-    if (shorts) { A.ln(x, [kx, ky, fx, fy - 0.6], 0.9, skD, 0.45); A.el(x, kx, ky + 0.4, 2.4, 1.1, pc); A.ln(x, [kx - 2.2, ky + 1.2, kx + 2.2, ky + 1.2], 0.35, pd, 0.8); }
-    else {
-      A.ln(x, [hx + side * 1.1, hy + 1, kx + side * 1.2, ky], 1.1, pd, 0.55); A.ln(x, [kx + side * 1.1, ky, fx + side * 1, fy - 1.5], 1, pd, 0.5);   // shadowed inner side
-      A.ln(x, [hx - side * 1.3, hy + 1.2, kx - side * 1.3, ky - 0.5], 0.6, pl, 0.6);                                                       // lit outer edge
-      A.curve(x, kx - 1.6, ky - 0.4, kx, ky + 0.8, kx + 1.6, ky - 0.4, 0.35, pd, 0.7);                                                       // knee crease
-      A.ln(x, [fx - 2.1, fy - 2, fx + 2.1, fy - 2], 1, pd, 0.6);                                                                            // hem bunching on the shoe
-      if (L.pants.kind === "cargo" || L.pants.kind === "camo") { A.rr(x, kx - side * 0.4 - 1.6 + side * 2.2, ky - 3.4, 2.6, 3.2, 0.6, pd); A.ln(x, [kx + side * 1.8 - 1.2, ky - 3.4, kx + side * 1.8 + 1.4, ky - 3.4], 0.5, shade(pd, -0.2)); }
-      if (L.pants.kind === "camo") { A.el(x, hx - 0.6, hy + 3, 1.1, 0.7, pd); A.el(x, kx + 0.5, ky + 2.6, 0.9, 0.6, "#3f4a2f"); A.el(x, hx + 1, hy + 5.6, 0.8, 0.5, shade(pc, 0.2)); }
-    }
-    shoeAt(fx, fy);
-  };
-  if (p.legs === "push") {
-    const ph = p.phase || 0, fx = 23 + Math.sin(ph) * 2, fy = 44 - Math.max(0, Math.cos(ph) * 2);
-    leg(13, hipY, 12.4, lerp(hipY, footY, 0.5), 12.5, footY, -1);
-    leg(19, hipY, lerp(19, fx, 0.5) + 1.2, lerp(hipY, fy, 0.5) - 0.5, fx + 0.5, fy, 1);
-  } else {
-    const spread = p.legs === "tuck" ? 1 : 0, kneeY = lerp(hipY, footY, 0.5) - (p.legs === "tuck" ? 2 : 0);
-    leg(13, hipY, 11.5 - spread, kneeY, 12.5, footY, -1);
-    leg(19, hipY, 20.5 + spread, kneeY, 20.5, footY, 1);
-  }
-  // seat with back pockets and belt
-  A.rr(x, 10.6, hipY - 2.4, 10.8, 4.6, 1.8, pc);
-  A.rr(x, 11.6, hipY - 1, 3.4, 2.6, 0.6, pd); A.rr(x, 17, hipY - 1, 3.4, 2.6, 0.6, pd);
-  A.ln(x, [16, hipY - 2.2, 16, hipY + 1.8], 0.4, pd, 0.8);
-  A.rr(x, 10.6, hipY - 2.6, 10.8, 1, 0.4, shade(pc, -0.45));
-  // ---- torso
-  const tY = 15 + dy, tH = 13, bot = tY + tH;
-  x.beginPath(); x.moveTo(10.8, bot); x.lineTo(10.2, tY + 3.5); x.quadraticCurveTo(9.4, tY + 0.4, 12.4, tY); x.lineTo(19.6, tY); x.quadraticCurveTo(22.6, tY + 0.4, 21.8, tY + 3.5); x.lineTo(21.2, bot); x.closePath();
-  x.fillStyle = A.lg(x, 9.5, 0, 22.5, 0, [[0, topL], [0.45, topC], [1, topD]]); x.fill();
-  if (L.top.kind === "crop") { A.rr(x, 11, bot - 2.4, 10, 2.6, 0.8, sk); A.ln(x, [11.3, bot - 2.3, 20.7, bot - 2.3], 0.6, topD, 0.8); }
-  else if (L.top.kind === "hoodie" || L.top.kind === "jacket") A.rr(x, 10.7, bot - 1.6, 10.6, 1.8, 0.6, topD);
-  else A.ln(x, [11, bot - 0.4, 21, bot - 0.4], 0.5, topD, 0.8);
-  // folds
-  A.curve(x, 11.5, tY + 6, 13, tY + 7.5, 12, tY + 10, 0.4, topD, 0.5); A.curve(x, 20.5, tY + 5, 19, tY + 8, 20.2, tY + 11, 0.45, topD, 0.55);
-  if (L.top.kind === "hoodie" || L.top.kind === "crop") {   // hood resting on the shoulders
-    x.beginPath(); x.moveTo(12, tY - 0.2); x.quadraticCurveTo(12, tY + 5.2, 16, tY + 5.4); x.quadraticCurveTo(20, tY + 5.2, 20, tY - 0.2); x.closePath(); x.fillStyle = shade(topC, -0.1); x.fill();
-    x.beginPath(); x.moveTo(13.2, tY); x.quadraticCurveTo(13.4, tY + 3.4, 16, tY + 3.6); x.quadraticCurveTo(18.6, tY + 3.4, 18.8, tY); x.closePath(); x.fillStyle = topD; x.fill();
-  }
-  if (L.top.kind === "jersey") { A.rr(x, 10.3, tY + 4, 11.4, 1.8, 0.2, L.top.c2); if (!L.bag) A.text(x, "10", 16, tY + 8.6, 8, 4.6, L.top.c2, 800); }
-  if (L.top.kind === "jacket") { A.ln(x, [10.6, tY + 3.4, 21.4, tY + 3.4], 0.4, shade(topC, 0.25), 0.7); A.ln(x, [16, tY + 3.4, 16, bot - 1.6], 0.35, shade(topC, 0.2), 0.5); }
-  if (L.bag) {   // backpack
-    A.ln(x, [12.4, tY + 0.2, 12.6, tY + 3], 1.1, "#1a1a1f"); A.ln(x, [19.6, tY + 0.2, 19.4, tY + 3], 1.1, "#1a1a1f");
-    A.rr(x, 11.6, tY + 1.8, 8.8, 9.8, 2.4, "#1f1f25");
-    x.fillStyle = A.lg(x, 11.6, 0, 20.4, 0, [[0, "rgba(255,255,255,.12)"], [0.5, "rgba(255,255,255,0)"], [1, "rgba(0,0,0,.25)"]]); A.rr(x, 11.6, tY + 1.8, 8.8, 9.8, 2.4); x.fill();
-    A.rr(x, 12.8, tY + 6.4, 6.4, 4.4, 1.4, "#2c2c34"); A.curve(x, 12.2, tY + 3.2, 16, tY + 2, 19.8, tY + 3.2, 0.35, "#4a4a55");
-    A.ln(x, [13.6, tY + 7.4, 18.4, tY + 7.4], 0.3, "#55555f"); A.rr(x, 15.4, tY + 1.2, 1.2, 1, 0.3, "#3a3a44");
-  }
-  // ---- arms
-  const sl = (L.top.kind === "tee" || L.top.kind === "jersey" || L.top.kind === "crop") ? 0.38 : 1, armR = p.arms || "down";
-  const AR = { down: [[9.6, tY + 1.6, 7, tY + 12], [22.4, tY + 1.6, 25, tY + 12]], out: [[9.6, tY + 1.6, 2, tY + 6], [22.4, tY + 1.6, 30, tY + 6]], up: [[9.6, tY + 1.6, 5, tY - 6], [22.4, tY + 1.6, 27, tY - 6]],
-    grab: [[9.6, tY + 1.6, 6, tY + 9], [22.4, tY + 1.6, 19.5, boardY]], fire: [[9.6, tY + 1.6, 6, tY + 11], [22.4, tY + 1.6, 25.5, tY - 2]], flail: [[9.6, tY + 1.6, 1, tY - 4], [22.4, tY + 1.6, 31, tY + 9]] }[armR];
-  for (const [x0, y0, x1, y1] of AR) {
-    const ex = lerp(x0, x1, 0.5) + (x1 < x0 ? -0.6 : 0.6), ey = lerp(y0, y1, 0.5) + 0.6, mx = lerp(x0, x1, sl), my = lerp(y0, y1, sl);
-    if (sl < 1) { A.ln(x, [ex, ey, x1, y1], 2.4, sk); A.ln(x, [ex, ey, x1, y1], 0.7, skD, 0.4); A.ln(x, [x0, y0, mx, my], 3.4, topC); A.el(x, mx, my, 1.7, 1.2, topD, 0.6); }
-    else { A.ln(x, [x0, y0, ex, ey, x1, y1], 3.2, topC); A.ln(x, [x0 + 0.6, y0 + 0.6, ex + 0.6, ey + 0.4, x1 + 0.4, y1 - 0.6], 0.9, topD, 0.6); A.el(x, x1, y1 - 0.4, 1.5, 0.9, topD); }
-    A.el(x, x1, y1 + 0.7, 1.45, 1.55, sk); A.el(x, x1 - 0.4, y1 + 0.4, 0.6, 0.6, skL, 0.7);
-  }
-  if (armR === "fire") { A.rr(x, 24.6, tY - 4.6, 2.4, 3.4, 0.8, "#ff4fa0"); A.rr(x, 25, tY - 5.4, 1.6, 1.2, 0.4, "#e8e8ee"); }   // paint can
-  // ---- neck + head
-  const hY = 6 + dy;
-  A.el(x, 11.7, hY + 4.8, 0.9, 1.4, sk); A.el(x, 20.3, hY + 4.8, 0.9, 1.4, sk); A.el(x, 20.4, hY + 4.9, 0.4, 0.8, skD, 0.6);
-  const hair = L.hair, hairD = shade(hair, -0.28), hairL = shade(hair, 0.22);
-  if (L.hairLen >= 3) {
-    x.beginPath(); x.moveTo(11.2, hY + 3); x.quadraticCurveTo(10.4, hY + 12, 12.4, hY + 17.6); x.quadraticCurveTo(16, hY + 19, 19.6, hY + 17.6); x.quadraticCurveTo(21.6, hY + 12, 20.8, hY + 3); x.closePath();
-    x.fillStyle = A.lg(x, 11, 0, 21, 0, [[0, hairL], [0.5, hair], [1, hairD]]); x.fill();
-    for (let i = 0; i < 6; i++) { const sx = 12.4 + i * 1.5; A.curve(x, sx, hY + 6, sx + (i % 2 ? 0.6 : -0.6), hY + 12, sx + (i - 2.5) * 0.25, hY + 17.2, 0.3, i % 2 ? hairD : hairL, 0.6); }
-  }
-  if (L.hairLen < 3) { A.rr(x, 14, hY + 6, 4, tY - hY - 5, 1.4, sk); A.rr(x, 14, tY - 2, 4, 2, 1, skD); }
-  x.beginPath(); x.ellipse(16, hY + 4, 4.4, 4.5, 0, 0, 7); x.fillStyle = A.rg(x, 14.6, hY + 2, 6.4, [[0, hairL], [0.55, hair], [1, hairD]]); x.fill();
-  for (let i = 0; i < 5; i++) A.curve(x, 12.8 + i * 1.6, hY + 2, 13.1 + i * 1.6, hY + 5, 12.9 + i * 1.6 + (i - 2) * 0.2, hY + 8.1, 0.22, i % 2 ? hairD : hairL, 0.5);
-  // hats
-  const hc = L.hat.c, hd = L.hat.c2 || shade(hc, -0.3), hcD = shade(hc, -0.2), hcL = shade(hc, 0.16);
-  const dome = (top, bottom, rx) => { x.beginPath(); x.moveTo(16 - rx, bottom); x.bezierCurveTo(16 - rx, top - 1, 16 + rx, top - 1, 16 + rx, bottom); x.closePath(); x.fillStyle = A.lg(x, 16 - rx, 0, 16 + rx, 0, [[0, hcL], [0.5, hc], [1, hcD]]); x.fill(); };
-  const k = L.hat.kind;
-  if (k === "capback") {
-    dome(hY - 2.4, hY + 3.4, 4.7); A.ln(x, [16, hY - 1.6, 16, hY + 3], 0.3, hcD, 0.7); A.el(x, 16, hY - 1.4, 0.6, 0.4, hd);
-    x.beginPath(); x.ellipse(16, hY + 3.3, 4.6, 2.6, 0, 0, Math.PI); x.fillStyle = shade(hc, -0.08); x.fill(); A.curve(x, 11.6, hY + 3.4, 16, hY + 5.6, 20.4, hY + 3.4, 0.35, shade(hc, -0.25), 0.8); A.ln(x, [11.4, hY + 3.3, 20.6, hY + 3.3], 0.4, shade(hc, -0.2), 0.8);
-  } else if (k === "cap") {
-    dome(hY - 2.4, hY + 3.6, 4.7); A.ln(x, [16, hY - 1.6, 16, hY + 3], 0.3, hcD, 0.7);
-    x.beginPath(); x.moveTo(14.4, hY + 3.6); x.quadraticCurveTo(16, hY + 1.2, 17.6, hY + 3.6); x.closePath(); x.fillStyle = hair; x.fill(); A.ln(x, [14.6, hY + 2.5, 17.4, hY + 2.5], 0.35, hcD);
-  } else if (k === "beanie") {
-    dome(hY - 3.6, hY + 2.6, 4.8); A.el(x, 16, hY - 3.7, 1.1, 0.8, hcD);
-    for (let i = 0; i < 6; i++) A.ln(x, [12.4 + i * 1.45, hY - 1 + Math.abs(i - 2.5) * 0.3, 12.6 + i * 1.4, hY + 2], 0.25, hcD, 0.5);
-    A.rr(x, 10.9, hY + 1.6, 10.2, 2.6, 1.2, shade(hc, 0.1)); for (let i = 0; i < 9; i++) A.ln(x, [11.6 + i * 1.1, hY + 1.8, 11.6 + i * 1.1, hY + 4], 0.22, hcD, 0.6);
-  } else if (k === "bucket") {
-    dome(hY - 2.6, hY + 2.8, 4.6); A.ln(x, [11.6, hY + 1.6, 20.4, hY + 1.6], 0.5, hcD, 0.8);
-    x.beginPath(); x.ellipse(16, hY + 3, 7.2, 1.9, 0, 0, Math.PI * 2); x.fillStyle = hd; x.fill(); A.el(x, 16, hY + 2.6, 5.4, 1, shade(hd, 0.12));
-  } else if (k === "crown") {
-    A.poly(x, [11.8, hY + 2, 11.8, hY - 2.8, 13.6, hY - 0.6, 16, hY - 3.6, 18.4, hY - 0.6, 20.2, hY - 2.8, 20.2, hY + 2], hc);
-    A.rr(x, 11.8, hY + 0.6, 8.4, 1.6, 0.3, hd); A.el(x, 16, hY + 1.4, 0.6, 0.6, "#d6453c"); A.el(x, 13.4, hY + 1.4, 0.45, 0.45, "#3a8ad6"); A.el(x, 18.6, hY + 1.4, 0.45, 0.45, "#3a8ad6");
-  }
-  if (p.board === "grab") drawBoardBackHD(x, L, "grab", 0, boardY);
-}
-
-/* Front view for menus, 48×72. Same poses as drawSkaterFront. */
-function drawSkaterFrontHD(x, L, pose, f) {
-  const sk = L.skin, skD = shade(sk, -0.2), skL = shade(sk, 0.12), topC = L.top.c, topD = shade(topC, -0.24), topL = shade(topC, 0.14), pc = L.pants.c, pd = shade(pc, -0.3), pl = shade(pc, 0.15);
-  let lift = 0, headDy = 0, bodyDy = 0, armL = [16, 26, 13, 41], armR = [32, 26, 36, 33], legL = [21, 44, 20, 63], legR = [27, 44, 28, 63], board = "side", bAng = 0;
-  const ch = CHARS[L.char];
-  if (pose === "idle") {
-    if (ch.idle === "nod") headDy = (f === 1 || f === 2) ? 1 : 0;
-    if (ch.idle === "beanie") armL = (f === 1 || f === 2) ? [16, 26, 17, 12] : armL;
-    if (ch.idle === "spin") { board = "hand"; bAng = f * Math.PI / 2; armR = [32, 26, 37, 37]; }
-    if (ch.idle === "tap") legR = [27, 44, 29, f % 2 ? 61 : 63];
-  } else if (pose === "arms") { armL = [16, 26, 10, 10]; armR = [32, 26, 38, 10]; lift = f % 2; board = "ground"; }
-  else if (pose === "peace") { armR = [32, 26, 31, 16]; board = "side"; }
-  else if (pose === "board") { armL = [16, 26, 13, 12]; armR = [32, 26, 35, 12]; board = "over"; lift = f % 2; }
-  else if (pose === "bow") { headDy = 5; bodyDy = 3; armL = [16, 29, 22, 40]; armR = [32, 29, 26, 40]; board = "ground"; }
-  else if (pose === "jump") { lift = 6 + (f % 2); armL = [16, 26, 8, 14]; armR = [32, 26, 40, 14]; legL = [21, 44, 15, 60]; legR = [27, 44, 33, 60]; board = "ground"; }
-  else if (pose === "dance") { armL = [16, 26, 15, 40]; armR = [32, 26, 33, 40]; legR = f % 2 ? [27, 44, 36, 58] : [27, 44, 28, 63]; board = "ground"; }
-  const bd = L.board.deck, wh = L.board.wheel, metal = "#a8aeb8";
-  if (board === "ground") { A.el(x, 24, 70.6, 19, 1.6, "rgba(0,0,0,.28)"); }
-  else if (lift === 0) A.el(x, 24, 68.6, 10, 1.4, "rgba(0,0,0,.25)");
-  x.save(); x.translate(0, -lift);
-  const boardSide = (bx, top, h) => {   // standing on its tail beside the skater
-    for (const yy of [top + 3, top + h - 6]) { A.rr(x, bx - 1.3, yy, 2.4, 3.2, 1, wh); A.rr(x, bx + 4.9, yy, 2.4, 3.2, 1, wh); A.ln(x, [bx, yy + 1.6, bx + 6, yy + 1.6], 1, metal); }
-    A.rr(x, bx, top, 6, h, 3, bd); x.fillStyle = A.lg(x, bx, 0, bx + 6, 0, [[0, "rgba(255,255,255,.28)"], [0.4, "rgba(255,255,255,0)"], [1, "rgba(0,0,0,.25)"]]); A.rr(x, bx, top, 6, h, 3); x.fill();
-    drawDecalHD(x, L.decal.id, bx + 2.5, top + h / 2 - 0.5, L.decal.c, 1.1);
-  };
-  if (board === "side") boardSide(37, 30, 38);
-  // ---- legs
-  const shorts = L.pants.kind === "shorts";
-  for (const [x0, y0, x1, y1] of [legL, legR]) {
-    const kx = lerp(x0, x1, 0.5) + (x1 < 24 ? -0.4 : 0.4), ky = lerp(y0 + bodyDy, y1, 0.52);
-    A.ln(x, [x0, y0 + bodyDy, kx, ky], 6.4, pc); A.ln(x, [kx, ky, x1, y1 - 0.5], shorts ? 3.6 : 5.8, shorts ? sk : pc);
-    if (shorts) { A.el(x, kx, ky + 0.6, 3.4, 1.6, pc); A.ln(x, [kx, ky + 2, x1, y1 - 1], 1, skD, 0.4); }
-    else {
-      const side = x1 < 24 ? 1 : -1;
-      A.ln(x, [x0 + side * 1.8, y0 + bodyDy + 2, kx + side * 1.9, ky, x1 + side * 1.6, y1 - 2], 1.4, pd, 0.5);
-      A.ln(x, [x0 - side * 2.2, y0 + bodyDy + 2, kx - side * 2.1, ky - 1], 0.8, pl, 0.6);
-      A.curve(x, kx - 2, ky - 0.3, kx, ky + 1, kx + 2, ky - 0.3, 0.45, pd, 0.7);
-      A.curve(x, x1 - 2.6, y1 - 2.2, x1, y1 - 1.2, x1 + 2.6, y1 - 2.2, 1.1, pd, 0.55);
-    }
-  }
-  if (L.pants.kind === "cargo" || L.pants.kind === "camo") for (const px of [14.6, 30]) { A.rr(x, px, 49.5, 3.6, 5.6, 0.8, pd); A.ln(x, [px, 50.6, px + 3.6, 50.6], 0.5, shade(pd, -0.2)); A.el(x, px + 1.8, 50.3, 0.4, 0.4, shade(pd, 0.3)); }
-  if (L.pants.kind === "camo") { A.el(x, 20, 48, 1.6, 1, pd); A.el(x, 28, 54, 1.8, 1.1, "#3f4a2f"); A.el(x, 22, 58, 1.2, 0.8, shade(pc, 0.22)); A.el(x, 27, 47, 1, 0.7, "#3f4a2f"); }
-  for (const [, , x1, y1] of [legL, legR]) {
-    A.rr(x, x1 - 4.4, y1 - 0.6, 8.8, 4, 2, L.shoes.c); A.rr(x, x1 - 4.6, y1 + 2.6, 9.2, 2, 0.8, L.shoes.c2);
-    A.el(x, x1 - 1.6, y1 + 0.6, 2.2, 1, shade(L.shoes.c, 0.25), 0.6);
-    for (let i = 0; i < 3; i++) A.ln(x, [x1 - 1.4, y1 + 0.2 + i * 0.7, x1 + 1.4, y1 + 0.2 + i * 0.7], 0.35, L.shoes.c2, 0.85);
-  }
-  // belt
-  A.rr(x, 16.8, 40.6 + bodyDy, 14.4, 5.2, 1.4, pc); A.rr(x, 16.8, 40.6 + bodyDy, 14.4, 1.3, 0.4, "#1b1b1f"); A.rr(x, 22.8, 40.5 + bodyDy, 2.4, 1.5, 0.3, "#c8ccd4");
-  A.ln(x, [24, 42 + bodyDy, 24, 45.6 + bodyDy], 0.45, pd, 0.8);
-  if (L.char === "stara") A.curve(x, 18, 43.6, 20, 49.4, 24.4, 47.6, 0.45, "#c9ccd2");
-  // ---- torso
-  const tY = 22 + bodyDy, bot = tY + 20;
-  x.beginPath(); x.moveTo(16.8, bot); x.lineTo(16, tY + 4.5); x.quadraticCurveTo(15.6, tY + 0.2, 19.6, tY - 0.2); x.lineTo(28.4, tY - 0.2); x.quadraticCurveTo(32.4, tY + 0.2, 32, tY + 4.5); x.lineTo(31.2, bot); x.closePath();
-  x.fillStyle = A.lg(x, 15.5, 0, 32.5, 0, [[0, topL], [0.5, topC], [1, topD]]); x.fill();
-  A.curve(x, 18, tY + 8, 20, tY + 12, 18.4, tY + 17, 0.45, topD, 0.5); A.curve(x, 30, tY + 7, 28, tY + 12, 29.6, tY + 17, 0.5, topD, 0.55);
-  const kind = L.top.kind;
-  if (kind === "crop") { A.rr(x, 18, tY + 15, 12, 4.4, 1, sk); A.ln(x, [18.3, tY + 15.2, 29.7, tY + 15.2], 0.8, topD, 0.8); A.el(x, 24, tY + 17.5, 0.35, 0.5, skD); }
-  if (kind === "hoodie" || kind === "crop") {
-    x.beginPath(); x.moveTo(18.4, tY - 0.2); x.quadraticCurveTo(24, tY + 4.6, 29.6, tY - 0.2); x.quadraticCurveTo(24, tY + 2, 18.4, tY - 0.2); x.fillStyle = topD; x.fill();
-    A.ln(x, [21.6, tY + 1.4, 21.4, tY + 7], 0.5, "#9a9a9a"); A.ln(x, [26.4, tY + 1.4, 26.6, tY + 7], 0.5, "#9a9a9a"); A.el(x, 21.4, tY + 7.3, 0.4, 0.6, "#cfcfcf"); A.el(x, 26.6, tY + 7.3, 0.4, 0.6, "#cfcfcf");
-    if (kind === "hoodie") { A.rr(x, 18.4, tY + 10.4, 11.2, 5.4, 2, shade(topC, -0.08)); A.curve(x, 18.6, tY + 10.6, 19.6, tY + 13, 18.6, tY + 15.6, 0.4, topD); A.curve(x, 29.4, tY + 10.6, 28.4, tY + 13, 29.4, tY + 15.6, 0.4, topD); A.rr(x, 16.8, bot - 1.6, 14.4, 1.6, 0.6, topD); }
-  }
-  if (kind === "jacket") {
-    A.rr(x, 20.6, tY + 0.6, 6.8, 19, 0.6, "#f0efe9"); A.curve(x, 20.6, tY + 0.6, 24, tY + 3, 27.4, tY + 0.6, 0.6, "#d8d6cf");
-    A.poly(x, [16.4, tY + 0.4, 21.2, tY + 0.4, 21.6, tY + 7, 20.4, bot, 16.8, bot], topC); A.poly(x, [26.8, tY + 0.4, 31.6, tY + 0.4, 31.2, bot, 27.6, bot, 26.4, tY + 7], topC);
-    A.poly(x, [19.4, tY + 0.4, 21.2, tY + 0.4, 21.6, tY + 7, 20.4, tY + 6], shade(topC, 0.18)); A.poly(x, [28.6, tY + 0.4, 26.8, tY + 0.4, 26.4, tY + 7, 27.6, tY + 6], shade(topC, -0.15));
-    A.ln(x, [21.1, tY + 7, 20.5, bot], 0.35, L.top.c2, 0.6); A.ln(x, [26.9, tY + 7, 27.5, bot], 0.35, L.top.c2, 0.6);
-    A.rr(x, 17.4, tY + 12, 2.6, 0.6, 0.2, shade(topC, -0.3)); A.rr(x, 28, tY + 12, 2.6, 0.6, 0.2, shade(topC, -0.3));
-  }
-  if (kind === "jersey") { A.rr(x, 16.2, tY + 5, 15.6, 2.2, 0.2, L.top.c2); A.text(x, "10", 24, tY + 12.6, 9, 6.4, L.top.c2, 800); x.beginPath(); x.moveTo(20, tY - 0.1); x.lineTo(24, tY + 3); x.lineTo(28, tY - 0.1); x.strokeStyle = L.top.c2; x.lineWidth = 0.8; x.stroke(); }
-  if (kind === "tee") { A.curve(x, 20.4, tY - 0.1, 24, tY + 2.8, 27.6, tY - 0.1, 0.7, topD); }
-  if (kind === "tee" && L.char === "stary") { A.curve(x, 20.4, tY, 21.6, tY + 5, 24, tY + 6.2, 0.35, "#d2d5db"); A.curve(x, 27.6, tY, 26.4, tY + 5, 24, tY + 6.2, 0.35, "#d2d5db"); A.rr(x, 23, tY + 6, 2, 2.8, 0.5, "#b8bcc4"); A.el(x, 23.6, tY + 6.8, 0.35, 0.5, "#ffffff", 0.8); }
-  const decalCol = kind === "jacket" ? "#2a2a2a" : (L.top.c2 || "#2a2a2a");
-  if (kind !== "jersey") drawDecalHD(x, L.decal.id === "pinkstar" ? "star" : L.decal.id, kind === "jacket" ? 24 : 26.4, tY + 9.4, L.decal.id === "pinkstar" ? "#ff5fa8" : decalCol, 1.25);
-  // ---- arms
-  const short = kind === "tee" || kind === "jersey";
-  for (const a of [armL, armR]) {
-    const [x0, y0, x1, y1] = a, Y0 = y0 + bodyDy, out = x1 < 24 ? -1 : 1, ex = lerp(x0, x1, 0.5) + out * 0.8, ey = lerp(Y0, y1, 0.5) + 0.4;
-    if (short) { const mx = lerp(x0, x1, 0.36), my = lerp(Y0, y1, 0.36); A.ln(x, [ex - (ex - mx) * 0.4, ey - (ey - my) * 0.4, ex, ey, x1, y1], 3.4, sk); A.ln(x, [ex, ey, x1, y1], 1, skD, 0.35); A.ln(x, [x0, Y0, mx, my], 4.8, topC); A.el(x, mx, my, 2.3, 1.6, topD, 0.5); }
-    else { A.ln(x, [x0, Y0, ex, ey, x1, y1], 4.4, topC); A.ln(x, [x0 + out * 1.2, Y0 + 1, ex + out * 1.2, ey, x1 + out * 0.9, y1 - 1], 1.2, topD, 0.55); A.el(x, x1, y1 - 0.6, 2.2, 1.2, topD); }
-    A.el(x, x1, y1 + 1.5, 2, 2.1, sk); A.el(x, x1 - 0.6, y1 + 1, 0.8, 0.8, skL, 0.7);
-  }
-  if (pose === "peace") { A.ln(x, [30.4, 16.6, 29.8, 12.6], 1.1, sk); A.ln(x, [32, 16.6, 32.8, 12.6], 1.1, sk); }
-  // ---- head
-  const hY = 8 + headDy + bodyDy, hair = L.hair, hairD = shade(hair, -0.28), hairL = shade(hair, 0.22);
-  if (L.hairLen >= 3) {
-    x.beginPath(); x.moveTo(17.4, hY + 1); x.quadraticCurveTo(14, hY + 14, 15, hY + 23.6); x.lineTo(19.6, hY + 22); x.lineTo(28.4, hY + 22); x.lineTo(33, hY + 23.6); x.quadraticCurveTo(34, hY + 14, 30.6, hY + 1); x.closePath();
-    x.fillStyle = A.lg(x, 15, 0, 33, 0, [[0, hairL], [0.5, hair], [1, hairD]]); x.fill();
-    for (let i = 0; i < 4; i++) { A.curve(x, 17 + i * 0.5, hY + 8, 15.6 + i, hY + 16, 16 + i * 0.9, hY + 23, 0.35, i % 2 ? hairD : hairL, 0.6); A.curve(x, 31 - i * 0.5, hY + 8, 32.4 - i, hY + 16, 32 - i * 0.9, hY + 23, 0.35, i % 2 ? hairD : hairL, 0.6); }
-  }
-  A.rr(x, 22, hY + 10.6, 4, 4.4, 1.2, skD);
-  A.el(x, 17.6, hY + 6.8, 1.2, 1.7, sk); A.el(x, 30.4, hY + 6.8, 1.2, 1.7, sk); A.el(x, 17.6, hY + 6.9, 0.5, 0.9, skD, 0.7); A.el(x, 30.4, hY + 6.9, 0.5, 0.9, skD, 0.7);
-  x.beginPath(); x.moveTo(17.8, hY + 3); x.quadraticCurveTo(17.6, hY + 11.6, 24, hY + 13.2); x.quadraticCurveTo(30.4, hY + 11.6, 30.2, hY + 3); x.quadraticCurveTo(30, hY - 1, 24, hY - 1); x.quadraticCurveTo(18, hY - 1, 17.8, hY + 3); x.closePath();
-  x.fillStyle = A.rg(x, 22, hY + 4.5, 9, [[0, skL], [0.55, sk], [1, skD]]); x.fill();
-  if (L.char === "stary" || L.char === "kuba") { x.globalAlpha = 0.35; x.beginPath(); x.moveTo(18.6, hY + 8); x.quadraticCurveTo(19.4, hY + 12.6, 24, hY + 13.2); x.quadraticCurveTo(28.6, hY + 12.6, 29.4, hY + 8); x.quadraticCurveTo(24, hY + 11, 18.6, hY + 8); x.fillStyle = L.char === "stary" ? shade(hair, -0.1) : "#2e211a"; x.fill(); x.globalAlpha = 1; }   // stubble
-  // eyes, brows, nose, mouth
-  for (const ex of [21.1, 26.9]) {
-    A.el(x, ex, hY + 6.7, 1.45, 1.05, "#ffffff"); A.el(x, ex + 0.1, hY + 6.75, 0.85, 0.9, "#4a2e1e"); A.el(x, ex + 0.1, hY + 6.8, 0.45, 0.5, "#14100c"); A.el(x, ex + 0.45, hY + 6.4, 0.25, 0.25, "#ffffff");
-    A.curve(x, ex - 1.5, hY + 6.1, ex, hY + 5.4, ex + 1.5, hY + 6, 0.35, shade(sk, -0.45), 0.8);
-    A.curve(x, ex - 1.6, hY + 4.9, ex, hY + 4.1, ex + 1.6, hY + 4.7, 0.6, shade(hair, -0.25));
-  }
-  A.curve(x, 24.2, hY + 7.4, 24.9, hY + 9.2, 23.8, hY + 9.6, 0.4, skD, 0.8);
-  if (pose === "idle") A.curve(x, 22.6, hY + 10.8, 24, hY + 11.5, 25.4, hY + 10.8, 0.45, shade(sk, -0.4));
-  else { x.beginPath(); x.moveTo(22.3, hY + 10.5); x.quadraticCurveTo(24, hY + 12.8, 25.7, hY + 10.5); x.closePath(); x.fillStyle = "#8a3530"; x.fill(); A.rr(x, 22.9, hY + 10.5, 2.2, 0.6, 0.2, "#ffffff"); }
-  if (L.sex === "f") { A.el(x, 19.6, hY + 8.8, 1.3, 0.8, "#e89a92", 0.5); A.el(x, 28.4, hY + 8.8, 1.3, 0.8, "#e89a92", 0.5); for (const ex of [21.1, 26.9]) A.ln(x, [ex + (ex < 24 ? -1.4 : 1.4), hY + 6.3, ex + (ex < 24 ? -1.9 : 1.9), hY + 5.7], 0.3, "#14100c"); }
-  if (L.char === "ola") { x.strokeStyle = "#e0c070"; x.lineWidth = 0.35; x.beginPath(); x.arc(17.5, hY + 9.2, 0.8, 0, 7); x.stroke(); x.beginPath(); x.arc(30.5, hY + 9.2, 0.8, 0, 7); x.stroke(); }
-  // hair on top (fringe)
-  x.beginPath(); x.moveTo(17.6, hY + 4.6); x.quadraticCurveTo(17, hY - 2.4, 24, hY - 2.2); x.quadraticCurveTo(31, hY - 2.4, 30.4, hY + 4.2);
-  if (L.hairLen >= 3) { x.quadraticCurveTo(28.6, hY + 0.8, 25, hY + 1.2); x.quadraticCurveTo(21, hY + 1.6, 18.8, hY + 4.8); }
-  else { x.quadraticCurveTo(29.4, hY + 1.4, 27, hY + 1.6); x.quadraticCurveTo(24.6, hY + 0.6, 22, hY + 2.2); x.quadraticCurveTo(20.2, hY + 2.4, 17.6, hY + 4.6); }
-  x.closePath(); x.fillStyle = A.lg(x, 0, hY - 2, 0, hY + 4, [[0, hairL], [1, hair]]); x.fill();
-  for (let i = 0; i < 4; i++) A.curve(x, 19.6 + i * 2.6, hY - 1.4, 20.6 + i * 2.6, hY + 0.2, 19.8 + i * 2.6, hY + 2, 0.25, hairD, 0.6);
-  // hats
-  const hc = L.hat.c, hd = L.hat.c2 || shade(hc, -0.3), hcD = shade(hc, -0.18), hcL = shade(hc, 0.16), kk = L.hat.kind;
-  const dome = (top, bottom, x0, x1) => { x.beginPath(); x.moveTo(x0, bottom); x.bezierCurveTo(x0, top - 2, x1, top - 2, x1, bottom); x.closePath(); x.fillStyle = A.lg(x, x0, 0, x1, 0, [[0, hcL], [0.55, hc], [1, hcD]]); x.fill(); };
-  if (kk === "capback") { dome(hY - 4.6, hY + 1, 17, 31); A.rr(x, 17, hY, 14, 1.4, 0.6, shade(hc, -0.15)); A.poly(x, [21.6, hY + 0.6, 22.4, hY - 2.4, 25.6, hY - 2.4, 26.4, hY + 0.6], hair); A.ln(x, [21.6, hY - 2.4, 26.4, hY - 2.4], 0.6, hd); A.el(x, 24, hY - 4.4, 0.7, 0.4, hcD); }
-  else if (kk === "cap") { dome(hY - 4.6, hY + 1, 17, 31); A.ln(x, [24, hY - 4.2, 24, hY + 0.6], 0.3, hcD, 0.7); A.rr(x, 21.6, hY - 2.6, 4.8, 2.2, 0.5, hd); x.beginPath(); x.ellipse(24.2, hY + 1.2, 9, 1.9, 0, 0, Math.PI * 2); x.fillStyle = shade(hc, -0.1); x.fill(); A.el(x, 24.2, hY + 1.8, 7.4, 0.8, "rgba(0,0,0,.25)"); }
-  else if (kk === "beanie") { dome(hY - 5.6, hY + 1.2, 17, 31); A.el(x, 24, hY - 5.8, 1.6, 1.1, hcD); for (let i = 0; i < 8; i++) A.ln(x, [18.6 + i * 1.55, hY - 3.4 + Math.abs(i - 3.5) * 0.4, 18.6 + i * 1.55, hY + 0.8], 0.3, hcD, 0.45); A.rr(x, 16, hY - 0.2, 16, 3.2, 1.4, shade(hc, 0.1)); for (let i = 0; i < 14; i++) A.ln(x, [16.8 + i * 1.1, hY, 16.8 + i * 1.1, hY + 2.8], 0.25, hcD, 0.55); A.rr(x, 21.4, hY + 0.2, 5.2, 2.2, 0.3, hd); }
-  else if (kk === "bucket") { dome(hY - 4.8, hY + 1, 17, 31); A.ln(x, [17.4, hY - 0.6, 30.6, hY - 0.6], 0.6, hcD, 0.8); x.beginPath(); x.ellipse(24, hY + 1.2, 10.4, 2.2, 0, 0, Math.PI * 2); x.fillStyle = hd; x.fill(); }
-  else if (kk === "crown") { A.poly(x, [18, hY + 0.4, 18, hY - 5.8, 20.4, hY - 2.6, 24, hY - 6.6, 27.6, hY - 2.6, 30, hY - 5.8, 30, hY + 0.4], hc); A.rr(x, 18, hY - 1.6, 12, 1.8, 0.3, hd); A.el(x, 24, hY - 0.7, 0.8, 0.8, "#d6453c"); A.el(x, 20.4, hY - 0.7, 0.6, 0.6, "#3a8ad6"); A.el(x, 27.6, hY - 0.7, 0.6, 0.6, "#3a8ad6"); A.el(x, 22, hY - 4, 0.6, 1, "rgba(255,255,255,.55)"); }
-  // board over head / in hand / on the ground
-  if (board === "over") { A.rr(x, 8.6, 11.2, 3, 2.4, 1, wh); A.rr(x, 35.4, 11.2, 3, 2.4, 1, wh); A.rr(x, 5.6, 6.6, 36.8, 4.8, 2.4, bd); A.rr(x, 5.6, 6.6, 36.8, 1.4, 0.7, shade(bd, 0.2)); drawDecalHD(x, L.decal.id, 23.5, 8.5, L.decal.c, 1.1); }
-  if (board === "hand") { const w = Math.max(1, Math.abs(Math.cos(bAng)) * 6); A.rr(x, 38 - w / 2, 30, w, 30, Math.min(3, w / 2), bd); if (w > 3) drawDecalHD(x, L.decal.id, 37.5, 44.5, L.decal.c, w / 6); }
-  if (board === "ground") { A.rr(x, 8.4, 68.6, 3.2, 2.6, 1, wh); A.rr(x, 36.4, 68.6, 3.2, 2.6, 1, wh); A.rr(x, 5.6, 66.6, 36.8, 2.4, 1.2, bd); A.rr(x, 5.6, 66.6, 36.8, 0.8, 0.4, "#26262b"); }
   x.restore();
 }
 
@@ -1339,13 +945,6 @@ function registerPropTwins() {
 
 /* Sprite caches */
 const SPR = {};
-const skaterCache = new Map();
-function skaterFrame(L, poseKey, p) {
-  const k = L.key + "#" + poseKey; let c = skaterCache.get(k);
-  if (!c) { const m = mk(32, 48); drawSkaterBack(m.x, L, p); c = hdTwin(m.c, 6, x => drawSkaterBackHD(x, L, p)); skaterCache.set(k, c); if (skaterCache.size > 900) skaterCache.delete(skaterCache.keys().next().value); }
-  return c;
-}
-function frontCanvas(L, pose, f, scale = 1) { const m = mk(48, 72); drawSkaterFront(m.x, L, pose, f); return hdTwin(m.c, 5, x => drawSkaterFrontHD(x, L, pose, f)); }
 
 /* ---------- Props ---------- */
 function makeProps() {
@@ -2296,7 +1895,7 @@ const Game = {
     S.xp += xp;
     const bestKey = key + "-" + mode; const best = S.best[bestKey] || 0; const newBest = p.score > best; if (newBest) S.best[bestKey] = p.score;
     const unlockedAfter = COSMETICS.filter(c => meets(c.need)).map(c => c.id).concat(BOARD_KEYS.filter(b => meets(BOARDS[b].need))).concat(CITY_KEYS.filter(cityOpen));
-    const unlocks = unlockedAfter.filter(id => !unlockedBefore.includes(id)).map(id => COS[id] ? `${COS[id].name} (${SLOTS.find(s => s[0] === COS[id].slot)[1].toLowerCase()})` : BOARDS[id] ? `${BOARDS[id].name} (board)` : `${CITIES[id].en} (city)`);
+    const unlocks = unlockedAfter.filter(id => !unlockedBefore.includes(id) && !(COS[id] && !SLOTS.some(s => s[0] === COS[id].slot))).map(id => COS[id] ? `${COS[id].name} (${SLOTS.find(s => s[0] === COS[id].slot)[1].toLowerCase()})` : BOARDS[id] ? `${BOARDS[id].name} (board)` : `${CITIES[id].en} (city)`);
     save(true);
     return { place, stars, newStars, sp, xp, lvBefore, lvAfter: levelOf(S.xp), unlocks, score: p.score, time: p.finishTime, newBest, mode, stats: this.stats, collected: this.collected.slice() };
   },
@@ -2717,36 +2316,28 @@ const Render = {
     const shw = 18 * SK_PX * sc * W / 2 * clamp(1 - s.y / 2000, 0.3, 1);
     if (HD) { x.globalAlpha = 0.55; x.drawImage(glowOf("#000000"), bx - shw * 0.75, by - 1 - shw * 0.16, shw * 1.5, shw * 0.32); x.globalAlpha = 1; }
     else { x.globalAlpha = 0.3; ellipse(x, q(bx), q((by - 1)), q(Math.max(1, shw / 2)), q(Math.max(1, shw / 8)), "#000000"); x.globalAlpha = 1; }
-    // pick pose
-    let key, pose, ang = 0;
-    if (s.state === "bail") { const k = Math.min(2, Math.floor((0.9 - s.crashT) / 0.3)); key = "bail" + k; pose = { crouch: 0.6, legs: "tuck", arms: "flail", board: "none" }; ang = (k + 1) * 0.5 * (s.x < 0 ? -1 : 1); }
-    else if (s.state === "grind") { key = "grind"; pose = { crouch: 0.35, legs: "ride", arms: "out", board: "slide" }; ang = s.bal * 0.35; }
+    // pick the frame on the skater's sheet (rendered from its 3D model; see SHEET_BACK)
+    const sheet = Assets.chars[s.char] && Assets.chars[s.char].back; if (!sheet) return;   // its sheet hasn't loaded yet
+    let row = 0, col = 0, ang = 0;
+    if (s.state === "bail") { row = 7; col = Math.min(7, Math.floor((0.9 - s.crashT) / 0.9 * 8)); }
+    else if (s.state === "grind") { row = 6; col = Math.floor(s.t * 8) % 4; ang = s.bal * 0.35; }
     else if (s.state === "air") {
-      if (s.flip) { const n = s.flip === "tre" ? 2 : 1, k = Math.floor((s.flipT / s.flipDur) * 8 * n) % 8; key = "flip" + k; pose = { crouch: 0.6, legs: "tuck", arms: "out", board: "flip", ang: k / 8 * Math.PI * 2 }; }
-      else if (s.grabbing) { key = "grab"; pose = { crouch: 1, legs: "tuck", arms: "grab", board: "grab" }; }
-      else { key = "air"; pose = { crouch: 0.45, legs: "tuck", arms: "out", board: "flat" }; }
+      if (s.flip) { const n = s.flip === "tre" ? 2 : 1; row = 4; col = Math.floor((s.flipT / s.flipDur) * 8 * n) % 8; }
+      else if (s.grabbing) { row = 5; col = 3; }
+      else { row = 3; col = Math.floor(s.t * 4) % 2; }
     }
-    else if (s.manual) { key = "manual"; pose = { crouch: 0.2, legs: "ride", arms: "out", board: "nose" }; ang = s.bal * 0.25; }
-    else if (s.aimT > 0 || (s.isPlayer && s.cool > s.coolMax - 0.25 && s.cool > 0)) { key = "fire"; pose = { crouch: 0.1, legs: "ride", arms: "fire", board: "flat" }; }
-    else if (s.speed < s.maxSpeed * 0.82 && s.pushT > 0) { const k = Math.floor(s.t * 8) % 6; key = "push" + k; pose = { crouch: 0.15, legs: "push", phase: k / 6 * Math.PI * 2, arms: "down", board: "flat" }; }
-    else { const k = Math.floor(s.t * 3) % 2; key = "ride" + k; pose = { crouch: k ? 0.12 : 0, legs: "ride", arms: "down", board: "flat" }; }
+    else if (s.manual) { ang = s.bal * 0.25; }
+    else if (s.speed < s.maxSpeed * 0.82 && s.pushT > 0) { row = 1; col = Math.floor(s.t * 8) % 6; }
+    else col = Math.floor(s.t * 3) % 4;
     if (s.wobble > 0) ang += Math.sin(s.t * 30) * 0.12 * s.wobble;
-    const sheet = Assets.chars[s.char] && Assets.chars[s.char].back;
-    let img, sxs = 0, sys = 0, sw = 32, shh = 48;
-    if (sheet) {   // a supplied 8×8 sprite sheet (48×64 frames) replaces the generated look
-      const n = +(key.match(/\d+$/) || [0])[0], base = key.replace(/\d+$/, "");
-      const map = { ride: [0, n % 4], push: [1, n], air: [3, Math.floor(s.t * 4) % 2], flip: [4, n], grab: [5, 3], grind: [6, Math.floor(s.t * 8) % 4], bail: [7, n * 2], manual: [0, 0], fire: [0, 0] }[base] || [0, 0];
-      img = sheet; sxs = map[1] * 48; sys = map[0] * 64; sw = 48; shh = 64;
-    } else img = skaterFrame(s.look, key, pose);
-    if (HD && !sheet) { const hi = hdImg(img), k = hi.width / img.width; img = hi; sxs *= k; sys *= k; sw *= k; shh *= k; }
-    const kk = HD && !sheet ? img.width / 32 : 1;
-    const dw = sw / kk * SK_PX * sc * W / 2 * (sheet ? 32 / 48 : 1), dh = shh / kk * SK_PX * sc * W / 2 * (sheet ? 48 / 64 : 1);
+    const img = sheet, sw = sheet.width / 8, shh = sheet.height / 8, sxs = col * sw, sys = row * shh;
+    const u = SK_PX * sc * W / 2, dw = SHEET_BACK.w * u, dh = SHEET_BACK.h * u, gy = SHEET_BACK.g * u;   // the sheet's ground line sits a few px above the frame's bottom
     const blink = s.invuln > 0 && Math.floor(s.t * 14) % 2;
     const behind = !s.isPlayer && s.z < Game.player.z - SEG * 0.5;   // rivals between camera and player turn into ghosts
     if (behind && s.z < Game.player.z - SEG * 9) return;
     if (blink || behind) x.globalAlpha = behind ? 0.32 : 0.45;
-    if (ang) { x.save(); x.translate(bx, by - yOff - dh * 0.15); x.rotate(ang); x.drawImage(img, sxs, sys, sw, shh, -dw / 2, -dh * 0.85, dw, dh); x.restore(); }
-    else x.drawImage(img, sxs, sys, sw, shh, bx - dw / 2, by - yOff - dh, dw, dh);
+    if (ang) { x.save(); x.translate(bx, by + gy - yOff - dh * 0.15); x.rotate(ang); x.drawImage(img, sxs, sys, sw, shh, -dw / 2, -dh * 0.85, dw, dh); x.restore(); }
+    else x.drawImage(img, sxs, sys, sw, shh, bx - dw / 2, by + gy - yOff - dh, dw, dh);
     x.globalAlpha = 1;
     if (s.paintT > 0) { x.globalAlpha = 0.35 * (s.paintT / s.paintDur); x.fillStyle = "#ff4fa0"; x.fillRect(bx - dw * 0.25, by - yOff - dh * 0.8, dw * 0.5, dh * 0.6); x.globalAlpha = 1; }
     // night: soft rim light from street lamps
@@ -3550,8 +3141,12 @@ Object.assign(R3, {
     // scale by leg length, face the model forward (glTF +Z front -> the game's -Z), line its hips up with ours
     model.rotation.y = Math.PI; root.add(model); model.updateMatrixWorld(true);
     const leg = (a, b, c) => lpos(a).distanceTo(lpos(b)) + lpos(b).distanceTo(lpos(c));
-    const k = leg(ours.thighL, ours.shinL, ours.footL) / Math.max(1e-4, leg(J.thighL, J.shinL, J.footL)); model.scale.setScalar(k); model.updateMatrixWorld(true);
-    model.position.add(lpos(ours.hips).sub(lpos(J.hips))); model.updateMatrixWorld(true);
+    // every skater the same overall height (38 sprite px, about the old built-in bodies), then raise or lower the body so
+    // its own leg length still puts the feet on the deck: long-legged skaters stand a little taller, short-legged ones lower
+    const legG = leg(ours.thighL, ours.shinL, ours.footL), legM = Math.max(1e-4, leg(J.thighL, J.shinL, J.footL));
+    const hM = Math.max(1e-4, new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3()).y), k = legG * (38 / 13) / hM;
+    model.scale.setScalar(k); model.updateMatrixWorld(true);
+    model.position.add(lpos(ours.hips).sub(lpos(J.hips))); model.position.y -= (legG - legM * k) * 0.9; model.updateMatrixWorld(true);
     // rest data and per-bone corrections (from the model's rest pose to the game's)
     const map = [], R = {};
     for (const j of Object.keys(J)) {
@@ -4116,7 +3711,16 @@ const Audio2 = {
 
 /* Optional assets (GitHub version): assets/manifest.json overrides generated art/music */
 const Assets = { music: {}, vo: {}, chars: {}, bg: {}, models3d: null };
+/* The skaters' 2D sheets (HD/Pixel views and every portrait) load straight from assets/chars as images, so they also
+   work when the game is opened as a file. A manifest "chars" entry can still replace them. */
+function loadCharSheets() {
+  for (const ch of CHAR_KEYS) for (const kind of ["back", "front"]) {
+    const i = new Image(); i.onload = () => { (Assets.chars[ch] = Assets.chars[ch] || {})[kind] || (Assets.chars[ch][kind] = i); if (kind === "front" && UI.cur === "chars") UI.chars(); };
+    i.onerror = () => console.warn("Skater sheet missing:", i.src); i.src = `assets/chars/${ch}_${kind}.webp`;
+  }
+}
 async function loadAssets() {
+  loadCharSheets();
   if (!SITE_MODE) return;
   try {
     const r = await fetch("assets/manifest.json", { cache: "no-store" }); if (!r.ok) return;
@@ -4128,7 +3732,6 @@ async function loadAssets() {
     for (const [ch, o] of Object.entries(m.chars || {})) { Assets.chars[ch] = {}; for (const [kind, f] of Object.entries(o)) { try { Assets.chars[ch][kind] = await loadImg(base + f); } catch (e) {} } }
     for (const [city, o] of Object.entries(m.bg || {})) for (const [kind, f] of Object.entries(o)) { try { const img = await loadImg(base + f); const art = cityArt(city); if (kind === "far") { art.sky.far = img; art.sky.farN = img; } if (kind === "near") { art.sky.near = img; art.sky.nearN = img; } if (kind === "sky") art.skyImg = img; } catch (e) {} }
     if (m.models3d) { Assets.models3d = m.models3d; R3.loadModels(); }   // your own 3D models (GLB) for skaters and props
-    skaterCache.clear();
   } catch (e) { /* no assets: generated versions stay */ }
   finally { if (!Assets.models3d) R3.noModels(); }   // the 3D skaters' bodies come from assets/models
 }
@@ -4137,7 +3740,7 @@ async function loadAssets() {
    UI: menus (DOM over the live street), HUD, popups, subtitles
    --------------------------------------------------------------------- */
 const UI = {
-  cur: "main", stack: [], hudOn: false, portraitT: 0, custSlot: "top", hudCache: {},
+  cur: "main", stack: [], hudOn: false, portraitT: 0, custSlot: "board", hudCache: {},
   el(id) { return document.getElementById(id); },
   screen(name, html, cls = "dim") {
     const box = this.el("screens"); box.innerHTML = `<section class="screen ${cls}" id="scr-${name}" aria-label="${name}">${html}</section>`;
@@ -4225,7 +3828,7 @@ const UI = {
         </div>
       </div>`);
     this.portraitLoop("pv", lookFor(k), "idle");
-    $$("[data-mini]").forEach(cv => { const x = previewCtx(cv, 48, 72), f = frontCanvas(lookFor(cv.dataset.mini), "idle", 0); x.drawImage(hdImg(f), 0, 0, 48, 72); });
+    $$("[data-mini]").forEach(cv => drawPortrait(previewCtx(cv, 48, 72), cv.dataset.mini, "idle", 0));
     const set = n => { S.sel.char = CHAR_KEYS[(n + 4) % 4]; save(); Game.player && Game.attract && Game.setup({ city: S.sel.city, diff: "hard", mode: "score", char: S.sel.char, attract: true }); this.chars(); };
     this.el("cPrev").onclick = () => set(i - 1); this.el("cNext").onclick = () => set(i + 1);
     $$("[data-ch]").forEach(b => b.onclick = () => set(CHAR_KEYS.indexOf(b.dataset.ch)));
@@ -4233,7 +3836,7 @@ const UI = {
   portraitLoop(id, L, pose) {
     clearInterval(this._pl); const cv = this.el(id); if (!cv) return; const x = previewCtx(cv, 48, 72); let f = 0;
     const draw = () => { if (!document.body.contains(cv)) { clearInterval(this._pl); return; } x.clearRect(0, 0, 48, 72);
-      const sheet = Assets.chars[L.char] && Assets.chars[L.char].front; if (sheet) x.drawImage(sheet, (f % 6) * 96, pose === "idle" ? 0 : 128, 96, 128, 0, 0, 48, 64); else x.drawImage(hdImg(frontCanvas(L, pose, f % 4)), 0, 0, 48, 72); f++; };
+      drawPortrait(x, L.char, pose, f); f++; };
     draw(); this._pl = setInterval(draw, 380);
   },
 
@@ -4287,7 +3890,7 @@ const UI = {
       </div>`);
     this.portraitLoop("pv", lookFor(k), slot === "pose" ? o.pose : "idle");
     $$("[data-slot]").forEach(b => b.onclick = () => { this.custSlot = b.dataset.slot; this.custom(); });
-    $$("[data-item]").forEach(b => b.onclick = () => { const it = list.find(i => i.id === b.dataset.item); if (!meets(it.need)) { this.toast(needText(it.need) + " to unlock this."); return; } o[slot] = it.id; save(); skaterCache.clear(); if (Game.attract) Game.player.look = lookFor(k); this.custom(); });
+    $$("[data-item]").forEach(b => b.onclick = () => { const it = list.find(i => i.id === b.dataset.item); if (!meets(it.need)) { this.toast(needText(it.need) + " to unlock this."); return; } o[slot] = it.id; save(); if (Game.attract) Game.player.look = lookFor(k); this.custom(); });
     this.el("resetOut").onclick = () => { S.outfits[k] = { ...CHARS[k].outfit }; save(); if (Game.attract) Game.player.look = lookFor(k); this.custom(); };
   },
 

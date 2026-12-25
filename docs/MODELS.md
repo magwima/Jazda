@@ -3,6 +3,8 @@
 The 3D view can use your Blender models instead of the built-in ones: the four skaters, and the kiosk, road barrier, tram shelter and tram. Everything else (gameplay, collisions, tricks, animation timing) stays the same. A model you don't supply keeps the built-in version.
 
 > **Skaters need models.** The built-in 3D skater bodies were removed in December 2026: each skater is an invisible skeleton plus its GLB body (Stary `stary.glb`, Stara `urban_star.glb`, Kuba `backpacker.glb`, Ola `starcap.glb`). A skater without its own model borrows another skater's model. If no skater model can load at all (for example the game was opened as a file instead of from the website), the game switches to the HD view.
+>
+> **The 2D pictures come from the models too.** The HD/Pixel racing sprites, the character-select portraits and the victory poses are sheets in `assets/chars/` rendered from these models. After changing a skater model, re-render them: serve the folder, run `node tools/render-sprites.mjs`, convert the PNGs to WebP and copy them to `assets/chars/`.
 
 ## 1. Where the files go
 
