@@ -4,7 +4,8 @@ Everything the game shows or plays, where it comes from and its licence. Add a r
 
 | Asset | Source / author | Licence | Generated? | Where | Notes |
 | --- | --- | --- | --- | --- | --- |
-| All skaters, buildings, props, skylines, billboards, UI icons (pixel and HD) | Drawn in code in `index.html` (ART, RENDER, RENDER 3D) | Same as the game | Yes, procedural | `index.html` | Every shop, brand and sign is invented |
+| Buildings, props, skylines, billboards, UI icons (pixel and HD) | Drawn in code in `index.html` (ART, RENDER) | Same as the game | Yes, procedural | `index.html` | Every shop, brand and sign is invented |
+| Skater sprite sheets (HD/Pixel racing view, every portrait and victory pose) | Rendered from the Meshy skater models with `tools/render-sprites.mjs` | Same as the models | Yes, rendered | `assets/chars/*_back.webp`, `*_front.webp` | Replace the old hand-drawn 2D skaters, which were removed |
 | 3D models (boards, kiosks, trams, bollards, planters, lamps, trees) | Built from primitives in code | Same as the game | Yes, procedural | `index.html` (RENDER 3D) | Instanced street furniture is visual only, outside the riding lanes |
 | Music and sound effects | Synthesised in code (Web Audio) | Same as the game | Yes, procedural | `index.html` (AUDIO) | No recorded or copied music |
 | Three.js 0.160.0 (core + postprocessing, BufferGeometryUtils, RoundedBoxGeometry) | three.js authors | MIT (`vendor/three/LICENSE`) | No | `vendor/three/` | Bundled so 3D doesn't depend on a CDN; CDN copy used only when opened from disk |
