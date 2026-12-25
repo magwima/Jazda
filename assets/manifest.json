@@ -1,0 +1,5 @@
+{
+  "models3d": {
+    "skaters": { "stary": "models/stary.glb", "stara": "models/urban_star.glb", "kuba": "models/backpacker.glb" }
+  }
+}
