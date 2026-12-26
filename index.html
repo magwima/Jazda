@@ -270,6 +270,78 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
 @media (max-height:460px){ .logo .l1{font-size:calc(40px * var(--ui))} .mbtn.go{font-size:calc(20px * var(--ui))} }
 @media (prefers-reduced-motion:reduce){ *{animation-duration:.01ms!important;transition:none!important} }
 .reduced *{animation-duration:.01ms!important;transition:none!important}
+/* ---------- campaign screens ---------- */
+#scr-main .menu{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:9px;align-items:stretch}
+#scr-main .menu .mbtn{min-width:0}
+#scr-main .menu .mbtn.go{grid-column:1 / -1;max-width:520px}
+.mapwrap{display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(300px,1fr);gap:16px;align-items:start}
+.pl-map{position:relative;aspect-ratio:1/1;max-height:calc(100vh - 150px);background:var(--concrete);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:4px;overflow:hidden}
+.pl-map svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;color:var(--ink);font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:calc(14px * var(--ui))}
+.node .dot{width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:#b8b2a2;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.node.open .dot{background:var(--red);animation:pulse2 1.2s infinite alternate}
+.node.done .dot{background:var(--tram);color:var(--ink)}
+.node.sel .dot{outline:4px solid var(--cyan);outline-offset:2px}
+.node span.n{background:var(--concrete);padding:0 5px;border:2px solid var(--ink);white-space:nowrap}
+@keyframes pulse2{to{transform:scale(1.12)}}
+.mlist{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.mrow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:5px;padding:7px 10px;text-align:left;color:var(--ink);font-weight:700}
+.mrow:hover:not(.locked),.mrow:focus-visible{background:var(--tram)}
+.mrow.locked{background:#e8e4dc;color:#8a879a;cursor:not-allowed}
+.mrow.next{border-color:var(--red);box-shadow:inset 6px 0 0 var(--red)}
+.mrow .id{font-family:var(--display);font-style:italic;font-size:1.1em}
+.mrow small{display:block;font-weight:600;color:var(--muted);font-size:.8em}
+.medals{display:inline-flex;gap:3px}
+.medal{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.medal.b{background:#c9824a}.medal.s{background:#c8ccd4}.medal.g{background:#ffc445}
+.brief{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1fr);gap:16px;align-items:start}
+.brief .art{display:block;width:100%;aspect-ratio:20/9;image-rendering:pixelated;border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink)}
+.brief h3.t{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:calc(32px * var(--ui));margin:6px 0 0;line-height:1;color:#fff;text-shadow:3px 3px 0 var(--red)}
+.brief .pl{color:var(--tram);font-weight:700;margin:2px 0 6px}
+.objs{margin:6px 0;padding-left:0;list-style:none}
+.objs li{padding:3px 0 3px 22px;position:relative}
+.objs li::before{content:"";position:absolute;left:2px;top:8px;width:10px;height:10px;border:2px solid var(--ink);background:var(--red);transform:rotate(45deg)}
+.objs.ck li.ok::before{background:var(--ok)} .objs.ck li.no::before{background:#999}
+.skpick{display:flex;gap:6px;flex-wrap:wrap}
+.skpick button{border:2px solid var(--ink);background:#fff;border-radius:5px;padding:3px 4px 2px;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:.8em;color:var(--ink)}
+.skpick button[aria-pressed="true"]{background:var(--tram);outline:3px solid var(--red)}
+.skpick canvas{width:44px;height:66px;image-rendering:pixelated;background:#2c2d38}
+.story{position:absolute;inset:0;display:grid;place-items:end center;padding:3% 4% 6%;background:linear-gradient(0deg,rgba(20,21,28,.95) 0%,rgba(20,21,28,.55) 55%,rgba(20,21,28,.15) 100%);cursor:pointer}
+.scene{width:min(960px,100%);display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:18px;align-items:end}
+.scene .pf{background:var(--concrete);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg);padding:6px;position:relative}
+.scene .pf canvas{display:block;width:100%;aspect-ratio:2/3;image-rendering:pixelated;background:radial-gradient(circle at 50% 70%,#3c3d4a 0,#181922 75%)}
+.scene .pf .who{position:absolute;left:-8px;bottom:-14px;background:var(--red);color:#fff;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;padding:2px 12px;font-size:calc(20px * var(--ui));transform:rotate(-3deg)}
+.bubble{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px 20px;font-size:calc(21px * var(--ui));font-weight:700;line-height:1.35;position:relative;min-height:3.2em}
+.bubble .role{display:block;font-size:.62em;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.bubble .ctl{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px;font-size:.62em}
+.bubble .dots{margin-right:auto;letter-spacing:.2em;color:var(--muted)}
+.medalbig{display:flex;gap:10px;margin:8px 0}
+.medalbig .m{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:#e8e4dc;display:grid;place-items:center;font-weight:800;font-size:.56em;letter-spacing:-.02em;color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.medalbig .m.on.b{background:#c9824a}.medalbig .m.on.s{background:#c8ccd4}.medalbig .m.on.g{background:#ffc445}
+.rw{background:#fff;border:2px dashed var(--ink);border-radius:5px;padding:6px 10px;margin:6px 0;font-weight:700}
+.tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tree .branch h3{font-family:var(--display);font-style:italic;text-transform:uppercase;margin:0}
+.tree .branch .skill{margin-top:10px;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:8px}
+.tree .skill.lockd{opacity:.55}
+.mast{height:8px;border:2px solid var(--ink);background:#fff;border-radius:3px;overflow:hidden;margin:3px 0}
+.mast i{display:block;height:100%;background:var(--red)}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.roll{max-width:620px;margin:0 auto;text-align:center;line-height:1.6}
+.roll h3{font-family:var(--display);font-style:italic;text-transform:uppercase;color:var(--tram);margin:22px 0 4px;font-size:1.3em}
+.deckpv{width:46px;height:115px;border:3px solid var(--ink);border-radius:23px;image-rendering:auto;background:#222}
+@media (max-width:760px){ .mapwrap,.brief,.scene{grid-template-columns:1fr} .scene .pf{max-width:120px} .pl-map{max-height:60vh} #scr-main .menu{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* ---------- campaign HUD: mission card under the score ---------- */
+.hobj{position:absolute;left:2.5%;top:24%;max-width:min(34%,330px);background:rgba(24,25,34,.82);border-left:5px solid var(--red);padding:6px 10px 7px;font-family:var(--body);font-weight:700;font-size:calc(13px * var(--ui));line-height:1.3;color:#fff}
+.hobj[hidden]{display:none}
+.hobj .mt{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.05em;color:var(--tram);letter-spacing:.02em}
+.hobj .st{display:inline-block;background:var(--tram);color:var(--ink);padding:0 6px;margin:2px 0;font-weight:800;text-transform:uppercase;font-size:.85em}
+.hobj ul{list-style:none;margin:3px 0 0;padding:0}
+.hobj li{display:grid;grid-template-columns:14px 1fr auto;gap:6px;align-items:baseline}
+.hobj li b{font-variant-numeric:tabular-nums;color:var(--concrete)}
+.hobj li.ok{color:#9be3a9}.hobj li.ok b{color:#9be3a9}
+.hobj li.later{opacity:.45}
+.hobj li::before{content:"○";margin-right:2px}.hobj li.ok::before{content:"✓"}
+@media (max-width:760px){ .hobj{top:30%;font-size:calc(11px * var(--ui));max-width:40%} }
 </style>
 </head><body>
 
@@ -282,6 +354,7 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
         <div class="hpos" id="hPosBox"><span id="hPos">4</span><small id="hOf">/4</small><span class="t" id="hTime">0:00.0</span></div>
       </div>
       <div class="hmap" id="hMap" aria-hidden="true"><span class="fin">🏁</span></div>
+      <div class="hobj" id="hObj" hidden aria-live="polite"></div>
       <div id="feed"></div>
       <div id="pops"></div>
       <div id="big"></div>
@@ -307,6 +380,7 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
   <div class="fps" id="fps" hidden></div>
 </div>
 
+<script src="js/campaign.js"></script>
 <script>
 const SITE_MODE = true;
 "use strict";
@@ -319,9 +393,10 @@ const SITE_MODE = true;
 /* ---------------------------------------------------------------------
    CORE: constants, maths, seeded random
    --------------------------------------------------------------------- */
-const VERSION = "1.0.0";
+const VERSION = "2.0.0";
 const SAVE_KEY = "polish-streets-save";
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;            // 2: campaign, mastery, new skills and cities (migrated from 1 by js/campaign.js)
+const JC = window.JazdaCampaign;   // campaign data, mission engine and progression rules
 
 const VIEW = { w: 400, h: 225 };            // internal pixel resolution (changed by quality)
 const SEG = 200;                            // segment length (world units)
@@ -379,10 +454,14 @@ const CITIES = {
   gdansk:  { name: "Gdańsk",   en: "Gdańsk",  seed: 7070, hills: 0.4, curves: 1.2, tram: true,  water: true,  collect: "seagull", collectName: "Seagull", collectPl: "Mewa",
              blurb: "Red brick, shipyard cranes and harbour lights. Watch out for the seagulls." },
   wroclaw: { name: "Wrocław",  en: "Wrocław", seed: 3131, hills: 0.3, curves: 1.4, tram: true,  water: true,  collect: "gnome",   collectName: "Gnome", collectPl: "Krasnal",
-             blurb: "A hundred bridges, islands and a gabled market square. Find the hidden gnomes." }
+             blurb: "A hundred bridges, islands and a gabled market square. Find the hidden gnomes." },
+  lodz:    { name: "Łódź",     en: "Łódź",    seed: 5151, hills: 0.25, curves: 0.8, tram: true, water: false, collect: "boat",   collectName: "Paper boat", collectPl: "Łódka",
+             blurb: "Red-brick mills, courtyard murals and long straight streets. Skate to the factory beat." },
+  krakow:  { name: "Kraków",   en: "Kraków",  seed: 6262, hills: 0.7, curves: 1.2, tram: true,  water: true,  collect: "dragon", collectName: "Dragon badge", collectPl: "Smok",
+             blurb: "Ochre facades, cobbled squares and a castle hill over the river. Old streets, new lines." }
 };
-const CITY_KEYS = ["warsaw", "rzeszow", "gdansk", "wroclaw"];
-const CITY_UNLOCK = { warsaw: 0, rzeszow: 0, gdansk: 3, wroclaw: 6 };   // stars needed
+const CITY_KEYS = ["warsaw", "rzeszow", "gdansk", "wroclaw", "lodz", "krakow"];
+const CITY_UNLOCK = { warsaw: 0, rzeszow: 0, gdansk: 3, wroclaw: 6, lodz: 2, krakow: 5 };   // stars needed (or reach the city in the campaign)
 
 /* The four reference characters. Outfit ids point into COSMETICS below. */
 const CHARS = {
@@ -409,8 +488,27 @@ const BOARDS = {
   wisla:   { name: "Wisła Cruiser", desc: "Long and fast, slower to turn.", speed: 1.05, agility: 0.88, deck: "#2f6b8f", wheel: "#ffd36b", need: { stars: 4 } },
   tatry:   { name: "Tatry Pro", desc: "Light and twitchy. Turns on a grosz.", speed: 1.02, agility: 1.22, deck: "#5c8a4a", wheel: "#ffffff", need: { stars: 10 } },
   bursztyn:{ name: "Bursztyn", desc: "Amber deck. Fast and grippy.", speed: 1.08, agility: 1.08, deck: "#d98a1f", wheel: "#fff2d6", need: { stars: 18 } },
-  syrenka: { name: "Syrenka Turbo", desc: "The fastest board in Poland.", speed: 1.13, agility: 1.12, deck: "#c7344a", wheel: "#f0f0f0", need: { stars: 30 } }
+  syrenka: { name: "Syrenka Turbo", desc: "The fastest board in Poland.", speed: 1.13, agility: 1.12, deck: "#c7344a", wheel: "#f0f0f0", need: { stars: 30 } },
+  // signature boards: clear the skater's spotlight mission, or reach mastery 3 with them
+  crown:   { name: "The Crown", desc: "Stary's deck. Steady and quick.", speed: 1.05, agility: 1.00, deck: "#181922", wheel: "#e9dec6", art: "crown", owner: "stary", need: { any: [{ mission: "C1-03" }, { mastery: ["stary", 3] }] } },
+  star:    { name: "The Star", desc: "Stara's deck. Light on its feet.", speed: 1.02, agility: 1.12, deck: "#e9dec6", wheel: "#549dab", art: "star", owner: "stara", need: { any: [{ mission: "C2-02" }, { mastery: ["stara", 3] }] } },
+  wave:    { name: "The Wave", desc: "Kuba's deck. Lively and loose.", speed: 1.03, agility: 1.08, deck: "#549dab", wheel: "#e9dec6", art: "wave", owner: "kuba", need: { any: [{ mission: "C3-03" }, { mastery: ["kuba", 3] }] } },
+  nightstar: { name: "Nightstar", desc: "Ola's deck. Fast, a little stiff.", speed: 1.07, agility: 0.97, deck: "#5a1f2e", wheel: "#ff7a6a", art: "nightstar", owner: "ola", need: { any: [{ mission: "C4-03" }, { mastery: ["ola", 3] }] } },
+  signals: { name: "Street Signals", desc: "Festival deck. Balanced, all five cities on it.", speed: 1.06, agility: 1.06, deck: "#e83a43", wheel: "#ffc445", art: "signals", need: { mission: "C6-04" } }
 };
+/* Deck graphics (top view, nose up) for the signature boards: original shapes in the art-bible palette. */
+function drawDeckArt(x, art, w, h) {
+  const st = (cx, cy, r, col, k = 0.45) => { x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * k : r, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fillStyle = col; x.fill(); };
+  x.save();
+  if (art === "crown") { x.fillStyle = "#e83a43"; x.beginPath(); x.moveTo(0, h * 0.62); x.lineTo(w, h * 0.42); x.lineTo(w, h * 0.52); x.lineTo(0, h * 0.72); x.fill();
+    x.fillStyle = "#e9dec6"; x.beginPath(); x.moveTo(w * 0.18, h * 0.42); x.lineTo(w * 0.18, h * 0.26); x.lineTo(w * 0.34, h * 0.34); x.lineTo(w * 0.5, h * 0.2); x.lineTo(w * 0.66, h * 0.34); x.lineTo(w * 0.82, h * 0.26); x.lineTo(w * 0.82, h * 0.42); x.fill();
+    x.fillStyle = "#ffc445"; x.beginPath(); x.arc(w * 0.5, h * 0.17, w * 0.06, 0, 7); x.fill(); }
+  if (art === "star") { x.fillStyle = "#2c2d38"; x.fillRect(0, h * 0.7, w, h * 0.3); st(w / 2, h * 0.4, w * 0.36, "#2c2d38"); x.fillStyle = "#549dab"; x.beginPath(); x.moveTo(0, h * 0.62); x.lineTo(w * 0.5, h * 0.56); x.lineTo(w, h * 0.66); x.lineTo(w, h * 0.7); x.lineTo(0, h * 0.7); x.fill(); x.fillStyle = "#ffc445"; x.fillRect(w * 0.1, h * 0.12, w * 0.8, h * 0.02); }
+  if (art === "wave") { for (let k = 0; k < 4; k++) { x.strokeStyle = k % 2 ? "#e9dec6" : "#f4efe2"; x.lineWidth = w * 0.08; x.beginPath(); for (let i = 0; i <= 20; i++) { const yy = h * (0.25 + k * 0.14) + Math.sin(i / 20 * Math.PI * 2) * w * 0.12; i ? x.lineTo(w * i / 20, yy) : x.moveTo(0, yy); } x.stroke(); } x.fillStyle = "#b8432e"; x.fillRect(w * 0.2, h * 0.86, w * 0.6, h * 0.03); }
+  if (art === "nightstar") { x.fillStyle = "#181922"; x.fillRect(0, h * 0.55, w, h * 0.45); st(w / 2, h * 0.36, w * 0.34, "#ff7a6a"); x.fillStyle = "#e9dec6"; for (const [a, b] of [[0.18, 0.62], [0.62, 0.74]]) { x.beginPath(); x.moveTo(w * a, h * b); x.lineTo(w * (a + 0.2), h * (b + 0.02)); x.lineTo(w * (a + 0.08), h * (b + 0.06)); x.lineTo(w * (a + 0.24), h * (b + 0.1)); x.lineTo(w * (a + 0.02), h * (b + 0.07)); x.lineTo(w * (a + 0.12), h * (b + 0.03)); x.fill(); } }
+  if (art === "signals") { const cols = ["#e9dec6", "#ffc445", "#549dab", "#181922", "#e9dec6"]; cols.forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(w / 2, h * 0.5, w * (0.46 - i * 0.08), 0, 7); x.fill(); }); st(w / 2, h * 0.5, w * 0.12, "#e83a43"); }
+  x.restore();
+}
 const BOARD_KEYS = Object.keys(BOARDS);
 
 /* Cosmetics: each has a slot, a name, drawing info and an unlock requirement.
@@ -480,9 +578,14 @@ const SKILLS = {
   jump:  { name: "Big Ollie", icon: "jump",  tiers: ["Jump +12%", "Jump +24%", "Jump +36%"] },
   grind: { name: "Grind Master", icon: "grind", tiers: ["Rail speed +10%, wider catch", "Rail speed +20%, wider catch", "Rail speed +30%, steadier balance"] },
   boost: { name: "Turbo Tank", icon: "boost", tiers: ["Boost lasts 20% longer", "Boost lasts 40% longer", "60% longer, refills faster"] },
-  skin:  { name: "Thick Skin", icon: "skin",  tiers: ["Crashes cost 20% less speed", "Crashes cost 40% less speed", "60% less, shorter paint slowdown"] }
+  skin:  { name: "Thick Skin", icon: "skin",  tiers: ["Crashes cost 20% less speed", "Crashes cost 40% less speed", "60% less, shorter paint slowdown"] },
+  land:  { name: "Soft Landing", icon: "land", tiers: ["Save flips that are 70% round (was 78%)", "Save flips that are 62% round", "55% round, smaller wobble"], need: { grind: 1 } },
+  flair: { name: "Flow State", icon: "flair", tiers: ["Combo stays alive 0.15 s longer after landing", "0.3 s longer", "0.45 s longer, +20% for a new trick in a combo"] }
 };
+/* Skill tree: three branches. Every perk is small and capped; Refund lets you respec at any time. */
+const SKILL_BRANCHES = [["flow", "Flow", "Speed and air", ["boost", "jump"]], ["control", "Control", "Balance and recovery", ["grind", "land", "skin"]], ["style", "Style", "Expression", ["flair", "shot"]]];
 const SKILL_KEYS = Object.keys(SKILLS);
+const skillOpen = k => !SKILLS[k].need || Object.entries(SKILLS[k].need).every(([n, lv]) => S.skills[n] >= lv);
 const SKILL_COST = [1, 2, 3];
 
 /* Tricks: id -> name, points, duration (s). */
@@ -506,8 +609,9 @@ function freshSave() {
   const outfits = {}; CHAR_KEYS.forEach(k => outfits[k] = { ...CHARS[k].outfit });
   return {
     v: SAVE_VERSION, created: Date.now(), xp: 0, sp: 0, spent: 0,
-    skills: { shot: 0, jump: 0, grind: 0, boost: 0, skin: 0 },
-    stars: {}, wins: 0, races: 0, firstWin: {}, best: {}, collect: { warsaw: [], rzeszow: [], gdansk: [], wroclaw: [] },
+    skills: { shot: 0, jump: 0, grind: 0, boost: 0, skin: 0, land: 0, flair: 0 },
+    campaign: JC.Progress.freshCampaign(), mastery: { stary: 0, stara: 0, kuba: 0, ola: 0 },
+    stars: {}, wins: 0, races: 0, firstWin: {}, best: {}, collect: { warsaw: [], rzeszow: [], gdansk: [], wroclaw: [], lodz: [], krakow: [] },
     sel: { char: "stary", city: "warsaw", diff: "easy", mode: "race", tod: "auto", weather: "auto" },
     outfits,
     opt: { music: 0.6, sfx: 0.8, quality: "auto", gfx: "3d", gfxChosen: false, reduced: false, colorblind: "off", text: "m", subs: true, voice: true, fps: false, keys: JSON.parse(JSON.stringify(DEFAULT_KEYS)) }
@@ -519,6 +623,8 @@ function migrateSave(s) {
   const f = freshSave();
   if (!s.v) s.v = 0;
   if (s.v < 1) { s.collect = s.collect || f.collect; s.v = 1; }
+  if (s.v < 2) JC.migrateToV2(s);
+  JC.sanitizeCampaign(s);
   for (const k of Object.keys(f)) if (s[k] === undefined) s[k] = f[k];
   s.skills = { ...f.skills, ...s.skills }; s.sel = { ...f.sel, ...s.sel }; s.opt = { ...f.opt, ...s.opt };
   s.opt.keys = { ...f.opt.keys, ...s.opt.keys };
@@ -526,12 +632,25 @@ function migrateSave(s) {
   if (!s.opt.gfxChosen) s.opt.gfx = "3d";   // the 3D view is the default until the player picks a style
   for (const c of CHAR_KEYS) s.outfits[c] = { ...f.outfits[c], ...(s.outfits[c] || {}) };
   if (!CHARS[s.sel.char]) s.sel.char = "stary"; if (!CITIES[s.sel.city]) s.sel.city = "warsaw"; if (!DIFFS[s.sel.diff]) s.sel.diff = "easy";
+  if (!["race", "score"].includes(s.sel.mode)) s.sel.mode = "race";
+  for (const k of Object.keys(f.skills)) s.skills[k] = clamp(s.skills[k] | 0, 0, 3);
+  for (const k of ["xp", "sp", "spent", "wins", "races"]) s[k] = Math.max(0, +s[k] || 0);
   return s;
 }
 let storageOK = true;
 function loadSave() {
-  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return migrateSave(JSON.parse(raw)); }
-  catch (e) { storageOK = false; }
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { storageOK = false; }
+  if (raw) {
+    try {
+      const j = JSON.parse(raw);
+      if (j && (j.v || 0) < SAVE_VERSION) try { localStorage.setItem(SAVE_KEY + "-backup-v" + (j.v || 0), raw); } catch (e) {}   // keep the old save before upgrading it
+      return migrateSave(j);
+    } catch (e) {   // unreadable save: keep a copy, start fresh, tell the player
+      try { localStorage.setItem(SAVE_KEY + "-corrupt", raw); } catch (e2) {}
+      loadSave.corrupt = true;
+    }
+  }
   try { localStorage.setItem(SAVE_KEY + "-test", "1"); localStorage.removeItem(SAVE_KEY + "-test"); } catch (e) { storageOK = false; }
   return freshSave();
 }
@@ -556,6 +675,9 @@ const totalStars = () => Object.values(S.stars).reduce((a, b) => a + b, 0);
 const totalCollect = () => Object.values(S.collect).reduce((a, b) => a + b.filter(Boolean).length, 0);
 function meets(need) {
   if (!need) return true;
+  if (need.any) return need.any.some(meets);
+  if (need.mission && !JC.Progress.cleared(S, need.mission)) return false;
+  if (need.mastery && JC.Progress.masteryLv(S.mastery[need.mastery[0]] || 0) < need.mastery[1]) return false;
   if (need.level && levelOf(S.xp) < need.level) return false;
   if (need.stars && totalStars() < need.stars) return false;
   if (need.wins && S.wins < need.wins) return false;
@@ -563,13 +685,16 @@ function meets(need) {
   return true;
 }
 function needText(need) {
+  if (need.any) return need.any.map(needText).join(" or ");
+  if (need.mission) { const m = JC.Progress.byId(need.mission); return `Clear “${m ? m.title : need.mission}”`; }
+  if (need.mastery) return `Reach ${CHARS[need.mastery[0]].name} mastery ${need.mastery[1]}`;
   if (need.level) return `Reach level ${need.level}`;
   if (need.stars) return `Earn ${need.stars} stars`;
   if (need.wins) return `Win ${need.wins} race${need.wins > 1 ? "s" : ""}`;
   if (need.collect) return `Find ${need.collect} hidden items`;
   return "";
 }
-const cityOpen = c => totalStars() >= CITY_UNLOCK[c];
+const cityOpen = c => totalStars() >= CITY_UNLOCK[c] || JC.Progress.cityReached(S, c);
 
 /* ---------------------------------------------------------------------
    INPUT: keyboard (remappable) + touch swipes and buttons
@@ -639,6 +764,28 @@ function drawPortrait(x, ch, pose, f) {
   const sheet = Assets.chars[ch] && Assets.chars[ch].front; if (!sheet) return false;
   const row = Math.max(0, SHEET_FRONT_ROWS.indexOf(pose)), n = pose === "idle" ? 4 : 2, fw = sheet.width / 4, fh = sheet.height / SHEET_FRONT_ROWS.length;
   x.drawImage(sheet, (f % n) * fw, row * fh, fw, fh, 0, 0, 48, 72); return true;
+}
+/* Story portraits: the crew from their sprite sheets, the local characters as original cut-paper busts. */
+function drawSpeaker(cv, sp, f = 0) {
+  const x = cv.getContext("2d"), W = cv.width, H = cv.height; x.clearRect(0, 0, W, H);
+  if (CHARS[sp]) { const c = mk(48, 72); drawPortrait(c.x, sp, ["idle", "arms", "peace", "board"][f % 4], 0); x.imageSmoothingEnabled = false; x.drawImage(c.c, 0, 0, W, H); return; }
+  const n = JC.SPEAKERS[sp]; if (!n) return; x.save(); x.scale(W / 48, H / 72); x.imageSmoothingEnabled = true;
+  const poly = (pts, col) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = col; x.fill(); };
+  poly([[6, 72], [9, 52], [18, 47], [30, 47], [39, 52], [42, 72]], n.top);                      // shoulders
+  poly([[16, 56], [24, 64], [32, 56], [30, 47], [18, 47]], shade(n.top, -0.2));
+  poly([[20, 47], [20, 41], [28, 41], [28, 47]], shade(n.skin, -0.12));                         // neck
+  poly([[14, 26], [16, 18], [24, 14], [32, 18], [34, 26], [32, 38], [24, 44], [16, 38]], n.skin); // angular face
+  const hair = n.hair, sh = n.shape;
+  if (sh === "bun") { x.beginPath(); x.arc(24, 9, 5, 0, 7); x.fillStyle = hair; x.fill(); poly([[13, 25], [15, 15], [24, 11], [33, 15], [35, 25], [32, 19], [24, 16], [16, 19]], hair); }
+  if (sh === "cap") { poly([[13, 21], [15, 13], [24, 9], [33, 13], [35, 21]], n.acc); poly([[30, 20], [43, 22], [42, 24], [30, 23]], shade(n.acc, -0.25)); poly([[13, 21], [14, 27], [16, 22]], hair); }
+  if (sh === "bob") { poly([[12, 36], [12, 18], [24, 11], [36, 18], [36, 36], [33, 36], [32, 20], [24, 16], [16, 20], [15, 36]], hair); }
+  if (sh === "short") { poly([[14, 23], [15, 14], [24, 10], [33, 14], [34, 23], [31, 17], [24, 15], [17, 17]], hair); }
+  if (sh === "long") { poly([[11, 46], [12, 18], [24, 11], [36, 18], [37, 46], [33, 44], [32, 20], [24, 16], [16, 20], [15, 44]], hair); }
+  poly([[18, 27], [21, 26.5], [21, 28.5], [18, 28.5]], "#181922"); poly([[27, 26.5], [30, 27], [30, 28.5], [27, 28.5]], "#181922");   // eyes
+  poly([[17, 24.6], [21.5, 24], [21.5, 25], [17, 25.4]], shade(hair, -0.2)); poly([[26.5, 24], [31, 24.6], [31, 25.4], [26.5, 25]], shade(hair, -0.2));
+  poly([[22, 35], [27, 34.5], [26.5, 36], [22.5, 36.2]], "#8a3a3a");                             // mouth
+  poly([[9, 60], [39, 57], [39, 60], [9, 63]], n.acc);                                          // accent stripe
+  x.restore();
 }
 function previewCtx(cv, w, h) {
   const k = HD ? 4 : 1; if (cv.width !== w * k) { cv.width = w * k; cv.height = h * k; }
@@ -734,13 +881,17 @@ const SKIES = {
   warsaw:  [["#3a4a7e", "#d98c86", "#ffd2a2"], ["#3f7fd6", "#8fc1ef", "#e2eef4"], ["#6f8cc4", "#f4c4b4", "#ffe4c2"], ["#0b1226", "#1d2748", "#4a3550"]],
   rzeszow: [["#4a5a8f", "#e6a07a", "#ffd5a0"], ["#5a9ee0", "#a8d2f0", "#f1e6c8"], ["#6a7ab0", "#f0b49a", "#ffdcae"], ["#0e1430", "#26305a", "#5b3f4f"]],
   gdansk:  [["#3c5577", "#b8889a", "#f2c2a0"], ["#5d8fc0", "#a9c8de", "#e3ecef"], ["#5f74a8", "#e8a8a0", "#ffd8b8"], ["#081428", "#132a4a", "#2a3f5e"]],
-  wroclaw: [["#3d4870", "#a98aa6", "#f0cdb3"], ["#6a9bd1", "#b3cfe8", "#e9eef2"], ["#6878ac", "#e6aab4", "#ffd6b0"], ["#0a0f22", "#1b2444", "#3a3358"]]
+  wroclaw: [["#3d4870", "#a98aa6", "#f0cdb3"], ["#6a9bd1", "#b3cfe8", "#e9eef2"], ["#6878ac", "#e6aab4", "#ffd6b0"], ["#0a0f22", "#1b2444", "#3a3358"]],
+  lodz:    [["#4a4a70", "#c88a7a", "#f2c8a0"], ["#5a8ac8", "#a8c4e0", "#e8e4dc"], ["#6a6a9a", "#e89a7a", "#ffcca0"], ["#0c1024", "#1e2240", "#4a3040"]],
+  krakow:  [["#46507e", "#d89a80", "#ffd0a0"], ["#4f8ed8", "#9ccaf0", "#f0ead8"], ["#7480b4", "#f0b088", "#ffd8a8"], ["#0c1228", "#202a50", "#503a4e"]]
 };
 const GROUND = {   // road, road alt, lane paint, curb a, curb b, pavement a, pavement b, water
   warsaw:  ["#6c6c72", "#66666c", "#f1ede2", "#d4d0c6", "#7d7a74", "#aaa397", "#9f998d", "#3a5d8a"],
   rzeszow: ["#6a625e", "#645c58", "#f3ead8", "#e2d6c0", "#8a5f4a", "#c79b78", "#bd9170", "#4a6a8a"],
   gdansk:  ["#5c5e66", "#575960", "#ece8de", "#d8d2c6", "#7a4a3e", "#9a7a6e", "#917266", "#2f5878"],
-  wroclaw: ["#5e6068", "#595b63", "#eeeae2", "#d6d2ca", "#6c6e78", "#a39a8a", "#9a9182", "#3c6688"]
+  wroclaw: ["#5e6068", "#595b63", "#eeeae2", "#d6d2ca", "#6c6e78", "#a39a8a", "#9a9182", "#3c6688"],
+  lodz:    ["#625e5c", "#5c5856", "#efe6d8", "#d8ccbc", "#8a3a30", "#a89080", "#9e8676", "#3a5070"],
+  krakow:  ["#6a665e", "#646058", "#f2ecdc", "#dcd2be", "#8a7a5a", "#b8a888", "#ae9e7e", "#3c6a8a"]
 };
 const NIGHT_OF = [0.3, 0, 0.12, 1], LIGHTS_OF = [0.45, 0, 0.55, 1];   // sunset is golden hour: bright, with the lamps coming on
 const SUN_COL = ["#ffd2a0", "#fff6d8", "#ff8a4a", "#e8ecff"];
@@ -878,6 +1029,16 @@ const PROP_HD = {
   mermaid(x) { A.el(x, 7, 7, 6.4, 6.4, "#e8c24a"); A.el(x, 7, 7, 5.2, 5.2, "#c73a3a"); A.el(x, 7, 5, 1.3, 1.3, "#f4e0c0"); x.beginPath(); x.moveTo(5.4, 6.4); x.quadraticCurveTo(7, 9.4, 8.6, 6.4); x.fillStyle = "#f4e0c0"; x.fill(); x.beginPath(); x.moveTo(7, 8); x.quadraticCurveTo(9, 10, 6.4, 11); x.quadraticCurveTo(8, 10.4, 7, 8); x.fillStyle = "#7ad0d0"; x.fill(); A.ln(x, [9.6, 3.6, 9.6, 8.4], 0.5, "#e8c24a"); A.ln(x, [4.4, 6, 3.2, 4.4], 0.5, "#e8c24a"); },
   paczek(x) { A.el(x, 7, 6.6, 6.4, 5, "#d8902a"); A.el(x, 7, 5.6, 5.2, 3.4, "#ffd27a"); for (const [a, b] of [[4.6, 4], [8.6, 3.2], [10, 5.4], [6, 6.6]]) A.rr(x, a, b, 1.4, 0.6, 0.3, "#ffffff"); A.el(x, 7, 6.4, 1.2, 0.8, "#c84a5a"); },
   seagull(x) { x.fillStyle = "#e0e4ea"; x.beginPath(); x.moveTo(0, 3); x.quadraticCurveTo(4, 0, 8, 4.4); x.quadraticCurveTo(13, 0, 18, 3); x.quadraticCurveTo(13, 2.6, 9, 6); x.quadraticCurveTo(5, 2.6, 0, 3); x.fill(); A.el(x, 9.4, 6.4, 3, 2, "#f4f4f4"); A.poly(x, [12, 6, 15, 6.4, 12, 7], "#ffb02a"); A.el(x, 11, 5.8, 0.4, 0.4, "#111"); A.ln(x, [0.4, 3, 2, 2.6], 0.8, "#555"); A.ln(x, [16, 2.6, 17.6, 3], 0.8, "#555"); },
+  poster(kind) { return x => {
+    A.rr(x, 6.2, 12, 1.6, 6, 0.4, "#3a3a42"); A.rr(x, 0, 0, 14, 13, 1, "#181922");
+    const bg = { marker: "#e83a43", poster: "#e9dec6", memory: "#ffc445" }[kind]; A.rr(x, 0.8, 0.8, 12.4, 11.4, 0.8, bg);
+    if (kind === "marker") { A.poly(x, [7, 2, 11, 6.4, 8.4, 6.4, 8.4, 10.4, 5.6, 10.4, 5.6, 6.4, 3, 6.4], "#ffffff"); }
+    if (kind === "poster") { A.rr(x, 2, 2, 10, 3.2, 0.4, "#e83a43"); A.text(x, "JAZDA", 7, 3.7, 9, 2.6, "#ffffff", 800); A.ln(x, [3, 7, 11, 7], 0.6, "#181922"); A.ln(x, [3, 8.8, 8.4, 8.8], 0.6, "#181922"); A.el(x, 10, 9.6, 1.4, 1.4, "#549dab"); }
+    if (kind === "memory") { A.rr(x, 2, 2, 10, 4.4, 0.4, "#181922"); A.poly(x, [7, 2.6, 7.6, 4, 9, 4.1, 7.9, 5, 8.3, 6.2, 7, 5.5, 5.7, 6.2, 6.1, 5, 5, 4.1, 6.4, 4], "#ffc445"); A.ln(x, [3, 8, 11, 8], 0.6, "#181922"); A.ln(x, [3, 9.8, 11, 9.8], 0.6, "#e83a43"); }
+    A.rr(x, 0.8, 0.8, 12.4, 1, 0.4, "rgba(255,255,255,.35)");
+  }; },
+  boat(x) { A.poly(x, [0.6, 7.2, 15.4, 7.2, 12.6, 11.2, 3.4, 11.2], "#f4f1ea"); A.poly(x, [0.6, 7.2, 15.4, 7.2, 14.6, 8.2, 1.4, 8.2], "#d8d2c4"); A.ln(x, [7.6, 1, 7.6, 7.4], 0.5, "#6a6a72"); A.poly(x, [8, 1, 14, 6.6, 8, 6.6], "#e83a43"); A.poly(x, [8, 1, 11, 3.8, 8, 4.4], "#ff6a70"); },
+  dragon(x) { A.el(x, 8, 8.4, 6.2, 5, "#3f8a4a"); A.poly(x, [3.6, 5, 4.6, 0.8, 6.6, 4.2], "#2f6e3a"); A.poly(x, [12.4, 5, 11.4, 0.8, 9.4, 4.2], "#2f6e3a"); A.el(x, 8, 10.6, 3.4, 2.2, "#7ab86a"); A.el(x, 5.8, 7.4, 1.4, 1.4, "#ffc445"); A.el(x, 10.2, 7.4, 1.4, 1.4, "#ffc445"); A.el(x, 5.9, 7.5, 0.5, 0.8, "#181922"); A.el(x, 10.1, 7.5, 0.5, 0.8, "#181922"); A.el(x, 6.8, 10.4, 0.4, 0.4, "#2f6e3a"); A.el(x, 9.2, 10.4, 0.4, 0.4, "#2f6e3a"); A.poly(x, [1, 9.6, 3, 8.6, 2.6, 10.6], "#ffc445"); A.poly(x, [15, 9.6, 13, 8.6, 13.4, 10.6], "#ffc445"); },
   gnome(x) { A.poly(x, [3, 5, 6, 0, 9, 5], "#d6453c"); A.el(x, 6, 6.6, 2.6, 2, "#f0c9a4"); A.el(x, 6, 9, 2.6, 2.4, "#f4f4f4"); A.rr(x, 2.4, 10.4, 7.2, 5, 1.6, "#3a6ab0"); A.rr(x, 3, 15, 2.4, 3, 0.8, "#3a2a1a"); A.rr(x, 6.6, 15, 2.4, 3, 0.8, "#3a2a1a"); A.el(x, 5, 6.4, 0.35, 0.35, "#111"); A.el(x, 7, 6.4, 0.35, 0.35, "#111"); A.el(x, 6, 7.4, 0.6, 0.5, "#e8a088"); },
   ped(coat, leg, hair, f) {
     return x => {
@@ -938,7 +1099,8 @@ function registerPropTwins() {
   hdTwin(SPR.kiosk_bociek, K, PROP_HD.kiosk("#c4302e", "#8f1f22", "#e9dec6", "#fff", "BOCIEK 24/7", "#181922"));
   hdTwin(SPR.kiosk_paczus, K, PROP_HD.kiosk("#c4302e", "#8f1f22", "#e9dec6", "#fff", "PĄCZUŚ", "#181922"));
   hdTwin(SPR.kiosk_prasa, K, PROP_HD.kiosk("#c4302e", "#8f1f22", "#e9dec6", "#000", "PRASA", "#181922"));
-  hdTwin(SPR.c_mermaid, 6, PROP_HD.mermaid); hdTwin(SPR.c_paczek, 6, PROP_HD.paczek); hdTwin(SPR.c_seagull, 6, PROP_HD.seagull); hdTwin(SPR.c_gnome, 6, PROP_HD.gnome);
+  hdTwin(SPR.c_mermaid, 6, PROP_HD.mermaid); hdTwin(SPR.c_paczek, 6, PROP_HD.paczek); hdTwin(SPR.c_seagull, 6, PROP_HD.seagull); hdTwin(SPR.c_gnome, 6, PROP_HD.gnome); hdTwin(SPR.c_boat, 6, PROP_HD.boat); hdTwin(SPR.c_dragon, 6, PROP_HD.dragon);
+  for (const k of ["marker", "poster", "memory"]) hdTwin(SPR["poster_" + k], 6, PROP_HD.poster(k));
   const coats = [["#8a3a3a", "#2a2a3a"], ["#3a5a8a", "#3a3a3a"], ["#c8a24a", "#4a3a2a"], ["#5a7a4a", "#2a2a2a"], ["#7a4a8a", "#222"]], hairs = ["#3a2a1a", "#7a5a3a", "#c8c0b0", "#1a1a1a", "#5a3a22"];
   SPR.peds.forEach((frames, i) => frames.forEach((c, f) => hdTwin(c, K, PROP_HD.ped(coats[i][0], coats[i][1], hairs[i], f))));
 }
@@ -990,6 +1152,13 @@ function makeProps() {
   m = mk(14, 12); ellipse(m.x, 7, 6, 6, 5, "#e8a03a"); ellipse(m.x, 7, 5, 5, 3, "#ffd27a"); R(m.x, 4, 3, 2, 1, "#ffffff"); R(m.x, 8, 2, 2, 1, "#ffffff"); P(m.x, 10, 5, "#ffffff"); SPR.c_paczek = m.c;
   m = mk(18, 12); R(m.x, 6, 4, 7, 5, "#f4f4f4"); R(m.x, 0, 2, 7, 2, "#e0e4ea"); R(m.x, 11, 2, 7, 2, "#e0e4ea"); R(m.x, 0, 2, 2, 1, "#555"); R(m.x, 16, 2, 2, 1, "#555"); R(m.x, 12, 5, 3, 1, "#ffb02a"); P(m.x, 11, 4, "#111"); SPR.c_seagull = m.c;
   m = mk(12, 18); R(m.x, 4, 0, 4, 2, "#d6453c"); R(m.x, 3, 2, 6, 3, "#d6453c"); R(m.x, 3, 5, 6, 4, "#f0c9a4"); R(m.x, 3, 8, 6, 3, "#f4f4f4"); R(m.x, 2, 10, 8, 5, "#3a6ab0"); R(m.x, 3, 15, 2, 3, "#3a2a1a"); R(m.x, 7, 15, 2, 3, "#3a2a1a"); P(m.x, 4, 6, "#111"); P(m.x, 7, 6, "#111"); SPR.c_gnome = m.c;
+  m = mk(16, 12); for (let j = 0; j < 4; j++) R(m.x, 1 + j, 7 + j, 14 - j * 2, 1, "#f4f1ea"); R(m.x, 7, 1, 1, 7, "#8a8a92"); for (let j = 0; j < 6; j++) R(m.x, 8, 1 + j, 1 + j, 1, "#e83a43"); R(m.x, 1, 7, 14, 1, "#c8c4b8"); SPR.c_boat = m.c;
+  m = mk(16, 14); ellipse(m.x, 8, 8, 6, 5, "#3f8a4a"); R(m.x, 4, 2, 2, 3, "#3f8a4a"); R(m.x, 10, 2, 2, 3, "#3f8a4a"); R(m.x, 5, 7, 2, 2, "#ffc445"); R(m.x, 9, 7, 2, 2, "#ffc445"); R(m.x, 6, 11, 4, 1, "#e83a43"); R(m.x, 2, 9, 2, 1, "#ffc445"); R(m.x, 12, 9, 2, 1, "#ffc445"); SPR.c_dragon = m.c;
+  // campaign pickups: route marker (red arrow plate), event poster (paper), memory poster (amber)
+  const plate = (bg, edge, draw) => { const c = mk(14, 18); R(c.x, 6, 12, 2, 6, "#3a3a42"); R(c.x, 0, 0, 14, 13, edge); R(c.x, 1, 1, 12, 11, bg); draw(c.x); return c.c; };
+  SPR.poster_marker = plate("#e83a43", "#181922", x => { R(x, 6, 3, 2, 7, "#fff"); R(x, 4, 5, 6, 1, "#fff"); R(x, 5, 4, 4, 1, "#fff"); });
+  SPR.poster_poster = plate("#e9dec6", "#181922", x => { R(x, 2, 2, 10, 3, "#e83a43"); R(x, 3, 6, 8, 1, "#181922"); R(x, 3, 8, 6, 1, "#181922"); R(x, 9, 8, 2, 3, "#549dab"); });
+  SPR.poster_memory = plate("#ffc445", "#181922", x => { R(x, 2, 2, 10, 4, "#181922"); R(x, 6, 3, 2, 2, "#ffc445"); R(x, 3, 7, 8, 1, "#181922"); R(x, 3, 9, 8, 1, "#e83a43"); });
   // glow sprite (additive light / bloom)
   m = mk(64, 64); let g = m.x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,.45)"); g.addColorStop(1, "rgba(255,255,255,0)"); m.x.fillStyle = g; m.x.fillRect(0, 0, 64, 64); SPR.glow = m.c;
   SPR.glowCol = {};
@@ -1099,6 +1268,23 @@ function buildingHD(x, P, night) {
     A.rr(x, w / 2 - 8, h - 12, 16, 12, 0.3, "#4a3a2a"); for (const dx of [-7, 0.6]) A.rr(x, w / 2 + dx, h - 11, 6.4, 10, 0.3, "#5a7488"); A.ln(x, [w / 2, h - 11.2, w / 2, h], 0.6, "#3a2a1e");
     A.rr(x, w / 2 - 10, h - 14.4, 20, 1.6, 0.4, shade(wall, -0.25)); A.rr(x, w / 2 + 9.6, h - 9, 2.4, 1.4, 0.3, "#2a5aa8");
     x.strokeStyle = rgba(rf.pick(["#d84a8a", "#3a6ad8", "#2a2a2a"]), 0.6); x.lineWidth = 0.6; x.beginPath(); x.moveTo(6, h - 4); x.bezierCurveTo(9, h - 9, 11, h - 2, 14, h - 7); x.bezierCurveTo(16, h - 9, 17, h - 4, 19, h - 6); x.stroke();   // a graffiti tag
+  } else if (style === "factory") {
+    const bodyTop = 26, tw = w / 3;
+    bricksHD(x, rf, 0, bodyTop, w, h - bodyTop, wall);
+    for (let t = 0; t < 3; t++) {   // sawtooth roof: sloped brick face + glazed north light
+      const x0 = t * tw; A.poly(x, [x0, bodyTop, x0 + tw, bodyTop, x0 + tw, bodyTop - 12, x0, bodyTop], shade(wall, -0.12));
+      A.poly(x, [x0, bodyTop, x0 + tw - 0.6, bodyTop - 11.4, x0 + tw - 0.6, bodyTop, x0, bodyTop], shade(wall, -0.04));
+      A.poly(x, [x0 + tw - 0.6, bodyTop - 11.4, x0 + tw, bodyTop - 12, x0 + tw, bodyTop, x0 + tw - 0.6, bodyTop], night ? "#ffd88a" : "#9ac0d8");
+      for (let j = 0; j < 10; j += 2.4) A.ln(x, [x0 + 2 + j * tw / 12, bodyTop - 0.6 - j, x0 + tw - 1, bodyTop - 0.6 - j * 0.1], 0.2, rgba(shade(wall, -0.3), 0.5));
+      A.rr(x, x0, bodyTop - 0.6, tw, 1.2, 0.2, trim);
+    }
+    const cx = w - 14; x.fillStyle = A.lg(x, cx, 0, cx + 8, 0, [[0, shade(wall, -0.05)], [1, shade(wall, -0.3)]]); x.fillRect(cx, 0, 8, bodyTop);
+    for (const yy of [3, 14]) A.rr(x, cx - 1, yy, 10, 1.6, 0.3, trim);
+    for (let j = bodyTop + 8; j < h - 24; j += 18) for (let i = 5; i < w - 12; i += 15) { drawWin(i, j, 10, 13, { trim }); A.ln(x, [i + 5, j, i + 5, j + 13], 0.5, shade(wall, -0.35)); A.ln(x, [i, j + 6.5, i + 10, j + 6.5], 0.5, shade(wall, -0.35)); A.rr(x, i - 0.6, j - 1.4, 11.2, 1.4, 0.3, trim); }
+    A.rr(x, 0, bodyTop + 2, w, 1, 0, rgba(trim, 0.7));
+    const dx = w / 2 - 10; A.rr(x, dx - 1, h - 21, 22, 21, 0.4, trim); x.fillStyle = A.lg(x, dx, 0, dx + 20, 0, [[0, "#4a2c1a"], [1, "#2a160c"]]); x.fillRect(dx, h - 19.6, 20, 19.6);
+    for (let i = 1; i < 5; i++) A.ln(x, [dx + i * 4, h - 19, dx + i * 4, h - 0.6], 0.35, "#1e0f08");
+    A.ln(x, [dx, h - 10, dx + 20, h - 10], 0.4, "#1e0f08");
   } else if (style === "brick" || style === "gable") {
     const steps = style === "brick" ? 4 : 3, bodyTop = 26, fill = (X, Y, W, H) => style === "brick" ? bricksHD(x, rf, X, Y, W, H, wall) : plasterHD(x, rf, X, Y, W, H, wall);
     fill(0, bodyTop, w, h - bodyTop);
@@ -1209,12 +1395,13 @@ function litWindows(n, x, wins, rng, warm) {  // night: random lit windows (retu
   const lit = []; for (const [X, Y, W, H] of wins) if (rng() < 0.55) { const col = rng() < 0.2 ? "#9ad0ff" : warm; R(x, X, Y, W, H, col); lit.push([X, Y, W, H, col]); } return lit;
 }
 function building(style, rng, city, wOverride) {
-  const B = { tenement: [64, 92], block: [96, 112], glass: [70, 150], brick: [52, 104], gable: [44, 96], granary: [70, 100], shopfront: [70, 64] }[style];
+  const B = { tenement: [64, 92], block: [96, 112], glass: [70, 150], brick: [52, 104], gable: [44, 96], granary: [70, 100], shopfront: [70, 64], factory: [96, 100] }[style];
   const w = wOverride || B[0], h = B[1];   // the track spaces scenery by building width, so restyled slots keep their original width
   const d = mk(w, h), n = mk(w, h); const wins = [];
   const palettes = {
     warsaw: ["#e6d7b8", "#d9c29a", "#cdb89c", "#e8dcc6", "#c9a98a", "#b9b3a4", "#d4b48c"], rzeszow: ["#e8c27a", "#d98a6a", "#e8d8b0", "#b8c87a", "#e0a0a0", "#a8c8d8"],
-    gdansk: ["#a8443a", "#c8a07a", "#e0c08a", "#7a8aa0", "#e8d0b0", "#c86a4a"], wroclaw: ["#e8b84a", "#7ab0c8", "#e88a6a", "#c8d8a0", "#d8a8c8", "#e8e0c8"] };
+    gdansk: ["#a8443a", "#c8a07a", "#e0c08a", "#7a8aa0", "#e8d0b0", "#c86a4a"], wroclaw: ["#e8b84a", "#7ab0c8", "#e88a6a", "#c8d8a0", "#d8a8c8", "#e8e0c8"],
+    lodz: ["#a8443a", "#9a3a32", "#b8563e", "#c8a07a", "#8a3a30", "#d8c8a8"], krakow: ["#e8c27a", "#d8a85a", "#e8d8b0", "#c8b48a", "#a8b878", "#e0b090", "#f0e0c0"] };
   const wall = rng.pick(palettes[city]), wd = shade(wall, -0.18), trim = shade(wall, 0.25);
   const draw = (x, isNight) => {
     if (style === "glass") {
@@ -1228,6 +1415,15 @@ function building(style, rng, city, wOverride) {
       R(x, 0, 0, w, h, wall); R(x, 0, 0, w, 2, wd);
       for (let j = 6; j < h - 14; j += 10) for (let i = 4; i < w - 8; i += 12) { R(x, i, j, 8, 6, "#3a4a5a"); R(x, i - 1, j + 6, 10, 2, wd); wins.push([i, j, 8, 6]); }
       R(x, 0, h - 14, w, 14, shade(wall, -0.1)); R(x, w / 2 - 8, h - 12, 16, 12, "#4a3a2a"); return;
+    }
+    if (style === "factory") {   // Łódź mill: brick hall, sawtooth roof, chimney, tall iron windows
+      const bodyTop = 26, tw = w / 3;
+      R(x, 0, bodyTop, w, h - bodyTop, wall);
+      for (let t = 0; t < 3; t++) for (let j = 0; j < 12; j++) { R(x, t * tw, bodyTop - j, tw * (1 - j / 12), 1, j < 2 ? wd : wall); R(x, t * tw + tw * (1 - j / 12) - 1, bodyTop - j, 1, 1, "#8ab0c8"); }
+      R(x, w - 14, 0, 8, bodyTop, wd); R(x, w - 15, 3, 10, 2, trim); R(x, w - 15, 14, 10, 1, trim);
+      for (let j = bodyTop; j < h; j += 3) for (let i = (j % 6 ? 0 : 2); i < w; i += 5) P(x, i, j, wd);
+      for (let j = bodyTop + 8; j < h - 24; j += 18) for (let i = 5; i < w - 12; i += 15) { R(x, i, j, 10, 13, "#2a3242"); R(x, i, j, 10, 1, trim); R(x, i + 5, j, 1, 13, wd); R(x, i, j + 6, 10, 1, wd); wins.push([i, j, 10, 13]); }
+      R(x, w / 2 - 10, h - 20, 20, 20, "#3a2418"); R(x, w / 2 - 10, h - 20, 20, 2, trim); for (let i = 0; i < 4; i++) R(x, w / 2 - 9 + i * 5, h - 17, 1, 17, "#2a180e"); return;
     }
     if (style === "brick" || style === "gable") {
       const steps = style === "brick" ? 4 : 3, bodyTop = 26;
@@ -1270,7 +1466,8 @@ function building(style, rng, city, wOverride) {
 function makeCitySprites(city) {
   const rng = RNG(CITIES[city].seed + 99), out = { buildings: [], lamps: null, trees: [], extras: {} };
   const styles = { warsaw: [["block"], ["tenement", 70], ["tenement"], ["shopfront"], ["tenement", 96], ["glass"]], rzeszow: ["tenement", "tenement", "shopfront", "tenement", "block"],
-    gdansk: ["brick", "gable", "granary", "brick", "shopfront", "gable"], wroclaw: ["gable", "tenement", "gable", "shopfront", "tenement"] }[city];
+    gdansk: ["brick", "gable", "granary", "brick", "shopfront", "gable"], wroclaw: ["gable", "tenement", "gable", "shopfront", "tenement"],
+    lodz: ["factory", "tenement", "brick", "shopfront", "factory", "tenement", "brick"], krakow: ["tenement", "gable", "shopfront", "tenement", "gable", "tenement", "shopfront"] }[city];
   // Warsaw's slots were restyled (more tenements, fewer glass towers) but keep the original widths, so its track is unchanged
   for (let i = 0; i < 14; i++) { const st = styles[i % styles.length], [style, wOv] = Array.isArray(st) ? st : [st]; out.buildings.push(building(style, rng, city, wOv)); }
   // street lamp
@@ -1353,8 +1550,8 @@ function skylineHD(x, ops, night, layer) {
 }
 function makeSkyline(city) {
   const W = 800, H = 120, far = mk(W, H), farN = mk(W, H), near = mk(W, H), nearN = mk(W, H), rng = RNG(CITIES[city].seed);
-  const fc = { warsaw: "#7c7488", rzeszow: "#8a7a8a", gdansk: "#6a7088", wroclaw: "#6a7690" }[city];
-  const nc = { warsaw: "#353a58", rzeszow: "#5a4a58", gdansk: "#3e4660", wroclaw: "#3e4864" }[city];
+  const fc = { warsaw: "#7c7488", rzeszow: "#8a7a8a", gdansk: "#6a7088", wroclaw: "#6a7690", lodz: "#7a6a70", krakow: "#86788a" }[city];
+  const nc = { warsaw: "#353a58", rzeszow: "#5a4a58", gdansk: "#3e4660", wroclaw: "#3e4864", lodz: "#3a3448", krakow: "#3a3a58" }[city];
   const draw = (m, col, isNight, layer) => {
     const x = m.x, lit = isNight ? (city === "warsaw" ? "#ffcf8a" : "#ffd88a") : null, ops = [];
     const Rr = (X, Y, w, h, c) => { R(x, X, Y, w, h, c); ops.push(["r", X, Y, w, h, c]); };
@@ -1382,6 +1579,19 @@ function makeSkyline(city) {
         const spire = (X, h) => { box(X, H - h, 12, h); for (let j = 0; j < 22; j++) Rr(X + 6 - j / 4, H - h - 22 + j, Math.max(1, j / 2), 1, col); };
         spire(180, 70); spire(196, 70); box(400, H - 54, 30, 54); Rr(412, H - 74, 6, 20, col); box(640, H - 112, 18, 112); Rr(648, H - 120, 2, 8, col);
         Rr(0, H - 10, W, 10, isNight ? "#18304a" : "#6a90b8");   // the Odra
+      }
+      if (city === "lodz") {   // mill halls with sawtooth roofs and tall chimneys
+        for (const X of [60, 250, 470, 650]) { box(X, H - 30, 90, 30); for (let t = 0; t < 4; t++) for (let j = 0; j < 8; j++) Rr(X + t * 22, H - 30 - j, 22 * (1 - j / 8), 1, col); }
+        for (const [X, h] of [[140, 92], [330, 104], [560, 86], [720, 98]]) { box(X, H - h, 7, h); Rr(X - 1, H - h, 9, 2, col); if (isNight) Rr(X + 3, H - h - 2, 1, 2, "#ff3030"); }
+        box(400, H - 70, 22, 70); Rr(404, H - 82, 14, 12, col); Rr(409, H - 92, 4, 10, col);   // a mill clock tower
+      }
+      if (city === "krakow") {   // two unequal church towers, a castle on its hill, the river
+        for (let X = 520; X < 800; X += 2) { const hh = 26 + Math.sin((X - 520) / 90 * Math.PI) * 18; Rr(X, H - hh, 2, hh, shade(col, 0.06)); }
+        box(560, H - 62, 120, 22); box(600, H - 78, 16, 20); box(650, H - 74, 20, 16); for (let j = 0; j < 10; j++) Rr(608 - j / 2, H - 88 + j, 1 + j, 1, col);   // castle and its towers
+        box(230, H - 86, 14, 86); for (let j = 0; j < 26; j++) Rr(237 - j / 4, H - 112 + j, Math.max(1, j / 2), 1, col); Rr(236, H - 118, 2, 6, col);   // tall tower with a spire
+        box(256, H - 70, 12, 70); Rr(258, H - 78, 8, 8, col); Rr(261, H - 82, 2, 4, col);   // shorter tower with a dome
+        box(200, H - 44, 90, 44);
+        Rr(0, H - 9, W, 9, isNight ? "#18304a" : "#6a90b8");   // the river
       }
     } else {
       for (let X = 0; X < W; ) { const w = rng.int(26, 60), h = rng.int(30, 70); box(X, H - h, w, h, col, 5); if (rng() < 0.3) Rr(X + 4, H - h - 6, w - 8, 6, col); X += w + rng.int(2, 12); }
@@ -1412,10 +1622,10 @@ const OB = {            // obstacle types: h = height you must clear (Infinity =
   ramp:    { h: 0, w: 0.27, spr: "ramp", low: true, ramp: true }
 };
 
-function buildTrack(cityKey, diffKey, mode) {
-  const city = CITIES[cityKey], diff = DIFFS[diffKey];
-  const rng = RNG(city.seed * 31 + DIFF_KEYS.indexOf(diffKey) * 7 + (mode === "score" ? 1000 : 0));
-  const T = { city: cityKey, diff: diffKey, mode, segs: [], rails: [], trams: [], peds: [], hidden: [], length: 0, finish: 0, zones: [] };
+function buildTrack(cityKey, diffKey, mode, md) {   // md: a campaign mission (its own seed, length, obstacle mix and markers)
+  const city = CITIES[cityKey], diff = DIFFS[diffKey], mt = md ? md.track : null;
+  const rng = RNG(md ? hashStr(md.id) : city.seed * 31 + DIFF_KEYS.indexOf(diffKey) * 7 + (mode === "score" ? 1000 : 0));
+  const T = { city: cityKey, diff: diffKey, mode, segs: [], rails: [], trams: [], peds: [], hidden: [], length: 0, finish: 0, zones: [], gates: [], stageGates: [], mission: md ? md.id : null };
   const segs = T.segs;
   const lastY = () => segs.length ? segs[segs.length - 1].y2 : 0;
   const addSeg = (curve, y) => {
@@ -1429,7 +1639,7 @@ function buildTrack(cityKey, diffKey, mode) {
     for (let i = 0; i < hold; i++) addSeg(curve, lerp(y0, y1, ease((enter + i + 1) / n)));
     for (let i = 0; i < leave; i++) addSeg((1 - ease(i / leave)) * curve, lerp(y0, y1, ease((enter + hold + i + 1) / n)));
   };
-  const total = mode === "race" ? diff.segs : 3200;
+  const total = mode === "race" ? (mt ? mt.len : diff.segs) : 3200;
   addRoad(0, 70, 0, 0, 0);
   while (segs.length < total + 260) {
     const r = rng();
@@ -1448,6 +1658,7 @@ function buildTrack(cityKey, diffKey, mode) {
   if (cityKey === "gdansk") for (const f of [0.38, 0.8]) zone("harbour", Math.floor(span * f), rng.int(120, 170));
   if (cityKey === "rzeszow") for (const f of [0.3, 0.7]) zone("square", Math.floor(span * f), rng.int(80, 120));
   if (cityKey === "warsaw") zone("bridge", Math.floor(span * 0.4), 50);
+  if (cityKey === "krakow") { zone("square", Math.floor(span * 0.28), rng.int(80, 110)); zone("bridge", Math.floor(span * 0.78), 50); }
 
   /* Scenery */
   const art = cityArt(cityKey);
@@ -1466,7 +1677,7 @@ function buildTrack(cityKey, diffKey, mode) {
         if (k === "square" && rng.chance(0.4)) { const tree = rng.chance(0.5) || !art.extras.fountain; sprite = tree ? art.trees[rng.int(0, 1)] : art.extras.fountain; px = tree ? 28 : 26; x = rng.range(1.7, 2.6); gap = rng.int(6, 12); }
         else if (rng.chance(0.07)) { sprite = rng.pick(art.billboards); px = 30; x = 2.1; gap = rng.int(10, 16); }
         else if (rng.chance(0.06)) { sprite = art.extras.stop; px = 26; x = 1.55; gap = rng.int(8, 12); }
-        else if ((cityKey === "rzeszow" || cityKey === "wroclaw") && rng.chance(0.14)) { sprite = art.trees[rng.int(0, 1)]; px = 28; x = 1.6; gap = rng.int(4, 7); }
+        else if ((cityKey === "rzeszow" || cityKey === "wroclaw" || cityKey === "krakow") && rng.chance(0.14)) { sprite = art.trees[rng.int(0, 1)]; px = 28; x = 1.6; gap = rng.int(4, 7); }
         else { const b = rng.pick(art.buildings); sprite = b; px = 26; x = 1.62 + (b.w * px) / 2 / ROAD; gap = Math.ceil(b.w * px / SEG / 2.2) + rng.int(0, 2); }
         place(seg, side, sprite, x, { px });
         if (cityKey === "wroclaw" && rng.chance(0.05)) place(seg, side, art.extras.gnomeStatue, 1.3, { px: 24 });
@@ -1493,13 +1704,13 @@ function buildTrack(cityKey, diffKey, mode) {
     for (let j = i + 3; j < i + len - 2; j += 3) addItem(j, "star", lane, r.h + 170);
     return r;
   };
-  const W = { low1: 3, low2: 2, lowAll: diffKey === "easy" ? 0.4 : 1.2, tall1: 3, tall2: diffKey === "easy" ? 0.3 : 1.6, rail: 2.2, ramp: 1.3, pads: 1, stars: 1.8, crate: 0.5, ped: cityKey === "rzeszow" ? 1.4 : 0.8 };
+  const W = { low1: 3, low2: 2, lowAll: diffKey === "easy" ? 0.4 : 1.2, tall1: 3, tall2: diffKey === "easy" ? 0.3 : 1.6, rail: 2.2, ramp: 1.3, pads: 1, stars: 1.8, crate: 0.5, ped: cityKey === "rzeszow" ? 1.4 : 0.8, ...(mt && mt.w || {}) };
   const wsum = Object.values(W).reduce((a, b) => a + b, 0);
   const choose = () => { let r = rng() * wsum; for (const [k, v] of Object.entries(W)) { r -= v; if (r <= 0) return k; } return "low1"; };
   const lows = ["bin", "cone", "barrier", "bench"];
   let crates = 0;
   const end = Math.min(total - 60, segs.length - 60);
-  const hiddenAt = mode === "race" ? [0.14, 0.33, 0.52, 0.7, 0.86].map(f => Math.floor(f * end)) : [];
+  const hiddenAt = mode === "race" && !md ? [0.14, 0.33, 0.52, 0.7, 0.86].map(f => Math.floor(f * end)) : [];
   let hiddenIdx = 0;
   for (let i = 45; i < end; ) {
     const seg = segs[i], tramZone = seg.kind === "tram";
@@ -1534,10 +1745,46 @@ function buildTrack(cityKey, diffKey, mode) {
     const gap = rng.int(diff.gap[0], diff.gap[1]) / Math.sqrt(diff.density);
     i += Math.max(used, Math.round(gap));
   }
+  if (md) placeMissionMarkers(T, mt, rng, addOb, addItem, end, addRail);
+  /* Fairness pass (no RNG, so layouts are otherwise unchanged): a rail drops you off low, so keep its lane clear just after it ends. */
+  for (const r of T.rails) for (let j = r.s1 + 1; j <= r.s1 + 12 && j < segs.length; j++) segs[j].obs = segs[j].obs.filter(o => o.lane !== r.lane || o.ramp);
   /* Trams run along the middle lane in tram zones and move slower than you */
   for (const z of T.zones.filter(z => z.kind === "tram")) for (let s = z.from + 20; s < z.from + z.len - 30; s += rng.int(60, 95))
-    T.trams.push({ z: s * SEG, len: 10 * SEG, x: 0, speed: BASE_MAX * 0.42, start: s * SEG, endZ: (z.from + z.len) * SEG, color: { warsaw: ["#f2c62a", "#c8313e"], gdansk: ["#e8e4dc", "#b8323a"], wroclaw: ["#e8eef4", "#2f6fb8"] }[cityKey] || ["#f2c62a", "#c8313e"] });
+    T.trams.push({ z: s * SEG, len: 10 * SEG, x: 0, speed: BASE_MAX * 0.42, start: s * SEG, endZ: (z.from + z.len) * SEG, color: { warsaw: ["#f2c62a", "#c8313e"], gdansk: ["#e8e4dc", "#b8323a"], wroclaw: ["#e8eef4", "#2f6fb8"], lodz: ["#f2ede0", "#c8313e"], krakow: ["#2a4a8a", "#e8e8ec"] }[cityKey] || ["#f2c62a", "#c8313e"] });
   return T;
+}
+/* Campaign markers: checkpoint arches (one lane or the whole street), posters/route markers, gold finds above kickers,
+   and banner arches between stages. Each spot is cleared of obstacles so it is always reachable. */
+function placeMissionMarkers(T, mt, rng, addOb, addItem, end, addRail) {
+  const segs = T.segs, N = Math.min(end, T.finish < Infinity ? T.finish - 40 : end);
+  const tramAt = i => segs[i] && segs[i].kind === "tram";
+  const keep = it => it.type === "pad" || it.type === "poster" || it.type === "find";
+  const clear = (i0, i1, lane) => { for (let j = Math.max(0, i0); j <= Math.min(segs.length - 1, i1); j++) { segs[j].obs = segs[j].obs.filter(o => lane >= 0 && o.lane !== lane); segs[j].items = segs[j].items.filter(it => keep(it) || lane >= 0 && it.lane !== lane); } T.peds = T.peds.filter(p => p.seg < i0 - 4 || p.seg > i1 + 4); };
+  const clearRails = (i0, i1, lane) => { T.rails = T.rails.filter(r => { const hit = r.s1 >= i0 && r.s0 <= i1 && (lane < 0 || r.lane === lane); if (hit) for (let j = r.s0; j <= r.s1 && j < segs.length; j++) segs[j].rails = segs[j].rails.filter(x => x !== r); return !hit; }); };
+  const spots = (n, from, to) => Array.from({ length: n }, (_, k) => Math.floor(N * (from + (to - from) * (n === 1 ? 0.5 : k / (n - 1)))));
+  let lastLane = 1; const pickLane = i => { let opts = [0, 1, 2].filter(l => l !== lastLane && !(tramAt(i) && l === 1)); if (!opts.length) opts = [0, 2]; lastLane = rng.pick(opts); return lastLane; };
+  if (mt.stages) mt.stages.forEach((f, k) => { const i = Math.floor(N * f); clear(i - 3, i + 3, -1); clearRails(i - 3, i + 3, -1); segs[i].stageGate = { idx: k, passed: false }; T.stageGates.push(i); });
+  // taught features on a designated route: evenly spaced rails / kickers with a clear run-up
+  if (mt.rails) spots(mt.rails.n, mt.rails.from || 0.08, mt.rails.to || 0.9).forEach(i => {
+    const lane = pickLane(i), len = rng.int(30, 44); clear(i - 8, i + len + 3, lane); clearRails(i - 8, i + len + 3, -1); addRail(i, lane, len, rng.chance(0.4));
+  });
+  if (mt.ramps) spots(mt.ramps.n, mt.ramps.from || 0.08, mt.ramps.to || 0.9).forEach(i => {
+    const lane = pickLane(i); clear(i - 6, i + 26, lane); addOb(i, "ramp", lane); for (let j = 3; j < 24; j += 3) addItem(i + j, "star", lane, 200 + Math.sin(j / 26 * Math.PI) * 650);
+  });
+  if (mt.gates) spots(mt.gates.n, mt.gates.from || 0.1, mt.gates.to || 0.9).forEach((i, k) => {
+    const full = !!mt.gates.full, lane = full ? -1 : pickLane(i);
+    if (full) { clear(i - 3, i + 2, -1); clearRails(i - 3, i + 2, -1); } else { clear(i - 6, i + 2, lane); clearRails(i - 6, i + 2, lane); }
+    segs[i].gate = { idx: k, lane, x: full ? 0 : LANES[lane], full, passed: false, hit: false }; T.gates.push(i);
+  });
+  if (mt.posters) spots(mt.posters.n, mt.posters.from || 0.08, mt.posters.to || 0.92).forEach((i, k) => {
+    if (segs[i].gate || segs[i].stageGate) i += 6; const lane = pickLane(i); clear(i - 5, i + 2, lane); clearRails(i - 5, i + 2, lane);
+    addItem(i, "poster", lane, 160, { kind: mt.posters.kind, n: k });
+  });
+  if (mt.finds) spots(mt.finds.n, mt.finds.from || 0.12, mt.finds.to || 0.88).forEach((i, k) => {
+    const lane = pickLane(i); clear(i - 6, i + 18, lane); clearRails(i - 6, i + 18, lane);
+    addOb(i, "ramp", lane); for (let j = 3; j < 24; j += 3) if (j !== 12) addItem(i + j, "star", lane, 200 + Math.sin(j / 26 * Math.PI) * 700);
+    addItem(i + 13, "find", lane, 1500, { kind: "find", n: k });
+  });
 }
 const segAt = (T, z) => T.segs[clamp(Math.floor(z / SEG), 0, T.segs.length - 1)];
 function roadYAt(T, z) { const s = segAt(T, z), f = (z % SEG) / SEG; return lerp(s.y1, s.y2, f); }
@@ -1562,7 +1809,7 @@ class Skater {
     this.charges = 0; this.cool = 0; this.aimT = 0;
     this.finished = false; this.finishTime = 0; this.place = 0;
     this.lastTrick = ""; this.events = [];
-    const d = DIFFS[diffKey], b = this.look.board, sk = isPlayer ? S.skills : { shot: 0, jump: 1, grind: 1, boost: 0, skin: 0 };
+    const d = DIFFS[diffKey], b = this.look.board, sk = isPlayer ? S.skills : { shot: 0, jump: 1, grind: 1, boost: 0, skin: 0, land: 0, flair: 0 };
     this.diff = d;
     this.baseMax = BASE_MAX * d.speed * b.speed;
     this.maxSpeed = this.baseMax;
@@ -1577,11 +1824,14 @@ class Skater {
     this.resist = 0.2 * sk.skin;
     this.paintDur = 1.6 * (sk.skin >= 3 ? 0.6 : 1);
     this.shotLevel = sk.shot; this.coolMax = sk.shot >= 2 ? 2.5 : 4;
+    this.sketchyAt = [0.78, 0.70, 0.62, 0.55][sk.land | 0];          // Soft Landing
+    this.graceT = 0.35 + 0.15 * (sk.flair | 0); this.varietyBonus = (sk.flair | 0) >= 3;   // Flow State
   }
   get onGround() { return this.state === "ride"; }
   get airborne() { return this.state === "air"; }
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   addMove(name, pts) {
+    if (this.varietyBonus && !this.combo.names.includes(name)) pts = Math.round(pts * 1.2);
     this.combo.pts += pts; this.combo.mult += 1; this.combo.names.push(name); this.lastTrick = name;
     this.boostMeter = clamp(this.boostMeter + 0.07 * this.boostGain, 0, 1);
     this.emit("trick", { name, pts });
@@ -1685,12 +1935,12 @@ class Skater {
         const fall = -this.vy; this.y = 0; this.vy = 0;
         // a flip that's nearly round when the wheels touch is saved, a bit sketchy; earlier than that it's a crash
         let sketchy = false;
-        if (this.flip && this.flipT >= this.flipDur * 0.78) { this.flip = null; sketchy = true; this.wobble = Math.max(this.wobble, 0.9); this.speed *= 0.92; }
+        if (this.flip && this.flipT >= this.flipDur * this.sketchyAt) { this.flip = null; sketchy = true; this.wobble = Math.max(this.wobble, this.sketchyAt < 0.6 ? 0.6 : 0.9); this.speed *= 0.92; }
         if (this.flip || (this.grabbing && this.grabT > 0.05)) { this.state = "ride"; this.crash("landing"); return; }
         this.state = "ride"; this.grabbing = false; this.landT = 0.38; this.landK = clamp(fall / (this.jumpV * 1.15), 0.25, 1);
         this.emit("land", { hard: prevY > 500, sketchy });
         if (!sketchy && this.flipDoneT < 0.14) this.addMove("Late Catch", 60);   // caught the flip just before touchdown
-        if (this.combo.pts > 0) this.grace = 0.35;
+        if (this.combo.pts > 0) this.grace = this.graceT;
         if (this.jumpBuf > 0 && !sketchy) this.takeOff("jump", this.jumpV);
       }
     } else if (this.state === "grind") {
@@ -1716,20 +1966,26 @@ const Game = {
   shake: 0, flash: 0, stats: null, collected: [], endTimer: 0, slowmo: 1,
 
   setup(opts) {
-    const { city, diff, mode, char, attract } = opts;
-    this.city = city; this.diff = diff; this.mode = mode; this.attract = !!attract;
-    this.T = buildTrack(city, diff, mode);
+    let { city, diff, mode, char, attract, mission } = opts;
+    const md = mission || null, mt = md ? md.track : null;
+    if (md) { city = md.city; diff = mt.diff; mode = mt.mode; if (md.stages && md.stages[0].char) char = md.stages[0].char; }
+    this.city = city; this.diff = diff; this.mode = mode; this.attract = !!attract; this.mdef = md; this.mission = md ? new JC.MissionRun(md) : null;
+    this.missionOver = false; this.scoreDur = mt && mt.duration || 90; this.homeChar = opts.char || char;
+    this.T = buildTrack(city, diff, mode, md);
     const others = CHAR_KEYS.filter(k => k !== char);
     this.player = new Skater(char, S.outfits[char], true, 1, 8 * SEG, diff);
-    this.rivals = mode === "race" ? others.map((k, i) => { const r = new Skater(k, CHARS[k].outfit, false, [0, 2, 1][i], [14, 14, 20][i] * SEG, diff); r.brain = makeBrain(r, diff, i); return r; }) : [];
+    if (md && S.campaign.assist) this.assist(this.player);
+    const nRivals = mode === "race" ? (mt ? mt.rivals || 0 : 3) : 0;
+    this.rivals = others.slice(0, nRivals).map((k, i) => { const r = new Skater(k, CHARS[k].outfit, false, [0, 2, 1][i], [14, 14, 20][i] * SEG, diff); r.brain = makeBrain(r, diff, i); return r; });
     this.all = [this.player, ...this.rivals];
     this.pellets = []; this.fx = []; this.popups = []; this.time = 0; this.collected = []; this.endTimer = 0; this.slowmo = 1;
     this.stats = { stars: 0, tricks: 0, bestCombo: 0, grindTime: 0, crashes: 0, hits: 0, airTime: 0 };
     // time of day: a fixed time, or Auto = starts at a random time and moves on during the run
-    const t = S.sel.tod; this.todFixed = t !== "auto" && !attract;
-    this.tod = t === "auto" || attract ? { warsaw: 1.9, rzeszow: 1.75, gdansk: 2.15, wroclaw: 2.25 }[city] + (attract ? 0 : Math.random() * 0.4) : TOD.indexOf(t);
+    const t = mt && mt.tod || S.sel.tod; this.todFixed = t !== "auto" && !attract;
+    this.tod = t === "auto" || attract ? { warsaw: 1.9, rzeszow: 1.75, gdansk: 2.15, wroclaw: 2.25, lodz: 1.6, krakow: 2.0 }[city] + (attract ? 0 : Math.random() * 0.4) : TOD.indexOf(t);
     this.todSpeed = this.todFixed ? 0 : 1.1 / 120;     // ~ a quarter of the cycle per race
-    const w = S.sel.weather;
+    if (mt && mt.todSpeed) { this.todFixed = false; this.todSpeed = mt.todSpeed; }
+    const w = mt && mt.weather || S.sel.weather;
     this.weather = attract ? (city === "gdansk" ? "rain" : "clear") : w !== "auto" ? w : (city === "gdansk" && Math.random() < 0.55 ? "rain" : Math.random() < 0.15 ? "snow" : Math.random() < 0.15 ? "rain" : "clear");
     Render.resetWeather();
     if (attract) { this.player.brain = makeBrain(this.player, "hard", 3); this.state = "menu"; }
@@ -1738,7 +1994,15 @@ const Game = {
     this.setup(opts); this.state = "countdown"; this.countdown = 3.6; Audio2.music(this.city); UI.showHUD(true);
     UI.say(this.player, "go", 2.2);
   },
-  restart() { this.start({ city: this.city, diff: this.diff, mode: this.mode, char: this.player.char }); },
+  restart() { this.start({ city: this.city, diff: this.diff, mode: this.mode, char: this.homeChar || this.player.char, mission: this.mdef }); },
+  /** Assist mode (campaign option): wider rail catch, calmer balance, more forgiving flip landings. Same speed, so races stay fair. */
+  assist(p) { p.catchW = Math.max(p.catchW, DIFFS.easy.catchW + 0.05); p.drift = Math.min(p.drift, DIFFS.easy.drift * 0.8); p.sketchyAt = Math.max(0.5, p.sketchyAt - 0.1); },
+  /** Four Voices: hand the run to another skater at a stage arch (same position and speed). */
+  swapSkater(k) {
+    const p = this.player; if (p.char === k) return;
+    p.char = k; p.look = lookFor(k); const b = p.look.board; p.baseMax = BASE_MAX * DIFFS[this.diff].speed * b.speed; p.maxSpeed = p.baseMax; p.agility = 4.3 * b.agility;
+    Render.burst("confetti", p); UI.popup(`${CHARS[k].name}'s turn!`, "#ffc445", 2); UI.say(p, "go", 1.6); UI.buildMap();
+  },
 
   /* ---- main update ---- */
   update(dt) {
@@ -1757,8 +2021,16 @@ const Game = {
     for (let k = 0; k < sub; k++) this.stepSkaters(h * this.slowmo, false);
     this.time += dt;
     this.updateFX(dt);
-    if (this.mode === "score" && this.time >= 90 && !this.player.finished) this.finishPlayer();
-    if (this.player.finished) { this.endTimer += dt; if (this.endTimer > 2.4 && this.state === "play") { this.state = "results"; UI.results(this.reward()); } }
+    if (this.mode === "score" && this.time >= this.scoreDur && !this.player.finished) this.finishPlayer();
+    const M = this.mission, p = this.player;
+    if (M) {
+      if (!p.finished) M.tick(dt, { time: this.time, score: p.score, place: p.place, grinding: p.state === "grind", manual: p.manual });
+      if (M.state === "failed" && !this.missionOver) {   // a limit was broken or a stage was missed: stop here
+        this.missionOver = true; p.bank(); p.finished = true; p.finishTime = this.time; p.boosting = false;
+        Audio2.sfx("crash"); UI.count("KONIEC"); UI.popup(M.reason, "#ff6a6a", 2.6);
+      }
+    }
+    if (p.finished) { this.endTimer += dt; if (this.endTimer > 2.4 && this.state === "play") { this.state = "results"; if (M) UI.missionResults(this.missionReward()); else UI.results(this.reward()); } }
   },
   playerInput() {
     const I = blankInput(), p = this.player;
@@ -1782,6 +2054,7 @@ const Game = {
         if (s.combo.pts * Math.max(1, s.combo.mult) > this.stats.bestCombo) this.stats.bestCombo = s.combo.pts * Math.max(1, s.combo.mult);
       }
       this.collide(s, prevZ);
+      if (s.isPlayer && this.mission && !auto && !s.finished) this.missionMarkers(s, prevZ);
       for (const e of s.events) this.onEvent(s, e);
       s.events.length = 0;
       if (this.mode === "race" && !s.finished && s.z >= T.finish * SEG) { if (s.isPlayer) this.finishPlayer(); else { s.finished = true; s.finishTime = this.time; } }
@@ -1825,7 +2098,50 @@ const Game = {
     for (const tr of T.trams) if (s.z > tr.z && s.z < tr.z + tr.len && Math.abs(s.x - tr.x) < 0.42 && s.y < 1400) s.crash("tram");
     for (const p of T.peds) if (Math.abs(s.z - p.seg * SEG) < SEG * 0.8 && Math.abs(s.x - p.x) < 0.15 && s.y < 900) s.crash("ped");
   },
+  /* Checkpoint and stage arches the player crossed this step. */
+  missionMarkers(s, prevZ) {
+    const T = this.T, M = this.mission, i0 = Math.max(0, Math.floor(prevZ / SEG)), i1 = Math.floor(s.z / SEG);
+    for (let i = i0 + 1; i <= i1 && i < T.segs.length; i++) {
+      const g = T.segs[i].gate, sg = T.segs[i].stageGate;
+      if (g && !g.passed) {
+        g.passed = true; g.hit = g.full || Math.abs(s.x - g.x) < 0.36;
+        const combo = s.combo.pts > 0 || s.manual || s.state === "grind";
+        M.event({ type: "gate", idx: g.idx, hit: g.hit, combo });
+        const n = T.gates.length;
+        if (g.hit) { Audio2.sfx("bank"); UI.popup(`CHECKPOINT ${g.idx + 1}/${n}${M.objectives.some(o => o.type === "comboGates") ? (combo ? " · COMBO ✓" : " · NO COMBO") : ""}`, combo || !M.objectives.some(o => o.type === "comboGates") ? "#9ad6df" : "#ffc445", 1.6); Render.burst("star", s); }
+        else { Audio2.sfx("splat"); UI.popup(`MISSED CHECKPOINT ${g.idx + 1}`, "#ff6a6a", 1.6); }
+      }
+      if (sg && !sg.passed) {
+        sg.passed = true; const before = M.stage; M.event({ type: "stageEnd", idx: sg.idx });
+        if (M.state === "running" && M.stage !== before) {
+          const st = this.mdef.stages[M.stage]; Audio2.sfx("win"); UI.count(`ETAP ${M.stage + 1}`); UI.popup(st.title, "#ffc445", 2.2);
+          if (st.char) this.swapSkater(st.char);
+        }
+      }
+    }
+  },
+  /* Where the mission wants the bot to be (tests and attract only): the lane of the next marker ahead, or null. */
+  missionWant(r) {
+    if (!this.mission || !r.isPlayer) return null;
+    const T = this.T, i0 = Math.floor(r.z / SEG), M = this.mission, needKick = M.objectives.some(o => o.type === "kickers" && (o.stage === undefined || o.stage === M.stage)), needGrind = M.objectives.some(o => o.type === "grind" && !M.met(o) && (o.stage === undefined || o.stage === M.stage));
+    for (let i = i0 + 2; i < Math.min(T.segs.length, i0 + 60); i++) {
+      const sg = T.segs[i];
+      if (sg.gate && !sg.gate.passed && !sg.gate.full) return { lane: sg.gate.lane, k: i - i0 };
+      for (const it of sg.items) if (!it.taken && (it.type === "poster" || it.type === "find")) return { lane: it.lane, k: i - i0, find: it.type === "find" };
+      if (needKick && i - i0 < 30) for (const o of sg.obs) if (o.ramp) return { lane: o.lane, k: i - i0 };
+      if (needGrind && i - i0 < 40) for (const rl of sg.rails) if (rl.s0 === i) return { lane: rl.lane, k: i - i0 };
+    }
+    return null;
+  },
   pickup(s, it) {
+    if (it.type === "poster" || it.type === "find") {
+      if (this.mission) this.mission.event({ type: "collect", kind: it.kind });
+      const have = this.mission ? this.mission.stats.collect[it.kind] || 0 : 0, total = this.T.segs.reduce((a, sg) => a + sg.items.filter(x => x.kind === it.kind).length, 0);
+      Audio2.sfx(it.type === "find" ? "secret" : "star"); Render.burst(it.type === "find" ? "secret" : "star", s); s.score += it.type === "find" ? 500 : 150;
+      UI.popup(`${{ marker: "ROUTE MARKER", poster: "POSTER", memory: "MEMORY POSTER", find: "GOLD FIND" }[it.kind] || "FOUND"} ${have}/${total}`, "#ffc445", 1.6);
+      return;
+    }
+    if (it.type === "star" && this.mission) this.mission.event({ type: "star" });
     if (it.type === "star") { this.stats.stars++; s.score += Math.round(50 * DIFFS[this.diff].mult); s.boostMeter = clamp(s.boostMeter + 0.08 * s.boostGain, 0, 1); Audio2.sfx("star"); Render.burst("star", s); }
     if (it.type === "crate") { s.charges += 6; Audio2.sfx("crate"); UI.popup("PAINT SHOT ×6", "#ff4fa0"); Render.burst("crate", s); }
     if (it.type === "hidden") {
@@ -1835,6 +2151,15 @@ const Game = {
   },
   onEvent(s, e) {
     const P = s.isPlayer && !this.attract;
+    const M = P && this.mission;
+    if (M) switch (e.type) {
+      case "jump": M.event({ type: "jump" }); break;
+      case "land": M.event({ type: "land", clean: !e.sketchy, kicker: s.takeoff === "ramp" }); break;
+      case "trick": M.event({ type: "trick", name: e.name }); break;
+      case "bank": M.event({ type: "bank", gained: e.gained }); break;
+      case "crash": M.event({ type: "crash" }); break;
+      case "boost": M.event({ type: "boost" }); break;
+    }
     switch (e.type) {
       case "jump": if (P) Audio2.sfx("pop"); break;
       case "ramp": if (P) { Audio2.sfx("ramp"); UI.popup("KICKER!", "#ffd36b"); } break;
@@ -1882,6 +2207,15 @@ const Game = {
   finishPlayer() {
     const p = this.player; if (p.finished) return;
     p.bank(); p.finished = true; p.finishTime = this.time; p.boosting = false;
+    if (this.mission) {
+      for (const r of this.rivals) if (!r.finished) r.estTime = this.time + Math.max(0, (this.T.finish * SEG - r.z)) / Math.max(BASE_MAX * 0.4, r.speed);
+      const place = 1 + this.rivals.filter(r => (r.finished ? r.finishTime : r.estTime) < p.finishTime).length;
+      this.mission.event({ type: "finish", place, score: p.score, time: this.time }); this.missionPlace = place;
+      const ok = this.mission.state === "complete";
+      Audio2.sfx(ok ? "win" : "finish"); UI.say(p, ok ? "win" : "lose", 2.6); if (ok) Render.burst("confetti", p);
+      UI.count(ok ? (this.mode === "race" ? "META!" : "CZAS!") : "KONIEC"); if (!ok) UI.popup(this.mission.reason, "#ff6a6a", 2.6);
+      return;
+    }
     if (this.mode === "race") {
       // rivals still racing: estimate their time from distance left
       for (const r of this.rivals) if (!r.finished) { r.estTime = this.time + Math.max(0, (this.T.finish * SEG - r.z)) / Math.max(BASE_MAX * 0.4, r.speed); }
@@ -1913,6 +2247,18 @@ const Game = {
     save(true);
     return { place, stars, newStars, sp, xp, lvBefore, lvAfter: levelOf(S.xp), unlocks, score: p.score, time: p.finishTime, newBest, mode, stats: this.stats, collected: this.collected.slice() };
   },
+  /* Campaign result: medal, rewards (each granted once), unlocks and the next mission. */
+  missionReward() {
+    const M = this.mission, md = this.mdef, sum = M.summary(), p = this.player;
+    const before = BOARD_KEYS.filter(b => meets(BOARDS[b].need)).concat(CITY_KEYS.filter(cityOpen), JC.MISSIONS.filter(m => JC.Progress.unlocked(S, m.id)).map(m => m.id));
+    const lvBefore = levelOf(S.xp), mastBefore = JC.Progress.masteryLv(S.mastery[this.homeChar] || 0);
+    const rw = JC.Progress.apply(S, md, sum, this.homeChar);
+    const after = BOARD_KEYS.filter(b => meets(BOARDS[b].need)).concat(CITY_KEYS.filter(cityOpen), JC.MISSIONS.filter(m => JC.Progress.unlocked(S, m.id)).map(m => m.id));
+    const unlocks = after.filter(id => !before.includes(id)).map(id => BOARDS[id] ? `${BOARDS[id].name} (board)` : CITIES[id] ? `${CITIES[id].en} (city for Quick Race)` : `“${JC.Progress.byId(id).title}” (${JC.Progress.byId(id).kind === "local" ? "local challenge" : JC.Progress.byId(id).kind === "post" ? "postgame" : "mission"})`);
+    if (sum.success) { const rec = S.campaign.done[md.id]; rec.bestTime = rec.bestTime ? Math.min(rec.bestTime, p.finishTime) : p.finishTime; }
+    S.races++; save(true);
+    return { ...sum, md, rw, unlocks, lvBefore, lvAfter: levelOf(S.xp), mastBefore, mastAfter: JC.Progress.masteryLv(S.mastery[this.homeChar] || 0), char: this.homeChar, score: sum.stats.finished ? sum.stats.score : p.score, time: p.finishTime, place: this.missionPlace || p.place, stats: this.stats };
+  },
   updateFX(dt) {
     this.shake = Math.max(0, this.shake - dt * 1.6); this.flash = Math.max(0, this.flash - dt * 2);
     Render.updateParticles(dt);
@@ -1924,7 +2270,7 @@ const Game = {
    --------------------------------------------------------------------- */
 function makeBrain(r, diffKey, idx) {
   const d = DIFFS[diffKey], skill = d.ai, personal = [0.985, 1.0, 1.015, 1.0][idx] || 1;
-  let think = 0, plan = null, shootCool = rnd(4, 8), trickCool = 0; const decided = new WeakSet();
+  let think = 0, plan = null, shootCool = rnd(4, 8), trickCool = 0, grabT = 0; const decided = new WeakSet();
   return (dt, G) => {
     const I = blankInput(), T = G.T, p = G.player, segI = Math.floor(r.z / SEG);
     // pace with light rubber-banding so races stay close
@@ -1945,12 +2291,20 @@ function makeBrain(r, diffKey, idx) {
         for (const rl of seg.rails) if (segI + k - rl.s0 <= 1) railAt[rl.lane] = Math.min(railAt[rl.lane], k);
       }
       for (const tr of T.trams) { const k = (tr.z - r.z) / SEG; if (k > -14 && k < look + 6) danger[1] += 2; }
-      for (const pd of T.peds) { const k = pd.seg - segI; if (k > 0 && k < look) { const ln = pd.x < -0.33 ? 0 : pd.x > 0.33 ? 2 : 1; danger[ln] += 1 / k; } }
-      const here = r.lane;
-      const score = l => danger[l] * 10 + (l !== here && railAt[l] < 13 ? 3 : railAt[l] >= 14 && railAt[l] < look ? -0.4 : 0) + (low[l] < 8 ? 0.6 : 0) + Math.abs(l - here) * 0.15;
-      let best = here; for (const l of [0, 1, 2]) if (Math.abs(l - here) <= 1 && score(l) < score(best) - 0.05) best = l;
+      for (const pd of T.peds) { const k = pd.seg - segI; if (k > 0 && k < look) { const tx = pd.x + pd.vx * (k / Math.max(10, r.speed / SEG)); for (const xx of [pd.x, tx]) { const ln = xx < -0.33 ? 0 : xx > 0.33 ? 2 : 1; if (Math.abs(xx) < 1.1) danger[ln] += 1 / k; } } }   // where the pedestrian is now and will be when we arrive
+      const here = r.lane, want = G.missionWant ? G.missionWant(r) : null;
+      const score = l => (want ? -(want.k < 25 ? 6 : 2.5) * (1 - Math.abs(l - want.lane) / 2) : 0) + danger[l] * 10 + (l !== here && railAt[l] < 13 ? 3 : railAt[l] >= 14 && railAt[l] < look ? -0.4 : 0) + (low[l] < 8 ? 0.6 : 0) + Math.abs(l - here) * 0.15;
+      const route = l => Math.abs(l - here) === 2 ? Math.max(score(l), score(1) - 0.3) : score(l);   // two lanes away means crossing the middle one
+      let best = here; for (const l of [0, 1, 2]) if (route(l) < route(best) - 0.05) best = l;   // aim for the best lane, even two away; step towards it one lane at a time
       if (Math.random() > (1 - skill) * 0.35) { if (best < here) I.left = true; else if (best > here) I.right = true; }
       plan = { low: segI + low[best], rail: segI + railAt[best], lane: best };
+    }
+    // campaign bot only: hold a manual on clear flat ground when the mission needs manual time or a running combo
+    if (r.isPlayer && G.mission && r.onGround) {
+      const M = G.mission, needMan = M.objectives.some(o => ["manual", "comboGates", "score", "combo"].includes(o.type) && !M.met(o));
+      let clearK = 99; for (let k = 1; k < 14; k++) { const sg = T.segs[segI + k]; if (sg && (sg.obs.some(o => Math.abs(o.x - r.x) < o.w + 0.15) || sg.rails.some(rl => Math.abs(rl.x - r.x) < 0.2))) { clearK = k; break; } }
+      if (needMan && clearK > 8 && Math.abs(r.bal) < 0.6) I.manual = true;
+      if (I.manual) { if (r.bal > 0.2) I.balL = true; if (r.bal < -0.2) I.balR = true; }
     }
     // jump low obstacles and onto rails at the right moment (checked every frame)
     const sps = Math.max(10, r.speed / SEG);
@@ -1971,7 +2325,12 @@ function makeBrain(r, diffKey, idx) {
     // style in the air
     trickCool -= dt;
     const railBelow = () => { for (let k = 0; k < 45; k++) { const sg = T.segs[segI + k]; if (sg && sg.rails.some(rl => Math.abs(rl.x - LANES[r.lane]) < 0.2)) return true; } return false; };
-    if (r.airborne && r.vy > 1200 && trickCool <= 0 && Math.random() < skill && !railBelow()) { I.flip = true; I.dir = pick(["", "left", "right"]); trickCool = 1; }
+    const varied = r.isPlayer && G.mission && G.mission.objectives.some(o => o.type === "variety" || o.type === "tricks");
+    if (r.airborne && r.vy > 1200 && trickCool <= 0 && Math.random() < skill && !railBelow()) {
+      if (varied && Math.random() < 0.35) { grabT = 0.3; trickCool = 1; }
+      else { I.flip = true; I.dir = pick(varied ? (r.vy > 1900 ? ["", "left", "right", "up", "down"] : ["", "left", "right", "down"]) : ["", "left", "right"]); trickCool = 1; }
+    }
+    if (grabT > 0) { grabT -= dt; I.grab = r.airborne && r.vy > -1500; I.dir = I.dir || pick(["", "left", "right"]); }
     // boost
     if (r.boostMeter > 0.5 && Math.random() < dt * (0.3 + skill * 0.5)) I.boost = true;
     if (!r.isPlayer) r.boostMeter = clamp(r.boostMeter + dt * 0.03, 0, 1);
@@ -1996,7 +2355,7 @@ const QUALITY = {
   medium: { w: 400, h: 225, dist: 150, particles: 0.6, blur: true, glow: true, weather: 0.6 },
   low: { w: 320, h: 180, dist: 100, particles: 0.35, blur: false, glow: false, weather: 0.35 }
 };
-const SPR_PX = { bin: 18, cone: 18, barrier: 18, bench: 18, ramp: 20, kiosk: 26, column: 26, ped: 24, crate: 22, star: 20, hidden: 26 };
+const SPR_PX = { bin: 18, cone: 18, barrier: 18, bench: 18, ramp: 20, kiosk: 26, column: 26, ped: 24, crate: 22, star: 20, hidden: 26, poster: 26 };
 
 const Render = {
   cv: null, dx: null, scene: null, sx: null, acc: null, ax: null, tR: null, tC: null, vig: null, starsC: null,
@@ -2218,6 +2577,8 @@ const Render = {
         if (syp > clip) continue;
         if (it.type === "star") { const fr = SPR.star[Math.floor(G.time * 8 + seg.i) % 4]; const r = this.sprite(x, fr, sxp, syp + 7 * P1.s * 20 * W / 2, P1.s, SPR_PX.star, clip + 9999); if (r) { this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w * 1.4, "#ffd23a", 0.35); if (cb) { x.strokeStyle = "#111"; x.lineWidth = 1; x.strokeRect(r.x, r.y, r.w, r.h); } } }
         else if (it.type === "crate") { const r = this.sprite(x, SPR.crate, sxp, syp + 100 * P1.s * W / 2, P1.s, SPR_PX.crate, clip + 9999); if (r) this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w, "#ff4fa0", 0.4 + Math.sin(G.time * 6) * 0.15); }
+        else if (it.type === "poster") { const bob = Math.sin(G.time * 3 + it.n) * 30; const r = this.sprite(x, SPR["poster_" + it.kind] || SPR.poster_poster, sxp, syp + bob * P1.s * W / 2, P1.s, SPR_PX.poster, clip + 9999); if (r) this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w * 1.8, "#ffc445", 0.45); }
+        else if (it.type === "find") { const img = SPR["c_" + CITIES[G.city].collect], bob = Math.sin(G.time * 3) * 40; const r = this.sprite(x, img, sxp, syp + bob * P1.s * W / 2, P1.s, SPR_PX.hidden * 1.15, clip + 9999); if (r) this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w * 2.4, "#ffc445", 0.6); }
         else if (it.type === "hidden") { const img = SPR["c_" + CITIES[G.city].collect], bob = Math.sin(G.time * 3) * 40; const r = this.sprite(x, img, sxp, syp + bob * P1.s * W / 2, P1.s, SPR_PX.hidden, clip + 9999); if (r) this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w * 2, "#ffe27a", 0.5); }
       }
       // trams (3D box), drawn at their rear segment
@@ -2227,6 +2588,9 @@ const Render = {
       if (here) { here.sort((a, b) => b.z - a.z); for (const s of here) this.drawSkater(x, s, seg, P1, P2, clip, night); }
       // paint pellets
       for (const p of G.pellets) if (Math.floor(p.z / SEG) === seg.i) { const sxp = P1.x + P1.s * p.x * ROAD * W / 2, syp = P1.y - p.y * P1.s * W / 2, r = Math.max(1, P1.s * 70 * W / 2); if (syp < clip) { ellipse(x, q(sxp), q(syp), q(r), q(r), "#ff4fa0"); this.glow(x, sxp, syp, r * 4, "#ff4fa0", 0.5); } }
+      // campaign arches: checkpoints (teal; green once hit, grey if missed) and stage banners (amber)
+      if (seg.gate) { const g = seg.gate, col = g.passed ? (g.hit ? "#3f9a5a" : "#6a6a72") : "#549dab"; this.drawArch(x, P1, clip, g.full ? "CP " + (g.idx + 1) : String(g.idx + 1), night, g.full ? { col } : { lane: g.x, col, h: 1250, glow: g.passed ? null : "#9ad6df" }); }
+      if (seg.stageGate) this.drawArch(x, P1, clip, "ETAP " + (seg.stageGate.idx + 2), night, { col: "#e0a020" });
       // finish arch
       if (seg.i === T.finish) this.drawArch(x, P1, clip, "META", night);
       if (seg.i === 12 && G.mode === "race") this.drawArch(x, P1, clip, "START", night);
@@ -2313,13 +2677,15 @@ const Render = {
     for (let i = b.i; i < target && i < T.segs.length; i++) { cx += dx; dx += T.segs[i].curve; }
     return cx + dx * ((z % SEG) / SEG);
   },
-  drawArch(x, P1, clip, word, night) {
-    const W = this.W, h = 1500 * P1.s * W / 2, lx = P1.x - P1.w * 1.15, rx = P1.x + P1.w * 1.15, pw = Math.max(1, P1.s * 80 * W / 2);
+  drawArch(x, P1, clip, word, night, o = {}) {
+    const W = this.W, h = (o.h || 1500) * P1.s * W / 2, cx = o.lane !== undefined ? P1.x + P1.s * o.lane * ROAD * W / 2 : P1.x, half = o.lane !== undefined ? P1.s * 0.32 * ROAD * W / 2 : P1.w * 1.15;
+    const lx = cx - half, rx = cx + half, pw = Math.max(1, P1.s * 80 * W / 2), col = o.col || (word === "META" ? "#d32f3f" : "#1a1a2a");
     if (P1.y - h > clip) return;
     R(x, lx - pw, P1.y - h, pw * 2, h, "#2a2a32"); R(x, rx - pw, P1.y - h, pw * 2, h, "#2a2a32");
-    const bh = h * 0.22; R(x, lx, P1.y - h, rx - lx, bh, word === "META" ? "#d32f3f" : "#1a1a2a"); R(x, lx, P1.y - h + bh * 0.82, rx - lx, bh * 0.18, "#ffffff");
-    const sc = Math.max(1, Math.floor(bh / 9)), tw = textW(word) * sc; pixText(x, word, q((P1.x - tw / 2)), q((P1.y - h + bh * 0.18)), "#ffffff", sc);
-    if (night > 0.3) this.glow(x, P1.x, P1.y - h + bh / 2, (rx - lx) * 0.6, word === "META" ? "#ff5050" : "#5ff0e6", night * 0.4);
+    const bh = h * (o.lane !== undefined ? 0.3 : 0.22); R(x, lx, P1.y - h, rx - lx, bh, col); R(x, lx, P1.y - h + bh * 0.82, rx - lx, bh * 0.18, "#ffffff");
+    const sc = Math.max(1, Math.floor(bh / 9)), tw = textW(word) * sc; pixText(x, word, q((cx - tw / 2)), q((P1.y - h + bh * 0.18)), "#ffffff", sc);
+    if (o.lane !== undefined && o.glow) this.glow(x, cx, P1.y - h * 0.5, (rx - lx) * 1.1, o.glow, 0.25 + night * 0.25);
+    else if (night > 0.3) this.glow(x, cx, P1.y - h + bh / 2, (rx - lx) * 0.6, word === "META" ? "#ff5050" : "#5ff0e6", night * 0.4);
   },
   drawSkater(x, s, seg, P1, P2, clip, night) {
     const W = this.W, f = (s.z % SEG) / SEG, sc = lerp(P1.s, P2.s, f), bx = lerp(P1.x, P2.x, f) + sc * s.x * ROAD * W / 2, by = lerp(P1.y, P2.y, f);
@@ -2742,9 +3108,10 @@ const R3 = {
     }
     // start / finish arches
     if (T.mode === "race") this.arch(12, "START", "#1a1a2a"); if (isFinite(T.finish)) this.arch(T.finish, "META", "#d32f3f");
+    for (const i of T.stageGates) this.arch(i, "ETAP " + (T.segs[i].stageGate.idx + 2), "#d89a18");
     this.streetFurniture(T, add);
     this.catenary(T, add);
-    this.landmark = T.city === "warsaw" ? this.palaceOfCulture() : null; if (this.landmark) add(this.landmark);
+    this.landmark = T.city === "warsaw" ? this.palaceOfCulture() : T.city === "krakow" ? this.krakowTowers() : T.city === "lodz" ? this.lodzMill() : null; if (this.landmark) add(this.landmark);
     this.cityProps = null;
   },
   waterMat() {
@@ -2818,6 +3185,34 @@ const R3 = {
     });
     box(14, 16, 14, 0, y, 0, stone); parts.push(col(new THREE.CylinderGeometry(5, 6.5, 8, 12).translate(0, y + 20, 0), shadow));   // clock tier
     parts.push(col(new THREE.ConeGeometry(4.5, 60, 8).translate(0, y + 54, 0), stone));                                            // spire
+    return this.landmarkMesh(parts);
+  },
+  /* Kraków: two unequal brick church towers (spire with pinnacles, and a domed one) over a nave — a simplified tribute. */
+  krakowTowers() {
+    const THREE = T3, parts = [], col = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, arr = new Float32Array(n * 3); for (let k = 0; k < n; k++) arr.set([c.r, c.g, c.b], k * 3); g.setAttribute("color", new THREE.BufferAttribute(arr, 3)); g.deleteAttribute("uv"); return g; };
+    const box = (w, h, d, x, y, z, hex) => parts.push(col(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex));
+    const brick = "#b8563e", dark = "#8a3a30", stone = "#e8d8b0", copper = "#5a9a7a";
+    box(46, 48, 90, 0, 0, 18, brick); parts.push(col(new THREE.CylinderGeometry(0.1, 33, 26, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 2.1).translate(0, 61, 18), dark));   // nave + roof
+    box(18, 104, 18, -14, 0, -30, brick); for (let j = 0; j < 6; j++) box(18.6, 1.4, 18.6, -14, 14 + j * 15, -30, stone);
+    parts.push(col(new THREE.ConeGeometry(9, 46, 8).translate(-14, 104 + 23, -30), copper)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(col(new THREE.ConeGeometry(2, 14, 6).translate(-14 + sx * 7, 111, -30 + sz * 7), copper));
+    parts.push(col(new THREE.SphereGeometry(2.6, 8, 6).translate(-14, 152, -30), "#ffc445"));
+    box(16, 80, 16, 14, 0, -30, brick); for (let j = 0; j < 5; j++) box(16.6, 1.4, 16.6, 14, 12 + j * 14, -30, stone);
+    parts.push(col(new THREE.SphereGeometry(8, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2).translate(14, 80, -30), copper)); parts.push(col(new THREE.ConeGeometry(2, 12, 6).translate(14, 94, -30), copper));
+    return this.landmarkMesh(parts);
+  },
+  /* Łódź: a brick mill hall with a sawtooth roof and two tall chimneys. */
+  lodzMill() {
+    const THREE = T3, parts = [], col = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, arr = new Float32Array(n * 3); for (let k = 0; k < n; k++) arr.set([c.r, c.g, c.b], k * 3); g.setAttribute("color", new THREE.BufferAttribute(arr, 3)); g.deleteAttribute("uv"); return g; };
+    const box = (w, h, d, x, y, z, hex) => parts.push(col(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex));
+    const brick = "#a8443a", dark = "#7a2e26", glass = "#9ac0d8";
+    box(150, 34, 70, 0, 0, 0, brick); for (let j = 0; j < 3; j++) box(151, 1.6, 71, 0, 8 + j * 9, 0, dark);
+    for (let k = 0; k < 6; k++) { const x0 = -75 + k * 25; const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(25, 0); sh.lineTo(25, 14); sh.closePath();
+      parts.push(col(new THREE.ExtrudeGeometry(sh, { depth: 70, bevelEnabled: false }).translate(x0, 34, -35), k % 2 ? brick : dark)); box(0.8, 14, 70, x0 + 25, 34, 0, glass); }
+    for (const [x, h] of [[-50, 120], [58, 100]]) { parts.push(col(new THREE.CylinderGeometry(4, 6, h, 10).translate(x, h / 2, 40), brick)); parts.push(col(new THREE.CylinderGeometry(5, 5, 3, 10).translate(x, h - 4, 40), dark)); }
+    return this.landmarkMesh(parts);
+  },
+  landmarkMesh(parts) {
+    const THREE = T3; parts = parts.map(p => p.index ? p.toNonIndexed() : p);   // mixed indexed/extruded parts must match to merge
     const g = new THREE.Mesh(T3.merge(parts), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, transparent: true, opacity: 1 }));
     g.material.onBeforeCompile = sh => { sh.uniforms.haze = this.hazeU = this.hazeU || { value: new THREE.Color("#f0c0a0") }; sh.uniforms.hazeK = this.hazeK = this.hazeK || { value: 0.45 };
       sh.fragmentShader = "uniform vec3 haze; uniform float hazeK;\n" + sh.fragmentShader.replace("#include <dithering_fragment>", "gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, hazeK);\n#include <dithering_fragment>"); };
@@ -2978,7 +3373,7 @@ Object.assign(R3, {
     const board = G(); rig.add(board);
     const deck = mesh(this.rbox(9, 0.9, 25, 0.44), L.board.deck, board, 0, 1.6, 0);
     mesh(this.rbox(8.6, 0.25, 23.6, 0.12), "#24242a", board, 0, 2.06, 0, false);   // grip tape
-    const dec = mk(64, 160); dec.x.fillStyle = L.board.deck; dec.x.fillRect(0, 0, 64, 160); dec.x.scale(8, 8); dec.x.hd = true; drawDecalHD(dec.x, L.decal.id, 3.5, 9.5, L.decal.c, 1.8);
+    const dec = mk(64, 160); dec.x.fillStyle = L.board.deck; dec.x.fillRect(0, 0, 64, 160); if (L.board.art) drawDeckArt(dec.x, L.board.art, 64, 160); else { dec.x.scale(8, 8); dec.x.hd = true; drawDecalHD(dec.x, L.decal.id, 3.5, 9.5, L.decal.c, 1.8); }
     const under = new THREE.Mesh(new THREE.PlaneGeometry(8, 20), new THREE.MeshToonMaterial({ map: this.tex(dec.c), gradientMap: this.ramp })); under.rotation.x = Math.PI / 2; under.position.y = 1.13; board.add(under);
     for (const z of [-8, 8]) {
       mesh(this.rbox(6, 0.8, 1.6, 0.3), "#a8aeb8", board, 0, 0.8, z, false);
@@ -3328,7 +3723,7 @@ Object.assign(R3, {
   /* One building: a box (walls + roof) with the HD facade (day/night) on the street side. */
   makeBuilding(B) {
     const THREE = T3, b = B.b, px = 26, W = b.w * px * W3, H = b.h * px * W3, g = new THREE.Group();
-    const top = { shopfront: 8, brick: 26, gable: 26, granary: 30 }[b.style] || 0, bodyH = (b.h - top) * px * W3, D = clamp(W * 0.9, 12, 24);
+    const top = { shopfront: 8, brick: 26, gable: 26, granary: 30, factory: 26 }[b.style] || 0, bodyH = (b.h - top) * px * W3, D = clamp(W * 0.9, 12, 24);
     const wall = b.wall || "#c8c0b0";
     const box = new THREE.Mesh(this.geo("box1", () => new THREE.BoxGeometry(1, 1, 1)), [this.lam(shade(wall, -0.08)), this.lam(shade(wall, -0.08)), this.lam(shade(wall, -0.3)), this.lam(wall), this.lam(shade(wall, -0.12)), this.lam(shade(wall, -0.12))]);
     box.scale.set(D, bodyH, W); box.position.set(B.side * D / 2, bodyH / 2, 0); box.castShadow = true; box.receiveShadow = true; g.add(box);
@@ -3553,6 +3948,11 @@ Object.assign(R3, {
     else if (it.type === "hidden") {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex(hdImg(SPR["c_" + CITIES[Game.city].collect])), transparent: true })); sp.scale.set(3.6, 3.6, 1); g.add(sp); g.add(this.glowSprite("#ffe27a", 9, 0.7)); g.userData.bob = sp;
     }
+    else if (it.type === "poster" || it.type === "find") {
+      const img = it.type === "find" ? SPR["c_" + CITIES[Game.city].collect] : SPR["poster_" + it.kind] || SPR.poster_poster;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex(hdImg(img)), transparent: true })); sp.scale.set(it.type === "find" ? 4.4 : 3.8, it.type === "find" ? 4.4 : 4.9, 1); g.add(sp);
+      g.add(this.glowSprite("#ffc445", it.type === "find" ? 11 : 8, 0.6)); g.userData.bob = sp;
+    }
     else if (it.type === "pad") {
       const c = mk(64, 128), x = c.x; x.fillStyle = S.opt.colorblind !== "off" ? "#2a6ae8" : "#14d6e8"; x.fillRect(0, 0, 64, 128); x.fillStyle = "#ffffff"; for (const y of [10, 50, 90]) { x.beginPath(); x.moveTo(32, y); x.lineTo(56, y + 26); x.lineTo(44, y + 26); x.lineTo(32, y + 14); x.lineTo(20, y + 26); x.lineTo(8, y + 26); x.fill(); }
       const m = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(c.c), transparent: true, opacity: 0.95, polygonOffset: true, polygonOffsetFactor: -3 })); m.rotation.x = -Math.PI / 2; m.scale.set(5, 9, 1); g.add(m);
@@ -3560,6 +3960,17 @@ Object.assign(R3, {
       g.userData.pad = true;
     }
     return g;
+  },
+  /* Checkpoint arch: over one lane, or the whole street (numbered; turns green when hit, grey when missed). */
+  makeGate(gt) {
+    const THREE = T3, g = new THREE.Group(), half = gt.full ? 12.6 : 3.4, H = gt.full ? 15 : 12;
+    for (const s of [-1, 1]) { const p = new THREE.Mesh(this.geo("gatePost" + H, () => new THREE.BoxGeometry(1, H, 1)), this.toon("#2a2a32")); p.position.set(s * half, H / 2, 0); p.castShadow = true; g.add(p); }
+    const word = (gt.full ? "CHECKPOINT " : "") + (gt.idx + 1), bw = half * 2 + 1, tw = Math.round(64 * bw / 2.6);
+    const banner = new THREE.MeshToonMaterial({ color: "#549dab", gradientMap: this.ramp }), face = new THREE.MeshBasicMaterial({ map: this.textTex([word], tw, 64, "#549dab", "#ffffff") });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(bw, 2.6, 0.7), [banner, banner, banner, banner, face, face]); b.position.y = H - 0.6; g.add(b);
+    g.userData.faces = { "#549dab": face.map, "#3f9a5a": this.textTex([word + " ✓"], tw, 64, "#3f9a5a", "#ffffff"), "#6a6a72": this.textTex([word], tw, 64, "#6a6a72", "#d8d8d8") }; g.userData.face = face;
+    let glow = null; if (!gt.full) { glow = this.glowSprite("#9ad6df", 9, 0.35); glow.position.y = H * 0.5; g.add(glow); }
+    Object.assign(g.userData, { banner, glow, col: "#549dab" }); return g;
   },
   makeTram(tr) {
     // a modern low-floor tram in Warsaw yellow and red: window band, doors, sloped windscreen with a destination display, pantograph
@@ -3624,6 +4035,7 @@ Object.assign(R3, {
         else { this.place(g, seg.z, it.x, it.y + 60); if (g.userData.spin) g.userData.spin.rotation.y = G.time * 3 + i; if (g.userData.bob) g.position.y += Math.sin(G.time * 3) * 0.4; }
       }
       for (const r of seg.rails) if (r.s1 >= s0) want(r, () => this.makeRail(r));
+      if (seg.gate) { const g = want(seg.gate, () => this.makeGate(seg.gate)); this.place(g, seg.z, seg.gate.x, 0); const u = g.userData, col = seg.gate.passed ? (seg.gate.hit ? "#3f9a5a" : "#6a6a72") : "#549dab"; if (u.col !== col) { u.col = col; u.banner.color.set(col); u.face.map = u.faces[col]; if (u.glow) u.glow.visible = !seg.gate.passed; } }
     }
     for (const tr of T.trams) if (tr.z + tr.len > s0 * SEG && tr.z < s1 * SEG) { const g = want(tr, () => this.makeTram(tr)); this.place(g, tr.z + tr.len / 2, tr.x, 0); }
     for (const pd of T.peds) if (pd.seg >= s0 && pd.seg <= s1) {
@@ -3707,6 +4119,10 @@ const SONGS = {
   gdansk:  { bpm: 120, steps: 12, swing: 0, kit: "folk", bass: [40, 0, 0, 47, 0, 0, 43, 0, 0, 47, 0, 0], lead: [64, 0, 67, 71, 0, 69, 67, 0, 66, 64, 0, 0], pad: [[52, 55, 59], [55, 59, 62], [50, 54, 57], [52, 55, 59]], leadWave: "square", tremolo: 7, drums: { k: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], s: [0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0], h: [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1] } },
   wroclaw: { bpm: 96, steps: 16, swing: 0.18, kit: "jazz", bass: [41, 0, 45, 0, 48, 0, 50, 0, 46, 0, 50, 0, 53, 0, 52, 0], lead: [0, 72, 0, 74, 77, 0, 76, 0, 0, 74, 0, 72, 70, 0, 69, 0], pad: [[53, 57, 60, 64], [58, 62, 65, 69], [55, 58, 62, 65], [57, 60, 64, 67]], leadWave: "sine", drums: { k: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], s: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], h: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1] } }
 };
+SONGS.lodz = { bpm: 124, steps: 16, swing: 0, kit: "synth", bass: [28, 0, 28, 40, 0, 28, 0, 40, 31, 0, 31, 43, 0, 31, 33, 0], lead: [64, 0, 0, 67, 0, 0, 71, 0, 69, 0, 67, 0, 64, 0, 62, 0], arp: [52, 55, 59, 64], pad: [[52, 55, 59], [55, 59, 62], [57, 60, 64], [52, 55, 59]], leadWave: "square",
+  drums: { k: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0], s: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0], h: [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1] } };
+SONGS.krakow = { bpm: 132, steps: 16, swing: 0.08, kit: "folk", bass: [43, 0, 50, 0, 43, 0, 50, 0, 48, 0, 52, 0, 50, 0, 47, 0], lead: [79, 78, 76, 0, 74, 76, 0, 79, 81, 79, 77, 0, 76, 74, 72, 0], pad: [[55, 59, 62], [55, 59, 62], [60, 64, 67], [62, 66, 69]], leadWave: "sawtooth", vibrato: 5,
+  drums: { k: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], s: [0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0], h: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0] } };
 const Audio2 = {
   ctx: null, ok: false, master: null, mus: null, fx: null, noise: null, song: null, step: 0, bar: 0, nextT: 0, timer: 0, roll: null, grind: null, files: {}, fileMusic: null,
   init() {
@@ -3864,24 +4280,226 @@ const UI = {
   /* ---------- main menu ---------- */
   main() {
     this.stack = [];
-    const lv = levelOf(S.xp), st = totalStars();
+    const lv = levelOf(S.xp), st = totalStars(), P = JC.Progress, nx = P.next(S), done = P.finished(S), md = P.medals(S);
     const sel = S.sel, c = CITIES[sel.city];
+    const cont = !S.campaign.introSeen ? `New campaign <small>Street Signals · 6 chapters</small>` : nx ? `Continue <small>${esc(nx.id)} ${esc(nx.title)} · ${esc(CITIES[nx.city].en)}</small>` : `Campaign <small>${done ? "complete · postgame open" : "map"}</small>`;
     this.screen("main", `
-      <div class="logo"><div class="l1">JAZDA!</div><span class="l2">Polish Streets · uliczna jazda</span></div>
+      <div class="logo"><div class="l1">JAZDA!</div><span class="l2">Street Signals · Uliczne Sygnały</span></div>
       <p class="portrait-hint">Turn your phone sideways for the best view.</p>
       <nav class="menu" aria-label="Main menu">
-        <button class="mbtn go" type="button" data-go="ready" autofocus>Play <small>${esc(CHARS[sel.char].name)} · ${esc(c.en)} · ${DIFFS[sel.diff].name}</small></button>
-        <button class="mbtn" type="button" data-go="chars">Character <small>${esc(CHARS[sel.char].name)}</small></button>
-        <button class="mbtn" type="button" data-go="cities">City <small>${esc(c.en)}</small></button>
-        <button class="mbtn" type="button" data-go="diffs">Difficulty <small>${DIFFS[sel.diff].name}</small></button>
-        <button class="mbtn" type="button" data-go="custom">Customize</button>
-        <button class="mbtn" type="button" data-go="skills">Skills <small>${S.sp ? S.sp + " point" + (S.sp > 1 ? "s" : "") + " to spend" : ""}</small></button>
+        <button class="mbtn go" type="button" id="mCont" autofocus>${cont}</button>
+        <button class="mbtn" type="button" data-go="campaign">Explore Poland <small>map</small></button>
+        <button class="mbtn" type="button" id="mQuick">Quick Race <small>${esc(c.en)} · ${DIFFS[sel.diff].name}</small></button>
+        <button class="mbtn" type="button" id="mScore">Score Run <small>90 s</small></button>
+        <button class="mbtn" type="button" data-go="chars">Skaters <small>${esc(CHARS[sel.char].name)}</small></button>
+        <button class="mbtn" type="button" data-go="custom">Garage</button>
+        <button class="mbtn" type="button" data-go="skills">Skills <small>${S.sp ? S.sp + " pt" + (S.sp > 1 ? "s" : "") : ""}</small></button>
+        <button class="mbtn" type="button" data-go="journal">Journal</button>
         <button class="mbtn" type="button" data-go="options">Options</button>
         <button class="mbtn" type="button" data-go="credits">Credits</button>
       </nav>
-      <div class="prog"><span class="chip">Level <b>${lv}</b></span><span class="chip">Stars <b>${st}</b></span><span class="chip">Wins <b>${S.wins}</b></span><span class="chip">Hidden items <b>${totalCollect()}/20</b></span></div>
+      <div class="prog"><span class="chip">Level <b>${lv}</b></span><span class="chip">Reputation <b>${S.campaign.rep}</b></span><span class="chip">Medals <b>${md.gold}</b>🥇 <b>${md.silver}</b>🥈 <b>${md.bronze}</b>🥉</span><span class="chip">Stars <b>${st}</b></span><span class="chip">Hidden items <b>${totalCollect()}/${CITY_KEYS.length * 5}</b></span></div>
       ${storageOK ? "" : `<p class="note">Your browser is blocking storage, so progress won't be saved after you close this page.</p>`}`);
+    this.el("mCont").onclick = () => { Audio2.sfx("ui"); this.continueCampaign(); };
+    this.el("mQuick").onclick = () => { S.sel.mode = "race"; save(); this.open("ready"); };
+    this.el("mScore").onclick = () => { S.sel.mode = "score"; save(); this.open("ready"); };
     this.attract(sel.city);
+  },
+  continueCampaign() {
+    const P = JC.Progress;
+    if (!S.campaign.introSeen) { this.stack = ["main"]; return this.story(JC.STORY.intro, () => { S.campaign.introSeen = true; save(true); this.briefing("C1-01"); }, { title: "Street Signals", sub: "Uliczne Sygnały" }); }
+    const nx = P.next(S); this.stack = ["main"]; if (nx) this.briefing(nx.id); else this.campaign();
+  },
+
+  /* ---------- campaign map: graphic Poland with chapter cities (not for navigation) ---------- */
+  campaign() {
+    const P = JC.Progress, nx = P.next(S), md = P.medals(S);
+    const GEO = { warsaw: [21.01, 52.23], lodz: [19.46, 51.76], krakow: [19.94, 50.06], wroclaw: [17.03, 51.11], gdansk: [18.65, 54.35], rzeszow: [22.0, 50.04] };
+    const OUT = [[14.2, 53.9], [15.5, 54.2], [16.9, 54.6], [18.0, 54.83], [18.6, 54.4], [19.6, 54.45], [22.8, 54.36], [23.5, 54.0], [23.6, 53.0], [23.9, 52.7], [23.2, 52.2], [23.6, 51.6], [24.1, 50.9], [23.5, 50.4], [22.6, 49.5], [22.0, 49.2], [20.9, 49.3], [19.8, 49.2], [19.0, 49.5], [18.0, 50.0], [17.0, 50.3], [16.3, 50.6], [15.0, 51.0], [14.8, 51.6], [14.6, 52.5], [14.2, 53.0], [14.3, 53.7]];
+    const xy = ([lo, la]) => [((lo - 13.8) / 10.6) * 100, ((55.2 - la) / 6.3) * 100];
+    const poly = OUT.map(pt => xy(pt).map(v => v.toFixed(1)).join(",")).join(" ");
+    const route = ["warsaw", "lodz", "krakow", "wroclaw", "gdansk", "warsaw"].map(c => xy(GEO[c]).join(",")).join(" ");
+    const sel = this.mapCity || (nx ? nx.city : "warsaw"); this.mapCity = sel;
+    const cityState = c => { const ms = JC.MISSIONS.filter(m => m.city === c); return ms.every(m => P.cleared(S, m.id)) ? "done" : ms.some(m => P.unlocked(S, m.id)) ? "open" : "locked"; };
+    const chOf = c => JC.CHAPTERS.filter(ch => ch.city === c).map(ch => ch.n).join("·") || "★";
+    const nodes = Object.keys(GEO).map(c => { const [x, y] = xy(GEO[c]); const st = cityState(c);
+      return `<button class="node ${st} ${c === sel ? "sel" : ""}" type="button" style="left:${x}%;top:${y}%" data-city="${c}" aria-label="${esc(CITIES[c].en)}: ${st}"><span class="dot">${chOf(c)}</span><span class="n">${esc(CITIES[c].name)}</span></button>`; }).join("");
+    const ms = JC.MISSIONS.filter(m => m.city === sel).sort((a, b) => (a.kind === "story" ? 0 : a.kind === "local" ? 1 : 2) - (b.kind === "story" ? 0 : b.kind === "local" ? 1 : 2) || (a.chapter || "").localeCompare(b.chapter || "") || a.id.localeCompare(b.id));
+    const rows = ms.map(m => { const open = P.unlocked(S, m.id), rec = S.campaign.done[m.id], med = rec ? rec.medal : 0, req = m.requires.filter(r => !P.cleared(S, r)).map(r => P.byId(r));
+      return `<button class="mrow ${open ? "" : "locked"} ${nx && nx.id === m.id ? "next" : ""}" type="button" data-m="${m.id}" ${open ? "" : 'aria-disabled="true"'}>
+        <span class="id">${esc(m.id)}</span><span>${esc(m.title)}<small>${open ? esc(m.briefing) : "🔒 Clear " + req.map(r => `“${esc(r.title)}”`).join(", ")}</small></span>
+        <span class="medals" aria-label="${["no medal", "bronze", "silver", "gold"][med]}">${["b", "s", "g"].map((k, i) => `<i class="medal ${med > i ? k : ""}"></i>`).join("")}</span></button>`; }).join("");
+    const chs = JC.CHAPTERS.filter(ch => ch.city === sel);
+    this.screen("campaign", `
+      <div class="head"><button class="back" type="button">← Back</button><h2>Explore Poland</h2><span class="spacer"></span><span class="chip">Reputation <b>${S.campaign.rep}</b></span><span class="chip">🥇 <b>${md.gold}</b> 🥈 <b>${md.silver}</b> 🥉 <b>${md.bronze}</b></span><span class="chip">Cleared <b>${JC.MISSIONS.filter(m => P.cleared(S, m.id)).length}/${JC.MISSIONS.length}</b></span></div>
+      <div class="mapwrap">
+        <div class="pl-map" role="group" aria-label="Map of Poland (illustration)"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="${poly}" fill="#f4efe2" stroke="#181922" stroke-width=".8"/><polyline points="${route}" fill="none" stroke="#e83a43" stroke-width="1.2" stroke-dasharray="2.5 1.6"/>
+          <line x1="${xy(GEO.warsaw)[0]}" y1="${xy(GEO.warsaw)[1]}" x2="${xy(GEO.rzeszow)[0]}" y2="${xy(GEO.rzeszow)[1]}" stroke="#549dab" stroke-width=".9" stroke-dasharray="1.2 1.4"/>
+          <text x="3" y="97" font-size="3" fill="#6d6a7d" font-family="sans-serif">Illustration, not to scale</text></svg>${nodes}</div>
+        <div class="panel">
+          <h3>${esc(CITIES[sel].en)} <span class="tag">${chs.length ? chs.map(ch => "Chapter " + ch.n).join(" · ") : "Side trip"}</span></h3>
+          <p style="margin:0 0 4px">${chs.length ? chs.map(ch => `<b>${esc(ch.title)}</b> · ${esc(ch.theme)}`).join("<br>") : esc(CITIES[sel].blurb)}</p>
+          <div class="mlist">${rows}</div>
+          ${nx ? `<p class="note" style="color:#3d3a4f;margin-top:8px">Next: <b>${esc(nx.id)} ${esc(nx.title)}</b> in ${esc(CITIES[nx.city].en)}.</p>` : P.finished(S) ? `<p class="note" style="color:#3d3a4f">Campaign complete. Every mission stays open for medals.</p>` : ""}
+        </div>
+      </div>`, "full");
+    $$("[data-city]").forEach(b => b.onclick = () => { this.mapCity = b.dataset.city; Audio2.sfx("ui"); this.campaign(); const f = $(`[data-city="${b.dataset.city}"]`); f && f.focus(); });
+    $$("[data-m]").forEach(b => b.onclick = () => { const m = P.byId(b.dataset.m); if (!P.unlocked(S, m.id)) { this.toast("Clear the earlier missions first."); return; } Audio2.sfx("ui"); this.stack.push("campaign"); this.briefing(m.id); });
+  },
+
+  /* ---------- mission briefing ---------- */
+  briefing(id) {
+    id = id || this.briefId; this.briefId = id; this.cur = "briefing";
+    const md = JC.Progress.byId(id), P = JC.Progress, rec = S.campaign.done[id], ch = md.chapter ? JC.CHAPTERS.find(c => c.id === md.chapter) : null;
+    if (!this.briefChar || this.briefFor !== id) { this.briefChar = md.spotlight || S.sel.char; this.briefFor = id; }
+    const k = this.briefChar, run = new JC.MissionRun(md);
+    const medalTxt = t => (md.medals[t] || []).map(o => JC.OBJ[o.type].label(o) + (JC.OBJ[o.type].need ? ` ${JC.OBJ[o.type].sec ? JC.OBJ[o.type].need(o) + " s" : JC.OBJ[o.type].need(o).toLocaleString("en")}` : "")).join(" + ");
+    const objTxt = o => run.label(o) + (JC.OBJ[o.type].need && !["score", "combo"].includes(o.type) && !JC.OBJ[o.type].sec ? `: ${JC.OBJ[o.type].need(o)}` : "");
+    const forced = md.stages && md.stages.some(st => st.char);
+    const t = md.track, cond = [t.mode === "score" ? `Score run · ${t.duration} s` : t.rivals ? `Race · ${t.rivals} rivals` : "Solo run", DIFFS[t.diff].name, t.tod ? TOD_NAMES[t.tod] : "your time of day", t.weather ? t.weather[0].toUpperCase() + t.weather.slice(1) : ""].filter(Boolean).join(" · ");
+    this.screen("briefing", `
+      <div class="head"><button class="back" type="button">← Back</button><h2>${ch ? "Chapter " + ch.n + " · " + esc(ch.title) : md.kind === "local" ? "Local challenge" : "Postgame"}</h2></div>
+      <div class="brief">
+        <div><canvas class="art" id="bArt" width="200" height="90"></canvas>
+          <h3 class="t">${esc(md.title)}</h3><p class="pl">${esc(md.pl)} · ${esc(md.id)} · ${esc(CITIES[md.city].en)}</p>
+          <p style="margin:0 0 6px">${esc(md.hook)}</p>
+          <p class="note">${esc(cond)}${S.campaign.assist ? " · Assist on" : ""}</p></div>
+        <div class="panel">
+          <h3>Objectives</h3><p style="margin:0">${esc(md.briefing)}</p>
+          <ul class="objs">${md.objectives.map(o => `<li>${esc(objTxt(o))}</li>`).join("")}</ul>
+          <p style="margin:4px 0"><span class="medal s" style="display:inline-block;vertical-align:-2px"></span> <b>Silver:</b> ${esc(medalTxt("silver"))}<br><span class="medal g" style="display:inline-block;vertical-align:-2px"></span> <b>Gold:</b> ${esc(medalTxt("gold"))}</p>
+          ${md.hints && md.hints.length ? `<p class="note" style="color:#3d3a4f;margin:4px 0">💡 ${md.hints.map(esc).join("<br>💡 ")}</p>` : ""}
+          <h3 style="margin-top:8px">Skater${md.spotlight ? ` <span class="tag">★ spotlight: ${esc(CHARS[md.spotlight].name)}</span>` : ""}</h3>
+          ${forced ? `<p class="note" style="color:#3d3a4f;margin:0">All four skaters take a turn in this mission.</p>` : `<div class="skpick">${CHAR_KEYS.map(c => `<button type="button" data-bc="${c}" aria-pressed="${c === k}"><canvas width="48" height="72" data-mini="${c}"></canvas>${esc(CHARS[c].name)}${c === md.spotlight ? " ★" : ""}</button>`).join("")}</div>`}
+          <p class="note" style="color:#3d3a4f;margin:4px 0">Board: <b>${esc((BOARDS[S.outfits[k].board] || BOARDS.starter).name)}</b> · <button class="tab" type="button" data-go="custom">Garage</button> · Assist <button class="tab" type="button" id="bAssist" aria-pressed="${!!S.campaign.assist}">${S.campaign.assist ? "On" : "Off"}</button></p>
+          ${rec ? `<p class="note" style="color:#3d3a4f;margin:0">Best: ${["no medal", "bronze", "silver", "gold"][rec.medal]} · played ${rec.plays}×${rec.best ? " · " + rec.best.toLocaleString("en") + " pts" : ""}</p>` : ""}
+          <div class="arrows" style="flex-wrap:wrap"><button class="mbtn go" id="bGo" type="button" autofocus>Start</button><button class="abtn" id="bScene" type="button">${S.campaign.seen[id + ":pre"] ? "Replay scene" : "Skip scene"}</button></div>
+        </div>
+      </div>`, "full");
+    this.cityPreview(this.el("bArt"), md.city);
+    $$("[data-mini]").forEach(cv => drawPortrait(previewCtx(cv, 48, 72), cv.dataset.mini, "idle", 0));
+    $$("[data-bc]").forEach(b => b.onclick = () => { this.briefChar = b.dataset.bc; S.sel.char = this.briefChar; save(); this.briefing(id); });
+    this.el("bAssist").onclick = () => { S.campaign.assist = !S.campaign.assist; save(); this.briefing(id); };
+    const seen = !!S.campaign.seen[id + ":pre"];
+    this.el("bGo").onclick = () => { if (!seen && !this.skipScene) this.story(md.story.pre, () => { S.campaign.seen[id + ":pre"] = true; save(); this.launchMission(md, k); }, { title: md.title, sub: md.pl }); else this.launchMission(md, k); };
+    this.el("bScene").onclick = () => { if (seen) this.story(md.story.pre, () => this.briefing(id), { title: md.title, sub: md.pl }); else { S.campaign.seen[id + ":pre"] = true; save(); this.launchMission(md, k); } };
+    this.attract(md.city);
+  },
+  launchMission(md, char) {
+    Audio2.init(); this.el("screens").innerHTML = ""; this.cur = "play"; document.body.classList.add("playing");
+    Game.start({ mission: md, char: char || S.sel.char });
+    if (md.hints && md.hints[0]) setTimeout(() => { if (Game.mdef === md && Game.state !== "results") this.toast(md.hints[0], 4.5); }, 600);
+  },
+
+  /* ---------- story scenes: portrait + speech panel, skippable, replayable from the journal ---------- */
+  story(lines, done, o = {}) {
+    let i = 0; this.storyDone = done;
+    const show = () => {
+      const [sp, en] = lines[i], who = JC.SPEAKERS[sp];
+      this.screen("story", `<div class="story" id="stBox" role="dialog" aria-label="Story scene: ${esc(o.title || "")}">
+        <div class="scene"><div class="pf"><canvas id="stPf" width="96" height="144"></canvas><span class="who">${esc(who.name)}</span></div>
+        <div class="bubble"><span class="role">${esc(o.title || "")}${o.sub ? " · " + esc(o.sub) : ""}${who.role ? " — " + esc(who.role) : ""}</span>${esc(en)}
+          <div class="ctl"><span class="dots" aria-label="Line ${i + 1} of ${lines.length}">${lines.map((_, k) => k === i ? "●" : "○").join("")}</span>
+          <button class="abtn" type="button" id="stSkip">Skip</button><button class="abtn primary" type="button" id="stNext" autofocus>${i < lines.length - 1 ? "Next ▸" : "Continue ▸"}</button></div></div></div></div>`, "");
+      const cv = this.el("stPf"); drawSpeaker(cv, sp, i);
+      this.el("stNext").onclick = e => { e.stopPropagation(); next(); };
+      this.el("stSkip").onclick = e => { e.stopPropagation(); finish(); };
+      this.el("stBox").onclick = () => next();
+    };
+    const next = () => { Audio2.sfx("ui"); if (++i >= lines.length) finish(); else show(); };
+    const finish = () => { const d = this.storyDone; this.storyDone = null; if (d) d(); };
+    show();
+  },
+
+  /* ---------- mission results ---------- */
+  missionResults(r) {
+    document.body.classList.remove("playing"); this.showHUD(false);
+    const md = r.md, rw = r.rw, P = JC.Progress, nextM = r.success ? md.next.map(id => P.byId(id)).find(m => m.kind === "story" && P.unlocked(S, m.id)) || null : null;
+    const firstPost = r.success && !S.campaign.seen[md.id + ":post"];
+    const ending = r.success && md.id === "C6-04" && !S.campaign.endingSeen;
+    const rewards = r.success ? (rw.firstClear ? `First clear: <b>+${rw.rep}</b> reputation · <b>+${rw.sp}</b> skill point${rw.sp > 1 ? "s" : ""} · <b>+${rw.xp}</b> XP` : `Already cleared: replay bonus <b>+${rw.xp}</b> XP${rw.rep ? ` · medal bonus <b>+${rw.rep}</b> reputation${rw.sp ? `, <b>+${rw.sp}</b> skill point` : ""}` : ""}`) : `Practice: <b>+${rw.xp}</b> XP. Rewards are only given for a clear.`;
+    this.screen("results", `
+      <div class="res">
+        <div><div class="portrait"><canvas id="pv" width="48" height="72"></canvas></div></div>
+        <div class="panel">
+          <div class="place">${r.success ? "Zaliczone!" : "Nie tym razem"}<small>${r.success ? "Mission complete" : esc(r.reason || "Mission failed")} · ${esc(md.id)} ${esc(md.title)}</small></div>
+          <div class="medalbig" aria-label="Medal: ${["none", "bronze", "silver", "gold"][r.medal]}">${["b", "s", "g"].map((k, i) => `<span class="m ${k} ${r.medal > i ? "on" : ""}">${["BRONZE", "SILVER", "GOLD"][i]}</span>`).join("")}${rw.newMedal ? `<span class="tag" style="align-self:center">New best</span>` : ""}</div>
+          <ul class="objs ck">${r.objectives.map(o => `<li class="${o.done ? "ok" : "no"}">${o.done ? "✓" : "✗"} ${esc(o.label)}${o.prog ? ` <b>${esc(o.prog)}</b>` : ""}</li>`).join("")}</ul>
+          <div class="stats">
+            <div class="stat"><b>${Math.round(r.score).toLocaleString("en")}</b><span>Score</span></div>
+            <div class="stat"><b>${fmtTime(r.time)}</b><span>Time</span></div>
+            ${md.track.rivals ? `<div class="stat"><b>${["", "1st", "2nd", "3rd", "4th"][r.place] || r.place}</b><span>Place</span></div>` : ""}
+            <div class="stat"><b>${r.stats.tricks}</b><span>Tricks</span></div>
+            <div class="stat"><b>${r.stats.crashes}</b><span>Crashes</span></div>
+            <div class="stat"><b>Lv ${r.mastAfter}</b><span>${esc(CHARS[r.char].name)} mastery${r.mastAfter > r.mastBefore ? " ↑" : ""}</span></div>
+          </div>
+          <div class="rw">${rewards}${rw.notes.length ? `<br><small>${rw.notes.map(esc).join(" · ")}</small>` : ""}</div>
+          ${r.unlocks.length ? `<p style="margin:6px 0 0"><b>Unlocked:</b></p><ul class="unl">${r.unlocks.map(u => `<li>${esc(u)}</li>`).join("")}</ul>` : ""}
+          <div class="arrows" style="flex-wrap:wrap">
+            ${r.success ? `<button class="mbtn go" id="rNext" type="button" autofocus>${ending ? "Festival finale ▸" : nextM ? "Next mission ▸" : "Continue ▸"}</button>` : `<button class="mbtn go" id="rRetry" type="button" autofocus>Retry</button>`}
+            ${r.success ? `<button class="mbtn" id="rRetry" type="button">Retry</button>` : ""}
+            <button class="mbtn" id="rMap" type="button">Map</button>${S.sp ? `<button class="mbtn" type="button" data-go="skills">Skills (${S.sp})</button>` : ""}</div>
+        </div>
+      </div>`, "full");
+    this.portraitLoop("pv", Game.player.look, r.success ? Game.player.look.pose : "idle");
+    const after = fn => firstPost ? this.story(md.story.post, () => { S.campaign.seen[md.id + ":post"] = true; save(); fn(); }, { title: md.title, sub: md.pl }) : fn();
+    this.el("rRetry").onclick = () => { this.el("screens").innerHTML = ""; this.cur = "play"; document.body.classList.add("playing"); Game.restart(); };
+    this.el("rMap").onclick = () => after(() => { Game.state = "menu"; Game.T = null; this.stack = ["main"]; this.mapCity = md.city; this.campaign(); });
+    if (this.el("rNext")) this.el("rNext").onclick = () => after(() => { Game.state = "menu"; Game.T = null; this.stack = ["main"]; if (ending) this.ending(); else if (nextM) this.briefing(nextM.id); else { this.mapCity = md.city; this.campaign(); } });
+  },
+
+  /* ---------- ending, credits roll, postgame ---------- */
+  ending() {
+    this.story(JC.STORY.ending, () => { S.campaign.endingSeen = true; save(true); this.creditsRoll(true); }, { title: "Street Signals Festival", sub: "Koniec" });
+  },
+  creditsRoll(fromEnding) {
+    this.screen("roll", `<div class="head"><button class="back" type="button" id="rlBack">${fromEnding ? "Continue ▸" : "← Back"}</button><h2>Jazda! Street Signals</h2></div>
+      <div class="panel roll">
+        <p><b>The crew:</b> Stary · Stara · Kuba · Ola</p>
+        <p><b>Met on the road:</b> Pani Krysia (Warsaw) · Bartek and the Brickyard crew (Łódź) · Zosia and the Clocktower crew (Kraków) · Igor and the Bridge crew (Wrocław) · Hania and the Harbour crew (Gdańsk)</p>
+        <h3>Credits</h3>
+        <p>Game design, direction and characters: <b>Dasz</b> (Mikenflo Studio)<br>Code, campaign writing, procedural art and music: made with Claude (Anthropic) for this project<br>Skater 3D models: made by Dasz with Meshy<br>3D engine: Three.js (MIT licence) · Fonts: Barlow Semi Condensed, Pixelify Sans (SIL OFL)</p>
+        <p>All characters, crews, shops and events are fictional. Cities are drawn as original, simplified impressions, not maps.</p>
+        ${fromEnding ? `<h3>Postgame unlocked</h3><p>Festival Encore (Warsaw, Expert) · Street Signals deck · every mission open for medals · every story scene in the Journal</p>` : ""}
+        <h3>Dziękujemy!</h3><p>Thanks for skating.</p>
+      </div>`, "full");
+    this.el("rlBack").onclick = () => { if (fromEnding) { this.stack = ["main"]; this.mapCity = "warsaw"; this.campaign(); } else this.backTo(); };
+  },
+
+  /* ---------- journal: story recap, crew, cities, records ---------- */
+  journal() {
+    const tab = this.jTab || "story", P = JC.Progress;
+    const ARCS = { stary: "Calm, experienced, the dependable anchor. Learns to hand over leadership.", stara: "Creative and organized. Learns that expression matters more than perfection.", kuba: "Exuberant and improvisational. Learns consistency, timing and patience.", ola: "Independent, bold and observant. Learns that cooperation doesn't cost her autonomy." };
+    let body = "";
+    if (tab === "story") body = `<div class="jgrid">${[{ id: "intro", title: "Prologue", lines: JC.STORY.intro, ok: S.campaign.introSeen }].concat(JC.CHAPTERS.map(ch => ({ ch }))).concat([{ id: "ending", title: "Epilogue", lines: JC.STORY.ending, ok: S.campaign.endingSeen }]).map(e => {
+        if (e.lines) return `<div class="panel"><h3>${e.title}</h3>${e.ok ? `<button class="tab" type="button" data-scene="${e.id}">▶ Replay</button>` : `<p class="note" style="color:#3d3a4f">Not seen yet.</p>`}</div>`;
+        const ms = JC.MISSIONS.filter(m => m.chapter === e.ch.id), open = P.chapterOpen(S, e.ch.id);
+        return `<div class="panel"><h3>${e.ch.n}. ${esc(e.ch.title)} <span class="tag">${esc(CITIES[e.ch.city].en)}</span></h3>${open ? ms.map(m => { const med = (S.campaign.done[m.id] || {}).medal || 0; return `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0"><span><b>${m.id}</b> ${esc(m.title)}</span><span>${S.campaign.seen[m.id + ":pre"] ? `<button class="tab" type="button" data-scene="${m.id}:pre" aria-label="Replay ${esc(m.title)} intro">▶</button>` : ""}${S.campaign.seen[m.id + ":post"] ? `<button class="tab" type="button" data-scene="${m.id}:post" aria-label="Replay ${esc(m.title)} outro">▶▶</button>` : ""} <span class="medals">${["b", "s", "g"].map((k, i) => `<i class="medal ${med > i ? k : ""}"></i>`).join("")}</span></span></div>`; }).join("") : `<p class="note" style="color:#3d3a4f">🔒 Locked</p>`}</div>`; }).join("")}</div>`;
+    if (tab === "crew") body = `<div class="jgrid">${CHAR_KEYS.map(c => { const xp = S.mastery[c] || 0, lv = P.masteryLv(xp), nextXp = JC.MASTERY_LV[lv] || null, prev = JC.MASTERY_LV[lv - 1], sig = BOARDS[JC.SIGNATURE[c].board], spot = JC.MISSIONS.filter(m => m.spotlight === c);
+        return `<div class="panel"><div style="display:flex;gap:10px"><canvas width="48" height="72" data-mini="${c}" style="width:60px;height:90px;image-rendering:pixelated;background:#2c2d38;border:2px solid var(--ink)"></canvas><div><h3>${esc(CHARS[c].name)}</h3><p style="margin:0;font-size:.88em">${esc(ARCS[c])}</p></div></div>
+          <p style="margin:6px 0 0"><b>Mastery ${lv}</b>${nextXp ? ` · ${xp - prev}/${nextXp - prev} XP to ${lv + 1}` : " · max"}</p><div class="mast"><i style="width:${nextXp ? Math.round((xp - prev) / (nextXp - prev) * 100) : 100}%"></i></div>
+          <p style="margin:4px 0 0;font-size:.88em">Signature board: <b>${esc(sig.name)}</b> ${meets(sig.need) ? "✓ unlocked" : "🔒 " + esc(needText(sig.need))}<br>Spotlight: ${spot.map(m => `${m.id} ${esc(m.title)}${P.cleared(S, m.id) ? " ✓" : ""}`).join(", ")}</p></div>`; }).join("")}</div>`;
+    if (tab === "cities") body = `<div class="jgrid">${CITY_KEYS.map(c => { const loc = JC.MISSIONS.find(m => m.kind === "local" && m.city === c), med = loc && S.campaign.done[loc.id] ? S.campaign.done[loc.id].medal : 0, chs = JC.CHAPTERS.filter(ch => ch.city === c);
+        return `<div class="card"><canvas class="pv" width="200" height="90" data-cpv="${c}"></canvas><span class="bd"><h3>${esc(CITIES[c].en)}</h3><p>${esc(CITIES[c].blurb)}</p>
+          <span class="meta"><span>${chs.length ? chs.map(ch => "Chapter " + ch.n).join(", ") : "Side trip"}</span><span>${esc(CITIES[c].collectName)}s: ${(S.collect[c] || []).filter(Boolean).length}/5</span></span>
+          <span class="meta"><span>Local: ${loc ? esc(loc.title) : "—"} ${loc ? (P.unlocked(S, loc.id) ? ["(not cleared)", "🥉", "🥈", "🥇"][med] : "🔒") : ""}</span></span></span></div>`; }).join("")}</div>`;
+    if (tab === "records") { const md = P.medals(S); body = `<div class="panel" style="max-width:640px"><table class="spec">
+        <tr><td>Story missions cleared</td><td><b>${JC.MISSIONS.filter(m => m.kind === "story" && P.cleared(S, m.id)).length}/24</b></td></tr>
+        <tr><td>Local challenges cleared</td><td><b>${JC.MISSIONS.filter(m => m.kind === "local" && P.cleared(S, m.id)).length}/${JC.MISSIONS.filter(m => m.kind === "local").length}</b></td></tr>
+        <tr><td>Medals</td><td><b>${md.gold}</b> gold · <b>${md.silver}</b> silver · <b>${md.bronze}</b> bronze</td></tr>
+        <tr><td>Reputation</td><td><b>${S.campaign.rep}</b></td></tr><tr><td>Level</td><td><b>${levelOf(S.xp)}</b> (${S.xp.toLocaleString("en")} XP)</td></tr>
+        <tr><td>Races and runs</td><td><b>${S.races}</b> · wins <b>${S.wins}</b> · stars <b>${totalStars()}</b></td></tr>
+        <tr><td>Hidden items</td><td><b>${totalCollect()}/${CITY_KEYS.length * 5}</b></td></tr></table>
+        <p class="note" style="color:#3d3a4f">Progress is saved in this browser only. Use Options → Export save to move it to another device.</p></div>`; }
+    this.screen("journal", `<div class="head"><button class="back" type="button">← Back</button><h2>Crew Journal</h2></div>
+      <div class="tabs" role="tablist" aria-label="Journal sections">${[["story", "Story"], ["crew", "Crew"], ["cities", "Cities"], ["records", "Records"]].map(([k, n]) => `<button class="tab" role="tab" type="button" data-jt="${k}" aria-selected="${k === tab}" style="color:#fff;border-color:#fff">${n}</button>`).join("")}</div>${body}`, "full");
+    $$("[data-jt]").forEach(b => b.onclick = () => { this.jTab = b.dataset.jt; this.journal(); });
+    $$("[data-mini]").forEach(cv => drawPortrait(previewCtx(cv, 48, 72), cv.dataset.mini, "idle", 0));
+    $$("[data-cpv]").forEach(cv => this.cityPreview(cv, cv.dataset.cpv));
+    $$("[data-scene]").forEach(b => b.onclick = () => { const k = b.dataset.scene; const back = () => this.journal();
+      if (k === "intro") return this.story(JC.STORY.intro, back, { title: "Prologue" }); if (k === "ending") return this.story(JC.STORY.ending, back, { title: "Epilogue" });
+      const [id, part] = k.split(":"), m = P.byId(id); this.story(m.story[part], back, { title: m.title, sub: m.pl }); });
   },
   attract(city) { if (!Game.T || !Game.attract || Game.city !== city) Game.setup({ city, diff: "hard", mode: "score", char: S.sel.char, attract: true }); Game.state = "menu"; Audio2.music("menu"); this.showHUD(false); },
 
@@ -3925,10 +4543,11 @@ const UI = {
       <div class="head"><button class="back" type="button">← Back</button><h2>Character</h2></div>
       <div class="charwrap">
         <div><div class="portrait"><span class="nm">${esc(ch.name)}</span><canvas id="pv" width="48" height="72"></canvas></div>
-          <div class="arrows"><button class="abtn" id="cPrev" type="button" aria-label="Previous character">◀</button><button class="abtn" id="cNext" type="button" aria-label="Next character">▶</button><button class="abtn primary" type="button" data-go="ready">Skate as ${esc(ch.name)}</button></div></div>
+          <div class="arrows"><button class="abtn" id="cPrev" type="button" aria-label="Previous character">◀</button><button class="abtn" id="cNext" type="button" aria-label="Next character">▶</button><button class="abtn primary" type="button" id="cSkate">Skate as ${esc(ch.name)}</button></div></div>
         <div class="panel">
           <h3>${esc(ch.name)}</h3><p style="margin:0 0 8px">${esc(ch.tag)}</p>
-          <p class="note" style="color:#3d3a4f">Every skater has the same speed. Boards and skills change how you ride. The three you don't pick become your rivals.</p>
+          <p class="note" style="color:#3d3a4f">Every skater has the same speed: differences are cosmetic. Boards and skills change how you ride. In races, the skaters you don't pick become your rivals.</p>
+          <p style="margin:4px 0"><b>Mastery ${JC.Progress.masteryLv(S.mastery[k] || 0)}</b> · ${(S.mastery[k] || 0).toLocaleString("en")} XP · Signature board <b>${esc(BOARDS[JC.SIGNATURE[k].board].name)}</b> ${meets(BOARDS[JC.SIGNATURE[k].board].need) ? "✓" : "🔒 " + esc(needText(BOARDS[JC.SIGNATURE[k].board].need))}</p>
           <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr));margin-top:10px">${CHAR_KEYS.map(c => `<button class="card ${c === k ? "sel" : ""}" type="button" data-ch="${c}" aria-pressed="${c === k}"><canvas class="pv" width="48" height="72" data-mini="${c}" style="aspect-ratio:2/3;background:#2c2d38"></canvas><span class="bd"><h3 style="font-size:18px">${esc(CHARS[c].name)}</h3></span></button>`).join("")}</div>
           <p style="margin:10px 0 0"><b>Voice lines:</b> ${Object.values(ch.lines).slice(0, 3).map(l => `„${esc(l)}” <em style="color:#6d6a7d">(${esc(LINE_EN[l] || "")})</em>`).join(" · ")}</p>
         </div>
@@ -3937,6 +4556,7 @@ const UI = {
     $$("[data-mini]").forEach(cv => drawPortrait(previewCtx(cv, 48, 72), cv.dataset.mini, "idle", 0));
     const set = n => { S.sel.char = CHAR_KEYS[(n + 4) % 4]; save(); Game.player && Game.attract && Game.setup({ city: S.sel.city, diff: "hard", mode: "score", char: S.sel.char, attract: true }); this.chars(); };
     this.el("cPrev").onclick = () => set(i - 1); this.el("cNext").onclick = () => set(i + 1);
+    this.el("cSkate").onclick = () => this.backTo();
     $$("[data-ch]").forEach(b => b.onclick = () => set(CHAR_KEYS.indexOf(b.dataset.ch)));
   },
   portraitLoop(id, L, pose) {
@@ -3984,9 +4604,10 @@ const UI = {
     const k = S.sel.char, o = S.outfits[k], slot = this.custSlot;
     const list = slot === "board" ? BOARD_KEYS.map(b => ({ id: b, name: BOARDS[b].name, need: BOARDS[b].need, desc: `${BOARDS[b].desc} Speed ${Math.round(BOARDS[b].speed * 100)} · Agility ${Math.round(BOARDS[b].agility * 100)}`, col: BOARDS[b].deck })) : COSMETICS.filter(c => c.slot === slot).map(c => ({ ...c, col: c.c }));
     this.screen("custom", `
-      <div class="head"><button class="back" type="button">← Back</button><h2>Customize · ${esc(CHARS[k].name)}</h2></div>
+      <div class="head"><button class="back" type="button">← Back</button><h2>Garage · ${esc(CHARS[k].name)}</h2><span class="spacer"></span>${CHAR_KEYS.map(c => `<button class="tab" type="button" data-gch="${c}" aria-pressed="${c === k}" style="color:#fff;border-color:${c === k ? "var(--red)" : "#fff"};${c === k ? "background:var(--red)" : ""}">${esc(CHARS[c].name)}</button>`).join("")}</div>
       <div class="charwrap">
-        <div><div class="portrait"><canvas id="pv" width="48" height="72"></canvas></div><p class="note">Locked items show what unlocks them.</p></div>
+        <div><div class="portrait"><canvas id="pv" width="48" height="72"></canvas></div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><canvas class="deckpv" id="deckPv" width="64" height="160" aria-label="Board deck"></canvas><p class="note" style="margin:0"><b>${esc((BOARDS[o.board] || BOARDS.starter).name)}</b><br>Deck graphic shows on the underside in 3D. Locked items show what unlocks them.</p></div></div>
         <div class="panel">
           <div class="tabs" role="tablist" aria-label="Item type">${SLOTS.map(([s, n]) => `<button class="tab" role="tab" type="button" data-slot="${s}" aria-selected="${s === slot}">${n}</button>`).join("")}</div>
           <div class="items">${list.map(it => { const on = o[slot] === it.id, ok = meets(it.need);
@@ -3995,6 +4616,8 @@ const UI = {
         </div>
       </div>`);
     this.portraitLoop("pv", lookFor(k), slot === "pose" ? o.pose : "idle");
+    { const b = BOARDS[o.board] || BOARDS.starter, dx = this.el("deckPv").getContext("2d"); dx.fillStyle = b.deck; dx.fillRect(0, 0, 64, 160); if (b.art) drawDeckArt(dx, b.art, 64, 160); else { dx.save(); dx.scale(8, 8); dx.hd = true; drawDecalHD(dx, (COS[o.decal] || COS.crown).id, 3.5, 9.5, (COS[o.decal] || COS.crown).c, 1.8); dx.restore(); } }
+    $$("[data-gch]").forEach(b => b.onclick = () => { S.sel.char = b.dataset.gch; save(); this.custom(); });
     $$("[data-slot]").forEach(b => b.onclick = () => { this.custSlot = b.dataset.slot; this.custom(); });
     $$("[data-item]").forEach(b => b.onclick = () => { const it = list.find(i => i.id === b.dataset.item); if (!meets(it.need)) { this.toast(needText(it.need) + " to unlock this."); return; } o[slot] = it.id; save(); if (Game.attract) Game.player.look = lookFor(k); this.custom(); });
     this.el("resetOut").onclick = () => { S.outfits[k] = { ...CHARS[k].outfit }; save(); if (Game.attract) Game.player.look = lookFor(k); this.custom(); };
@@ -4002,17 +4625,20 @@ const UI = {
 
   /* ---------- skills ---------- */
   skills() {
+    const pend = this.skillPend;
     this.screen("skills", `
-      <div class="head"><button class="back" type="button">← Back</button><h2>Skills</h2><span class="spacer"></span><span class="chip">Skill points <b>${S.sp}</b></span></div>
-      <p class="note">Win races to earn skill points: 2 for a win, 1 for second place, plus 1 bonus the first time you win each city and difficulty.</p>
-      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${SKILL_KEYS.map(k => { const sk = SKILLS[k], lv = S.skills[k], cost = SKILL_COST[lv];
-        return `<div class="panel skill"><div class="ico"><canvas width="12" height="12" data-sico="${k}"></canvas></div>
-          <div><h3>${sk.name}</h3><div class="pips">${[0, 1, 2].map(t => `<span class="pip ${t < lv ? "on" : ""}"></span>`).join("")}</div><p>${lv < 3 ? "Next: " + esc(sk.tiers[lv]) : "Maxed out: " + esc(sk.tiers[2])}</p></div>
-          ${lv < 3 ? `<button class="abtn ${S.sp >= cost ? "primary" : ""}" type="button" data-buy="${k}" ${S.sp >= cost ? "" : "disabled"}>${cost} pt${cost > 1 ? "s" : ""}</button>` : `<span class="tag">Max</span>`}</div>`; }).join("")}</div>
-      <div><button class="abtn" id="refund" type="button">Refund all points</button></div>`);
+      <div class="head"><button class="back" type="button">← Back</button><h2>Skills</h2><span class="spacer"></span><span class="chip">Skill points <b>${S.sp}</b></span><span class="chip">Spent <b>${S.spent}</b></span></div>
+      <p class="note">Skill points come from first mission clears (1), gold medals (1) and race wins (2 for a win, 1 for second, +1 the first time you win a city and difficulty). Perks are small and capped; refund at any time to try another build.</p>
+      <div class="tree">${SKILL_BRANCHES.map(([id, name, sub, keys]) => `<div class="panel branch"><h3>${name}</h3><p class="note" style="color:#3d3a4f;margin:0">${sub}</p>${keys.map(k => { const sk = SKILLS[k], lv = S.skills[k], cost = SKILL_COST[lv], open = skillOpen(k);
+        return `<div class="skill ${open ? "" : "lockd"}"><div class="ico"><canvas width="12" height="12" data-sico="${k}"></canvas></div>
+          <div><b>${sk.name}</b><div class="pips">${[0, 1, 2].map(t => `<span class="pip ${t < lv ? "on" : ""}"></span>`).join("")}</div><p>${!open ? "🔒 Needs " + Object.entries(sk.need).map(([n, l]) => `${SKILLS[n].name} ${l}`).join(", ") : lv < 3 ? "Next: " + esc(sk.tiers[lv]) : "Maxed: " + esc(sk.tiers[2])}</p></div>
+          ${lv >= 3 ? `<span class="tag">Max</span>` : `<button class="abtn ${S.sp >= cost && open ? "primary" : ""}" type="button" data-buy="${k}" ${S.sp >= cost && open ? "" : "disabled"}>${pend === k ? "Confirm" : cost + " pt" + (cost > 1 ? "s" : "")}</button>`}</div>`; }).join("")}</div>`).join("")}</div>
+      <div><button class="abtn" id="refund" type="button">Refund all points (respec)</button></div>`, "full");
     $$("[data-sico]").forEach(cv => skillIcon(cv, cv.dataset.sico));
-    $$("[data-buy]").forEach(b => b.onclick = () => { const k = b.dataset.buy, lv = S.skills[k], c = SKILL_COST[lv]; if (S.sp < c) return; S.sp -= c; S.spent += c; S.skills[k]++; save(); Audio2.sfx("bank"); this.skills(); });
-    this.el("refund").onclick = () => { S.sp += S.spent; S.spent = 0; SKILL_KEYS.forEach(k => S.skills[k] = 0); save(); this.skills(); };
+    $$("[data-buy]").forEach(b => b.onclick = () => { const k = b.dataset.buy, lv = S.skills[k], c = SKILL_COST[lv]; if (S.sp < c || !skillOpen(k)) return;
+      if (this.skillPend !== k) { this.skillPend = k; this.skills(); const f = $(`[data-buy="${k}"]`); f && f.focus(); return; }
+      this.skillPend = null; S.sp -= c; S.spent += c; S.skills[k]++; save(); Audio2.sfx("bank"); this.skills(); });
+    this.el("refund").onclick = () => { this.skillPend = null; S.sp += S.spent; S.spent = 0; SKILL_KEYS.forEach(k => S.skills[k] = 0); save(); this.toast("Points refunded."); this.skills(); };
   },
 
   /* ---------- options ---------- */
@@ -4038,6 +4664,7 @@ const UI = {
           <div class="row"><label for="oCb">Colourblind mode</label>${sel("oCb", o.colorblind, [["off", "Off"], ["deuter", "Red-green (deuteranopia)"], ["protan", "Red-green (protanopia)"], ["tritan", "Blue-yellow (tritanopia)"]])}</div>
           <div class="row"><label for="oText">Text size</label>${sel("oText", o.text, [["s", "Small"], ["m", "Medium"], ["l", "Large"]])}</div>
           <div class="row"><label for="oRed">Reduced motion</label>${sel("oRed", o.reduced, [[false, "Off"], [true, "On: no shake, blur or colour split"]])}</div>
+          <div class="row"><label for="oAssist">Campaign assist</label>${sel("oAssist", !!S.campaign.assist, [[false, "Off"], [true, "On: wider rail catch, calmer balance, softer landings"]])}</div>
         </div>
         <div class="panel"><h3>Controls</h3>
           ${Object.keys(ACTION_NAMES).map(a => `<div class="keyrow"><span>${ACTION_NAMES[a]}</span><span>${o.keys[a].map(c => `<kbd>${keyName(c)}</kbd>`).join(" ")}</span><button class="tab" type="button" data-remap="${a}">Change</button></div>`).join("")}
@@ -4045,7 +4672,7 @@ const UI = {
           <p class="note" id="kHint" style="color:#3d3a4f"></p>
         </div>
         <div class="panel"><h3>Save</h3>
-          <p class="note" style="color:#3d3a4f">Progress saves automatically in this browser. Export it to keep a copy or move it to another device.</p>
+          <p class="note" style="color:#3d3a4f">Progress saves automatically in this browser only; it doesn't sync between devices. Export it to keep a copy or move it to another device.</p>
           <div class="arrows"><button class="abtn" id="sExp" type="button">Export save</button><label class="abtn" for="sFile" style="cursor:pointer">Import file</label><input type="file" id="sFile" accept=".json,application/json" hidden></div>
           <div id="sBox"></div>
           <div class="arrows"><button class="abtn" id="sReset" type="button">Reset all progress</button></div>
@@ -4055,7 +4682,7 @@ const UI = {
     this.el("oMus").oninput = e => { o.music = +e.target.value; Audio2.setVolumes(); save(); };
     this.el("oSfx").oninput = e => { o.sfx = +e.target.value; Audio2.setVolumes(); save(); };
     bind("oVoice", v => o.voice = v === "true"); bind("oSubs", v => o.subs = v === "true"); bind("oQ", v => o.quality = v); bind("oGfx", v => { o.gfx = v; o.gfxChosen = true; }); bind("oFps", v => o.fps = v === "true");
-    bind("oCb", v => o.colorblind = v); bind("oText", v => o.text = v); bind("oRed", v => o.reduced = v === "true");
+    bind("oCb", v => o.colorblind = v); bind("oText", v => o.text = v); bind("oRed", v => o.reduced = v === "true"); bind("oAssist", v => S.campaign.assist = v === "true");
     $$("[data-remap]").forEach(b => b.onclick = () => {
       const a = b.dataset.remap; this.el("kHint").textContent = `Press a key for ${ACTION_NAMES[a]}… (Esc cancels)`; b.textContent = "Press a key";
       Input.listen = code => { Input.listen = null; if (code !== "Escape" || a === "pause") { for (const k of Object.keys(o.keys)) o.keys[k] = o.keys[k].filter(c => c !== code); o.keys[a] = [code]; save(); } this.options(); };
@@ -4070,7 +4697,7 @@ const UI = {
     this.el("sFile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { importSave(t); applyOptions(); this.toast("Save imported."); this.options(); } catch (err) { this.toast(err.message.includes("Jazda") ? err.message : "That file couldn't be read. Your current save is unchanged.", 4); } }); };
     this.el("sReset").onclick = () => {
       this.el("sBox").innerHTML = `<div class="confirm"><b>Delete all progress, skills and unlocks?</b><button class="abtn primary" id="sYes" type="button">Delete</button><button class="abtn" id="sNo" type="button">Keep</button></div>`;
-      this.el("sYes").onclick = () => { const keep = S.opt; S = freshSave(); S.opt = keep; save(true); this.toast("Progress reset."); this.options(); };
+      this.el("sYes").onclick = () => { const keep = S.opt; S = freshSave(); S.opt = keep; save(true); this.toast("Progress reset."); this.options(); };   // campaign, mastery and skills reset too
       this.el("sNo").onclick = () => this.el("sBox").innerHTML = "";
     };
   },
@@ -4079,17 +4706,21 @@ const UI = {
     this.screen("credits", `
       <div class="head"><button class="back" type="button">← Back</button><h2>Credits</h2></div>
       <div class="panel" style="max-width:620px">
-        <h3>Jazda! Polish Streets</h3>
-        <p>Game design and direction: <b>Dasz</b>.<br>Code, pixel art and music: generated in the browser by Claude for this project. Every sprite, building and song is drawn or played by code, with no image or audio files.</p>
+        <h3>Jazda! Street Signals</h3>
+        <p>Game design, direction and characters: <b>Dasz</b> (Mikenflo Studio).<br>Code, campaign writing, procedural art and music: made with Claude (Anthropic) for this project. Buildings, props, posters and songs are drawn or played by code.</p>
+        <p>Skater 3D models (Stary, Stara, Kuba, Ola): made by Dasz with Meshy; their 2D sprite sheets are rendered from those models. Asset list and licences: docs/ASSETS.md.</p>
         <p>Fonts: Barlow Semi Condensed and Pixelify Sans (SIL Open Font Licence), via Google Fonts. 3D: Three.js (MIT licence), bundled in vendor/three.</p>
-        <p>Shops, brands and adverts in the streets (Bociek 24/7, Pączuś, Kompot Babci) are invented for the game. Landmarks are drawn as simplified silhouettes in tribute to Warsaw, Rzeszów, Gdańsk and Wrocław.</p>
+        <p>Characters, crews, shops and adverts (Bociek 24/7, Pączuś, Kompot Babci) are invented for the game. Landmarks are simplified silhouettes in tribute to Warsaw, Łódź, Kraków, Wrocław, Gdańsk and Rzeszów; the map is an illustration, not for navigation.</p>
+        <div class="arrows"><button class="abtn" type="button" id="crRoll">Play credits roll</button></div>
         <p class="note" style="color:#3d3a4f">Version ${VERSION} · save format ${SAVE_VERSION}</p>
       </div>`);
+    this.el("crRoll").onclick = () => { this.stack.push("credits"); this.creditsRoll(false); };
   },
 
   /* ---------- pause + results ---------- */
   onPauseKey() {
     if (Input.listen) return;
+    if (this.cur === "story" && this.storyDone) { const d = this.storyDone; this.storyDone = null; return d(); }
     if (Game.state === "play" || Game.state === "countdown") this.pause();
     else if (Game.state === "pause") { if (this.cur === "pause") this.resume(); else this.pauseMenu(); }
     else if (this.cur !== "main" && this.cur !== "results" && Game.state === "menu") this.backTo();
@@ -4139,7 +4770,19 @@ const UI = {
   },
 
   /* ---------- HUD ---------- */
-  showHUD(on) { this.hudOn = on; this.el("hud").hidden = !on; if (on) { this.el("feed").innerHTML = ""; this.el("pops").innerHTML = ""; this.el("big").textContent = ""; this.buildMap(); } },
+  showHUD(on) { this.hudOn = on; this.el("hud").hidden = !on; this.el("hObj").hidden = !(on && Game.mission); this.hudCache = {}; if (on) { this.el("feed").innerHTML = ""; this.el("pops").innerHTML = ""; this.el("big").textContent = ""; this.buildMap(); } },
+  /* Mission card: title, current stage, each objective with live progress. Rebuilt only when its text changes. */
+  missionHUD() {
+    const M = Game.mission; if (!M) return;
+    const md = Game.mdef, stg = md.stages ? md.stages[M.stage] : null;
+    const rows = M.objectives.map(o => { const T = JC.OBJ[o.type], later = o.stage !== undefined && o.stage > M.stage, done = o.stage !== undefined && o.stage < M.stage;
+      let prog = M.fmtProg(o); if (o.type === "time") prog = fmtTime(Math.max(0, o.max - Game.time)).replace(/\.\d$/, "") + " left"; if (o.type === "crashes") prog = `${M.stats.crashes}/${o.max}`;
+      if (o.type === "place") prog = Game.rivals.length ? `now ${Game.player.place}` : ""; if (o.type === "score") prog = `${Math.round(Game.player.score).toLocaleString("en")}`;
+      const ok = done || (T.kind === "count" && M.met(o));
+      return `<li class="${ok ? "ok" : ""} ${later ? "later" : ""}"><span>${esc(T.label(o))}</span><b>${esc(prog)}</b></li>`; }).join("");
+    const html = `<div class="mt">${esc(md.id)} · ${esc(md.title)}</div>${stg ? `<div class="st">Stage ${M.stage + 1}/${md.stages.length}: ${esc(stg.title)}</div>` : ""}<ul>${rows}</ul>`;
+    if (this.hudCache.obj !== html) { this.hudCache.obj = html; this.el("hObj").innerHTML = html; }
+  },
   buildMap() {
     const m = this.el("hMap"); m.querySelectorAll("i").forEach(i => i.remove());
     const cols = { stary: "#f4f4f4", stara: "#efe0b6", kuba: "#59d8e6", ola: "#ff9ac0" };
@@ -4153,15 +4796,17 @@ const UI = {
     set("hScore", Math.round(p.score).toLocaleString("en"));
     const combo = p.combo.pts > 0 ? `${p.combo.names.slice(-4).join(" + ")}  ${Math.round(p.combo.pts)} × ${Math.max(1, p.combo.mult)}` : "";
     set("hCombo", combo);
-    if (G.mode === "race") { set("hPos", String(p.place)); set("hOf", "/4"); set("hTime", fmtTime(G.time)); }
-    else { set("hPos", String(Math.max(0, Math.ceil(90 - G.time)))); set("hOf", "s"); set("hTime", "SCORE RUN"); }
+    if (G.mission) this.missionHUD();
+    if (G.mode === "race" && G.rivals.length) { set("hPos", String(p.place)); set("hOf", "/" + G.all.length); set("hTime", fmtTime(G.time)); }
+    else if (G.mode === "race") { const lim = G.mission && G.mission.objectives.find(o => o.type === "time"); set("hPos", lim ? String(Math.max(0, Math.ceil(lim.max - G.time))) : fmtTime(G.time).replace(/\.\d$/, "")); set("hOf", lim ? "s" : ""); set("hTime", lim ? "TIME LEFT" : "TIME"); }
+    else { set("hPos", String(Math.max(0, Math.ceil(G.scoreDur - G.time)))); set("hOf", "s"); set("hTime", "SCORE RUN"); }
     set("hSpeed", String(Math.round(p.speed / BASE_MAX * 24)));
     const bw = Math.round(p.boostMeter * 100) + "%"; if (c.bw !== bw) { c.bw = bw; this.el("hBoost").style.width = bw; }
     this.el("hBoostBar").classList.toggle("on", p.boosting);
     const has = p.charges > 0 || p.shotLevel > 0; const sh = this.el("hShot");
     sh.style.display = has ? "flex" : "none";
     if (has) { sh.classList.toggle("ready", p.canShoot()); const pct = p.cool > 0 ? (1 - p.cool / (p.charges > 0 ? 0.8 : p.coolMax)) * 100 : 100; this.el("hRing").style.setProperty("--p", pct + "%"); set("hShotTxt", p.charges > 0 ? `PAINT ×${p.charges}` : "PAINT"); }
-    const cName = CITIES[G.city]; set("hCollect", G.mode === "race" ? `${cName.collectPl}: ${S.collect[G.city].filter(Boolean).length}/5` : "");
+    const cName = CITIES[G.city]; set("hCollect", G.mode === "race" && !G.mission ? `${cName.collectPl}: ${S.collect[G.city].filter(Boolean).length}/5` : "");
     const bal = this.el("bal"); const showBal = p.state === "grind" || p.manual; if (bal.hidden === showBal) bal.hidden = !showBal;
     if (showBal) this.el("balI").style.left = (50 + clamp(p.bal, -1, 1) * 42) + "%";
     if (G.mode === "race" && G.T) for (const s of G.all) if (s.dot) s.dot.style.left = clamp(s.z / (G.T.finish * SEG), 0, 1) * 100 + "%";
@@ -4182,12 +4827,14 @@ const fmtTime = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0
 function keyName(code) { return code.replace(/^Key/, "").replace(/^Digit/, "").replace("ArrowLeft", "←").replace("ArrowRight", "→").replace("ArrowUp", "↑").replace("ArrowDown", "↓").replace("ShiftLeft", "Shift").replace("ShiftRight", "R-Shift").replace("Escape", "Esc").replace("Space", "Space"); }
 function skillIcon(cv, k) {
   const x = cv.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, 12, 12);
-  const c = { shot: "#ff4fa0", jump: "#f6c443", grind: "#d8dce4", boost: "#59d8e6", skin: "#4fbf6a" }[k];
+  const c = { shot: "#ff4fa0", jump: "#f6c443", grind: "#d8dce4", boost: "#59d8e6", skin: "#4fbf6a", land: "#e9dec6", flair: "#e83a43" }[k];
   if (k === "shot") { ellipse(x, 6, 6, 4, 4, c); P(x, 10, 2, c); P(x, 1, 10, c); P(x, 11, 9, c); }
   if (k === "jump") { R(x, 5, 2, 2, 8, c); R(x, 3, 4, 6, 2, c); R(x, 2, 10, 8, 2, "#fff"); }
   if (k === "grind") { R(x, 0, 6, 12, 2, c); R(x, 2, 8, 1, 4, c); R(x, 9, 8, 1, 4, c); P(x, 6, 4, "#ffd36b"); P(x, 8, 3, "#ffd36b"); }
   if (k === "boost") { R(x, 1, 5, 7, 3, c); R(x, 8, 4, 2, 5, c); P(x, 10, 6, c); R(x, 0, 2, 4, 1, "#fff"); R(x, 0, 10, 4, 1, "#fff"); }
   if (k === "skin") { R(x, 2, 1, 8, 7, c); R(x, 3, 8, 6, 2, c); R(x, 5, 10, 2, 1, c); R(x, 5, 3, 2, 4, "#fff"); }
+  if (k === "land") { R(x, 1, 9, 10, 2, c); R(x, 3, 8, 6, 1, c); R(x, 5, 1, 2, 5, "#fff"); R(x, 3, 4, 6, 1, "#fff"); R(x, 4, 5, 4, 1, "#fff"); }
+  if (k === "flair") { for (let i = 0; i < 4; i++) { R(x, 1 + i * 2, 8 - i * 2, 2, 2, c); } R(x, 9, 1, 2, 2, "#ffc445"); R(x, 2, 10, 9, 1, "#fff"); }
 }
 function applyOptions() {
   const o = S.opt;
@@ -4260,6 +4907,7 @@ function boot() {
   if ("speechSynthesis" in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
   UI.main();
   if (!storageOK) UI.toast("Storage is blocked, so progress won't be saved.", 4);
+  else if (loadSave.corrupt) UI.toast("Your save couldn't be read, so a new one was started. A copy of the old data was kept.", 6);
   loadAssets();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { HDC = new WeakMap(); });   // redraw HD signs once the real fonts are in
   requestAnimationFrame(loop);

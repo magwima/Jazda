@@ -1,0 +1,22 @@
+# Release notes
+
+## 2.0.0 — Street Signals (Uliczne Sygnały)
+A story campaign for Jazda! Polish Streets. Everything from 1.x is still here: Quick Race, the 90-second Score Run, all four cities and difficulties, stars, wins, hidden items, skills, boards and cosmetics. Old saves are upgraded automatically.
+
+**Campaign**
+- Six chapters, 24 story missions: Warsaw → Łódź → Kraków → Wrocław → Gdańsk → back to Warsaw for the Street Signals Festival.
+- A local challenge in every city (including Rzeszów as a side trip) and a postgame Festival Encore.
+- Objectives: checkpoint arches (one lane or the whole street), route markers and posters, gold finds above kickers, combos, trick variety, grind and manual time, kickers, boost use, time limits, crash limits, race places, and multi-stage missions. *Four Voices* hands the run to all four skaters in turn.
+- Bronze, silver and gold medals; story progress needs only a clear.
+- Story scenes before and after every mission, a prologue, an epilogue and a credits roll, all skippable and replayable in the Journal. Original local characters: Pani Krysia, Bartek, Zosia, Igor, Hania.
+- Assist mode (campaign): wider rail catch, calmer balance, softer flip landings, same speed.
+
+**New cities:** Łódź (brick mills, sawtooth roofs, chimneys) and Kraków (ochre tenements, market square, towers and castle hill), each with music, trams and a collectible. Both also open in Quick Race.
+
+**Progression:** reputation, per-skater mastery, a three-branch skill tree (Flow, Control, Style) with two new perks (Soft Landing, Flow State), confirmation before spending and free respec, signature boards (The Crown, The Star, The Wave, Nightstar) and the Street Signals festival deck. Rewards are granted once per mission and medal.
+
+**Menus:** new main menu (Continue Campaign, Explore Poland, Quick Race, Score Run, Skaters, Garage, Skills, Journal, Options, Credits), campaign map, mission briefing, mission HUD card, results with an objective checklist and reward breakdown, Crew Journal.
+
+**Saves:** format 2. The previous save is kept as a backup in the browser; unreadable saves are kept aside and you're told. Progress stays in this browser (export/import in Options).
+
+**Known limitations:** board graphics show in 3D and the Garage only (HD and Pixel use pre-rendered sprites); rivals are the crew (local characters appear in story scenes); dialogue is English with Polish titles and voice lines; tested in headless Chromium, not on real phones or controllers.
