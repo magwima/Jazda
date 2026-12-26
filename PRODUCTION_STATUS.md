@@ -15,6 +15,9 @@ Next concrete implementation task: owner live check; if it fails, fix on the bra
 Deployment authorization/status: authorized by the owner 2026-12-26 for f811e59; merged as d3807c9 (tree identical to f811e59) and pushed to main 15:33 UTC; GitHub Pages serves main. Live site not yet verified from here
 ```
 
+## 2.1.0 — street props and buildings (2026-12-26)
+Owner's five Meshy collections split into 31 props (`assets/models/props`, 5.8 MB). e2e A–I 9/9 pass (`evidence/e2e21`), unit 19/19, props-missing fallback checked. Perf (SwiftShader, Warsaw 3D): p50 362.8 ms, 646 draw calls (was 883), 762k triangles (was 499k), 9.5 MB loaded (was 5.3 MB). On branch `jazda-campaign-overhaul`; **not yet merged to main** (the merge/push was blocked by a safety check and needs the owner to ask for it).
+
 ## Gates
 | Gate | Status | Evidence |
 |---|---|---|
