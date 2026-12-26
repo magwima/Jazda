@@ -24,8 +24,12 @@ for (const ch of chars) {
     const SK = SK_PX * W3;   // world units per sprite px
     const G = { player: s, all: [s] };
     // game pose for a fake skater state, then cancel the track placement
-    const gamePose = (st) => { Object.assign(s, { state: 'ride', flip: null, grabbing: false, manual: false, pushT: 0, speed: 1, bal: 0, crashT: 0.9, t: 0 }, st); m.prevX = 0; m.roll = 0;
-      R3.poseSkater(s, m, G, 1 / 30, 0); m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.root.visible = true; m.blob.visible = false; m.rig.rotation.z = st.rollZ || m.rig.rotation.z; };
+    const BASE = { state: 'ride', flip: null, grabbing: false, grabT: 0, grabName: '', manual: false, pushT: 0, speed: 1, maxSpeed: 1, bal: 0, crashT: 0.9, t: 0, vy: 0, y: 0, jumpV: 2650,
+      airT: 1, takeoff: 'jump', landT: 0, landK: 0, boosting: false, aimT: 0, cool: 0, coolMax: 1, rail: null, finished: false, wobble: 0 };
+    m.snap = true;   // straight to each pose, no spring blending
+    const gamePose = (st) => { Object.assign(s, BASE, st); m.prevX = 0; m.roll = 0;
+      R3.poseSkater(s, m, G, 1 / 30, 0); m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.root.visible = true; m.blob.visible = false;
+      if (s.state === 'bail') { m.rig.position.x = 0; m.rig.position.z = 0; } };   // the 2D view moves the sprite itself; keep the fall in frame
     // hand-made front poses for the portraits (menus, results) — the same names as the 2D poses
     const stand = (t, lift = 0, deck = 2.2) => { const rig = m.rig; rig.rotation.set(0, 0, 0); rig.position.set(0, 0, 0); m.board.rotation.set(0, 0, 0); m.board.position.set(0, 0, 0);
       m.spine.rotation.set(0.03 * Math.sin(t * 2), 0, 0); m.head.rotation.set(0, 0.12 * Math.sin(t * 1.3), 0); m.can.visible = false;
@@ -56,15 +60,18 @@ for (const ch of chars) {
     const back = sheet(8, 8, BACK.w * PB, BACK.h * PB), bx = back.getContext('2d');
     const put = (x, c, col, row, fw, fh) => x.drawImage(c, col * fw, row * fh, fw, fh);
     const fw = BACK.w * PB, fh = BACK.h * PB;
+    // back sheet rows (index.html, drawSkater): 0 ride | boost, 1 push | shoot, 2 manual | landing, 3 air phases, 4 flip, 5 grabs, 6 50-50 | 5-0, 7 bail
+    const air = (vy, extra = {}) => ({ state: 'air', vy, y: 900, airT: 1, ...extra }), J = BASE.jumpV, GR = [GRABS.indy, GRABS.melon, GRABS.method, GRABS.stale];
+    const B = (c, row, st) => { gamePose(st); put(bx, shoot(rb, BACK, 'back'), c, row, fw, fh); };
     for (let c = 0; c < 8; c++) {
-      gamePose({ t: c * 0.26 }); put(bx, shoot(rb, BACK, 'back'), c, 0, fw, fh);                                    // ride
-      gamePose({ t: (c % 6) / 6 * 0.75, pushT: 1, speed: 0.1 }); put(bx, shoot(rb, BACK, 'back'), c, 1, fw, fh);      // push
-      gamePose({ t: c * 0.26 + 0.13 }); put(bx, shoot(rb, BACK, 'back'), c, 2, fw, fh);                                // (spare: ride)
-      gamePose({ state: 'air', t: c * 0.3 }); put(bx, shoot(rb, BACK, 'back'), c, 3, fw, fh);                          // air
-      gamePose({ state: 'air', flip: 'kick', flipT: (c / 8) * 0.6, flipDur: 0.6 }); put(bx, shoot(rb, BACK, 'back'), c, 4, fw, fh);   // flip
-      gamePose({ state: 'air', grabbing: true, t: c * 0.2 }); put(bx, shoot(rb, BACK, 'back'), c, 5, fw, fh);          // grab
-      gamePose({ state: 'grind', bal: Math.sin(c / 4 * Math.PI) * 0.6, t: c * 0.2 }); put(bx, shoot(rb, BACK, 'back'), c, 6, fw, fh);   // grind
-      gamePose({ state: 'bail', crashT: 0.9 * (1 - c / 7), t: c * 0.11 }); put(bx, shoot(rb, BACK, 'back'), c, 7, fw, fh);   // bail
+      B(c, 0, c < 4 ? { t: c * 0.26 } : { boosting: true, t: c * 0.26 });
+      B(c, 1, c < 6 ? { t: (c % 6) / 6 * 0.75, pushT: 1, speed: 0.1 } : { aimT: 1, t: c * 0.2 });
+      B(c, 2, c < 4 ? { manual: true, bal: -0.6 + c * 0.4, t: c * 0.2 } : { landT: 0.38 * (1 - (c - 4 + 0.5) / 4), landK: 1 });
+      B(c, 3, [air(J * 0.7), air(0), air(-J * 0.9, { y: 120 }), air(J * 0.9, { airT: 0.06 }), air(J * 0.8, { airT: 0.16 }), air(J * 0.9, { takeoff: 'ramp', airT: 0.08 }), air(J * 0.2, { t: 0.5 }), air(-J * 0.2, { t: 1 })][c]);
+      B(c, 4, air(J * (0.5 - c / 8), { flip: 'kick', flipT: ((c + 0.5) / 8) * 0.6, flipDur: 0.6 }));
+      B(c, 5, air(0, { grabbing: true, grabName: GR[c >> 1], grabT: c % 2 ? 0.3 : 0.07 }));
+      B(c, 6, { state: 'grind', rail: { kind: c < 4 ? 'rail' : 'ledge' }, bal: -0.6 + (c % 4) * 0.4, t: c * 0.2 });
+      B(c, 7, { state: 'bail', crashT: 0.9 * (1 - (c + 0.5) / 8), t: c * 0.11, x: 0.3 });
     }
     const ffw = FRONT.w * PF, ffh = FRONT.h * PF, frontS = sheet(4, FRONT_ROWS.length, ffw, ffh), fx = frontS.getContext('2d');
     FRONT_ROWS.forEach((pose, row) => { for (let c = 0; c < 4; c++) { front[pose](c); put(fx, shoot(rf, FRONT, 'front'), c, row, ffw, ffh); } });

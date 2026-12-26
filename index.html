@@ -632,7 +632,7 @@ function setupTouch(el) {
    --------------------------------------------------------------------- */
 /* Menu previews: in HD, give a small preview canvas 4× the pixels and draw smooth sprites into it. */
 /* Sprite sheets rendered from the 3D skater models (assets/chars/<char>_back.webp and _front.webp).
-   back: 8×8 frames from behind, rows ride, push, ride, air, flip, grab, grind, bail; each frame covers SHEET_BACK sprite px
+   back: 8×8 frames from behind, rows: ride | boost, push | shoot, manual | landing, air phases, flip, grabs, 50-50 | 5-0, bail; each frame covers SHEET_BACK sprite px
    with the ground SHEET_BACK.g px above its bottom. front: 4 frames per row, one row per portrait pose (SHEET_FRONT_ROWS). */
 const SHEET_BACK = { w: 40, h: 50, g: 4 }, SHEET_FRONT_ROWS = ["idle", "arms", "peace", "board", "bow", "jump", "dance"];
 function drawPortrait(x, ch, pose, f) {
@@ -1558,6 +1558,7 @@ class Skater {
     this.combo = { pts: 0, mult: 0, names: [] }; this.score = 0;
     this.boostMeter = isPlayer ? 0.35 : 0.3; this.boosting = false; this.padT = 0;
     this.invuln = 0; this.crashT = 0; this.paintT = 0; this.wobble = 0;
+    this.airT = 0; this.takeoff = ""; this.landT = 0; this.landK = 0; this.jumpBuf = 0; this.flipDoneT = 9;   // for landing feel and the animations
     this.charges = 0; this.cool = 0; this.aimT = 0;
     this.finished = false; this.finishTime = 0; this.place = 0;
     this.lastTrick = ""; this.events = [];
@@ -1603,10 +1604,16 @@ class Skater {
     this.paintT = this.paintDur; this.wobble = 1; this.speed *= (0.72 + 0.2 * this.resist); this.emit("painted");
     if (this.state === "grind") { this.bal += (Math.random() < 0.5 ? -0.6 : 0.6); }
   }
+  /** Leave the ground (or a rail): an ollie, a kicker, the end of a rail. */
+  takeOff(kind, vy, quiet) {
+    this.state = "air"; this.vy = vy; this.airT = 0; this.takeoff = kind; this.flipDoneT = 9; this.jumpBuf = 0; this.manual = false; this.grace = 0;
+    if (!quiet) this.emit(kind === "ramp" ? "ramp" : "jump");
+  }
   canShoot() { return (this.charges > 0 || this.shotLevel > 0) && this.cool <= 0 && this.state !== "bail"; }
   update(dt, inp, T) {
     this.t += dt; this.invuln = Math.max(0, this.invuln - dt); this.paintT = Math.max(0, this.paintT - dt); this.cool = Math.max(0, this.cool - dt);
     this.padT = Math.max(0, this.padT - dt); this.wobble = Math.max(0, this.wobble - dt * 1.2);
+    this.landT = Math.max(0, this.landT - dt); this.jumpBuf = Math.max(0, this.jumpBuf - dt);
     const seg = segAt(T, this.z);
     /* crashed: slide, then get back up */
     if (this.state === "bail") {
@@ -1653,14 +1660,15 @@ class Skater {
         if (!inp.manual || Math.abs(this.bal) >= 1) { this.manual = false; this.bal = 0; if (!inp.jump) this.bank(); }
       }
       if (this.grace > 0) { this.grace -= dt; if (this.grace <= 0 && !this.manual) this.bank(); }
-      if (inp.jump) { this.state = "air"; this.vy = this.jumpV; this.manual = false; this.grace = 0; this.emit("jump"); }
+      if (inp.jump) this.takeOff("jump", this.jumpV);
     } else if (this.state === "air") {
-      const prevY = this.y; this.vy -= GRAV * dt; this.y += this.vy * dt;
+      const prevY = this.y; this.vy -= GRAV * dt; this.y += this.vy * dt; this.airT += dt; this.flipDoneT += dt;
+      if (inp.jump) this.jumpBuf = 0.15;   // pressed a moment before landing: jump again as soon as the wheels touch
       if (inp.flip && !this.flip) {
         const id = inp.dir === "left" ? "heel" : inp.dir === "right" ? "shove" : inp.dir === "up" ? "tre" : inp.dir === "down" ? "imp" : "kick";
         this.flip = id; this.flipT = 0; this.flipDur = FLIPS[id].t; this.addMove(FLIPS[id].name, FLIPS[id].pts);
       }
-      if (this.flip) { this.flipT += dt; if (this.flipT >= this.flipDur) this.flip = null; }
+      if (this.flip) { this.flipT += dt; if (this.flipT >= this.flipDur) { this.flip = null; this.flipDoneT = 0; } }
       if (inp.grab) { if (!this.grabbing) { this.grabbing = true; this.grabT = 0; this.grabName = GRABS[inp.dir === "left" ? "melon" : inp.dir === "right" ? "method" : inp.dir === "up" ? "stale" : "indy"]; } this.grabT += dt; }
       else if (this.grabbing) { this.grabbing = false; if (this.grabT > 0.08) this.addMove(this.grabName, Math.round(60 + this.grabT * 260)); }
       /* catch a rail while falling */
@@ -1674,10 +1682,16 @@ class Skater {
         }
       }
       if (this.state === "air" && this.y <= 0) {
-        this.y = 0; this.vy = 0;
+        const fall = -this.vy; this.y = 0; this.vy = 0;
+        // a flip that's nearly round when the wheels touch is saved, a bit sketchy; earlier than that it's a crash
+        let sketchy = false;
+        if (this.flip && this.flipT >= this.flipDur * 0.78) { this.flip = null; sketchy = true; this.wobble = Math.max(this.wobble, 0.9); this.speed *= 0.92; }
         if (this.flip || (this.grabbing && this.grabT > 0.05)) { this.state = "ride"; this.crash("landing"); return; }
-        this.state = "ride"; this.grabbing = false; this.emit("land", { hard: prevY > 500 });
+        this.state = "ride"; this.grabbing = false; this.landT = 0.38; this.landK = clamp(fall / (this.jumpV * 1.15), 0.25, 1);
+        this.emit("land", { hard: prevY > 500, sketchy });
+        if (!sketchy && this.flipDoneT < 0.14) this.addMove("Late Catch", 60);   // caught the flip just before touchdown
         if (this.combo.pts > 0) this.grace = 0.35;
+        if (this.jumpBuf > 0 && !sketchy) this.takeOff("jump", this.jumpV);
       }
     } else if (this.state === "grind") {
       const r = this.rail; this.x = r.x; this.y = r.h;
@@ -1685,8 +1699,8 @@ class Skater {
       this.balV += ((Math.random() - 0.5) * 2.4 + this.bal * 1.4) * this.drift * dt;
       this.bal += this.balV * dt;
       if (Math.abs(this.bal) >= 1) { this.rail = null; this.y = r.h; this.state = "air"; this.vy = 0; this.crash("balance"); return; }
-      if (inp.jump) { this.state = "air"; this.vy = this.jumpV * 0.92; this.rail = null; this.emit("jump"); }
-      else if (this.z / SEG >= r.s1) { this.state = "air"; this.vy = 500; this.rail = null; }
+      if (inp.jump) { this.rail = null; this.takeOff("grind", this.jumpV * 0.92); }
+      else if (this.z / SEG >= r.s1) { this.rail = null; this.takeOff("drop", 500, true); }
     }
   }
 }
@@ -1791,7 +1805,7 @@ const Game = {
       const seg = T.segs[i];
       for (const o of seg.obs) {
         if (Math.abs(s.x - o.x) > o.w + 0.1) continue;
-        if (o.ramp) { if ((s.state === "ride") && s.y < 30) { s.state = "air"; s.vy = s.jumpV * 1.48; s.manual = false; s.grace = 0; s.emit("ramp"); } continue; }
+        if (o.ramp) { if ((s.state === "ride") && s.y < 30) s.takeOff("ramp", s.jumpV * 1.48); continue; }
         if (s.state === "bail") continue;
         if (o.low && s.y >= o.h) continue;
         if (s.state === "grind") continue;
@@ -1824,7 +1838,7 @@ const Game = {
     switch (e.type) {
       case "jump": if (P) Audio2.sfx("pop"); break;
       case "ramp": if (P) { Audio2.sfx("ramp"); UI.popup("KICKER!", "#ffd36b"); } break;
-      case "land": if (P) { Audio2.sfx("land"); if (e.hard) this.shake = Math.max(this.shake, 0.25); Render.burst("dust", s); } break;
+      case "land": if (P) { Audio2.sfx("land"); if (e.hard) this.shake = Math.max(this.shake, 0.25); if (e.sketchy) UI.popup("SKETCHY!", "#ffd36b"); Render.burst("dust", s); } break;
       case "trick": if (P) { this.stats.tricks++; UI.trick(e.name, e.pts); Audio2.sfx("trick"); if (s.combo.mult === 3) UI.say(s, "trick", 1.4); } break;
       case "grind": if (P) Audio2.sfx("grindStart"); break;
       case "bank": if (P) { UI.bank(e.gained, e.mult); Audio2.sfx("bank"); } break;
@@ -2318,16 +2332,24 @@ const Render = {
     else { x.globalAlpha = 0.3; ellipse(x, q(bx), q((by - 1)), q(Math.max(1, shw / 2)), q(Math.max(1, shw / 8)), "#000000"); x.globalAlpha = 1; }
     // pick the frame on the skater's sheet (rendered from its 3D model; see SHEET_BACK)
     const sheet = Assets.chars[s.char] && Assets.chars[s.char].back; if (!sheet) return;   // its sheet hasn't loaded yet
-    let row = 0, col = 0, ang = 0;
+    let row = 0, col = 0, ang = 0; const b4 = v => clamp(Math.floor((v + 1) / 2 * 4), 0, 3);
     if (s.state === "bail") { row = 7; col = Math.min(7, Math.floor((0.9 - s.crashT) / 0.9 * 8)); }
-    else if (s.state === "grind") { row = 6; col = Math.floor(s.t * 8) % 4; ang = s.bal * 0.35; }
+    else if (s.state === "grind") { row = 6; col = (s.rail && s.rail.kind === "ledge" ? 4 : 0) + b4(s.bal); ang = s.bal * 0.15; }
     else if (s.state === "air") {
       if (s.flip) { const n = s.flip === "tre" ? 2 : 1; row = 4; col = Math.floor((s.flipT / s.flipDur) * 8 * n) % 8; }
-      else if (s.grabbing) { row = 5; col = 3; }
-      else { row = 3; col = Math.floor(s.t * 4) % 2; }
+      else if (s.grabbing) { row = 5; col = { [GRABS.melon]: 2, [GRABS.method]: 4, [GRABS.stale]: 6 }[s.grabName] || 0; if (s.grabT > 0.12) col++; }
+      else {
+        row = 3; const tl = s.vy < 0 ? s.y / Math.max(1, -s.vy) : 9;
+        if ((s.takeoff === "jump" || s.takeoff === "grind") && s.airT < 0.3) col = s.airT < 0.12 ? 3 : 4;
+        else if (s.takeoff === "ramp" && s.airT < 0.25) col = 5;
+        else col = tl < 0.2 ? 2 : s.vy > s.jumpV * 0.35 ? 0 : Math.floor(s.t * 2) % 2 ? 6 : 1;
+      }
     }
-    else if (s.manual) { ang = s.bal * 0.25; }
+    else if (s.manual) { row = 2; col = b4(s.bal); }
+    else if (s.landT > 0) { row = 2; col = 4 + Math.min(3, Math.floor((1 - s.landT / 0.38) * 4)); }
+    else if (s.aimT > 0 || (s.isPlayer && s.cool > s.coolMax - 0.25 && s.cool > 0)) { row = 1; col = 6 + Math.floor(s.t * 4) % 2; }
     else if (s.speed < s.maxSpeed * 0.82 && s.pushT > 0) { row = 1; col = Math.floor(s.t * 8) % 6; }
+    else if (s.boosting) col = 4 + Math.floor(s.t * 3) % 4;
     else col = Math.floor(s.t * 3) % 4;
     if (s.wobble > 0) ang += Math.sin(s.t * 30) * 0.12 * s.wobble;
     const img = sheet, sw = sheet.width / 8, shh = sheet.height / 8, sxs = col * sw, sys = row * shh;
@@ -2451,7 +2473,7 @@ const R3 = {
   state: "off",                   // off | loading | ready | failed
   active: false, renderer: null, scene: null, camera: null, composer: null, bloom: null,
   q: null, qName: "high", T: null, path: null, live: new Map(), frameN: 0,
-  mats: new Map(), geos: {}, texCache: new WeakMap(),
+  mats: new Map(), geos: {}, texCache: new Map(), texList: [], texBase: 0,
 
   /* ---------- loading ---------- */
   start() {
@@ -2465,7 +2487,7 @@ const R3 = {
       const [ec, rp, ub, op, bu, rb, ps, sp] = await Promise.all(["postprocessing/EffectComposer.js", "postprocessing/RenderPass.js", "postprocessing/UnrealBloomPass.js", "postprocessing/OutputPass.js", "utils/BufferGeometryUtils.js", "geometries/RoundedBoxGeometry.js", "postprocessing/Pass.js", "postprocessing/ShaderPass.js"].map(f => import(THREE_BASE + "examples/jsm/" + f)));
       T3 = { ...THREE, EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass, OutputPass: op.OutputPass, merge: bu.mergeGeometries, RoundedBoxGeometry: rb.RoundedBoxGeometry, Pass: ps.Pass, FullScreenQuad: ps.FullScreenQuad, ShaderPass: sp.ShaderPass };
     };
-    load().then(() => { this.init(); this.state = "ready"; if (Render.gfx === "3d") this.activate(true); this.loadModels(); })
+    load().then(() => { this.init(); this.texBase = this.texList.length; this.state = "ready"; if (Render.gfx === "3d") this.activate(true); this.loadModels(); })
       .catch(e => { console.error(e); this.state = "failed"; if (this.cv) this.cv.hidden = true; Render.cv.hidden = false; UI.toast("3D couldn't start on this device, so you're seeing the HD view.", 4); });
   },
   activate(on) {
@@ -2590,7 +2612,7 @@ const R3 = {
   },
   tex(canvas, repeat) {
     let t = this.texCache.get(canvas);
-    if (!t) { t = new T3.CanvasTexture(canvas); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; this.texCache.set(canvas, t); }
+    if (!t) { t = new T3.CanvasTexture(canvas); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; this.texCache.set(canvas, t); this.texList.push(canvas); }
     if (repeat) { t.wrapS = t.wrapT = T3.RepeatWrapping; }
     return t;
   },
@@ -2659,10 +2681,14 @@ const R3 = {
   /* ---------- build the static street for a track ---------- */
   clearWorld() {
     if (!this.scene) return;
-    for (const o of this.statics || []) { this.scene.remove(o); o.traverse(c => { if (c.geometry && !c.geometry.shared) c.geometry.dispose(); }); }
+    // free everything the last street put on the GPU: its meshes, materials and the textures drawn for it
+    for (const o of this.statics || []) { this.scene.remove(o); this.dispose(o); }
     this.statics = [];
-    for (const [, o] of this.live) this.scene.remove(o.obj);
-    this.live.clear(); this.skin3 = new Map();
+    for (const [, o] of this.live) { this.scene.remove(o.obj); this.dispose(o.obj); }
+    this.live.clear();
+    if (this.skin3) for (const [, m] of this.skin3) { this.scene.remove(m.root); this.scene.remove(m.blob); }   // last race's skaters (they used to stay behind as frozen doubles)
+    this.skin3 = new Map();
+    for (const c of this.texList.splice(this.texBase)) { const t = this.texCache.get(c); if (t) t.dispose(); this.texCache.delete(c); }   // a texture still in use is uploaded again
   },
   buildWorld(T) {
     const THREE = T3, sc = this.scene;
@@ -3002,7 +3028,7 @@ Object.assign(R3, {
     leg.shin.rotation.x = -(Math.PI - gamma);
     leg.foot.rotation.x = -(leg.thigh.rotation.x + leg.shin.rotation.x);
   },
-  armPose(arm, abd, fwd, elbow) { arm.sh.rotation.set(fwd, 0, arm.side * abd); arm.fore.rotation.set(elbow, 0, 0); },
+  armPose(arm, abd, fwd, elbow) { arm.sh.rotation.set(fwd, 0, arm.side * abd); arm.fore.rotation.set(-elbow, 0, 0); },   // elbow < 0 bends the forearm forward
 
   updateSkaters(G, dt, night) {
     if (!this.skin3) this.skin3 = new Map();
@@ -3013,6 +3039,17 @@ Object.assign(R3, {
       if (m.model && m.root.visible) this.retarget(m);
     }
   },
+  /** Two-bone arm IK: put the hand joint at `t` (spine space). Closed form for this rig's shoulder (x then z) and elbow (x). */
+  armIK(arm, t, bendSign = 1) {
+    const a = 5.4, b = 5.9, D = t.clone().sub(arm.sh.position), d = clamp(D.length(), Math.abs(a - b) + 0.2, a + b - 0.05);
+    const ce = clamp((d * d - a * a - b * b) / (2 * a * b), -1, 1), el = bendSign * Math.acos(ce), r = a + b * ce;
+    const th = Math.asin(clamp(D.x / Math.max(r, 1e-3), -1, 1)), P = r * Math.cos(th), Q = b * Math.sin(el);
+    const ph = Math.atan2(D.z, D.y) - Math.atan2(-Q, -P);
+    return [th * arm.side, ph, -el];   // abd, fwd, elbow, as armPose takes them
+  },
+  /* Skater animation. Each state sets a target pose; springs blend between them so nothing snaps, and the moments that
+     sell a move are timed from the physics: the ollie pop (airT), the flick and catch of a flip, the hand reaching
+     the board in a grab, the knees soaking up a landing (landT, landK), the fall, slide and get-up of a bail. */
   poseSkater(s, m, G, dt, night) {
     const pl = G.player, behind = !s.isPlayer && s.z < pl.z - SEG * 0.5;
     const hide = behind && s.z < pl.z - SEG * 1.2;   // rivals you've passed disappear before they block the camera
@@ -3021,61 +3058,129 @@ Object.assign(R3, {
     if (m.ghost !== behind) { m.ghost = behind; for (const mt of m.mats) { mt.transparent = behind; mt.opacity = behind ? 0.32 : 1; mt.needsUpdate = true; } }
     const t = s.t, root = m.root;
     this.at(s.z, s.x, Math.max(0, s.y), root.position);
-    const h = root.position.h, vx = (s.x - m.prevX) / Math.max(dt, 1e-3); m.prevX = s.x;
-    m.roll = lerp(m.roll, clamp(-vx * 0.28, -0.4, 0.4), 1 - Math.exp(-dt * 10));
+    const h = root.position.h, vx = (s.x - (m.prevX ?? s.x)) / Math.max(dt, 1e-3); m.prevX = s.x;
+    m.roll = lerp(m.roll || 0, clamp(-vx * 0.28, -0.4, 0.4), 1 - Math.exp(-dt * 10));
     root.rotation.set(0, -h, 0);
     // contact shadow on the road, smaller and lighter in the air
-    const gy = this.at(s.z, s.x, 20, m.blob.position); const air = clamp(s.y / 2000, 0, 0.8); m.blob.rotation.set(-Math.PI / 2, 0, h);
+    this.at(s.z, s.x, 20, m.blob.position); const air = clamp(s.y / 2000, 0, 0.8); m.blob.rotation.set(-Math.PI / 2, 0, h);
     m.blob.scale.set(6.4 * (1 - air * 0.6), 7.6 * (1 - air * 0.6), 1); m.blob.material.opacity = 1;
-    // defaults
-    const rig = m.rig, board = m.board, hips = m.hips, spine = m.spine;
-    rig.rotation.set(0, 0, m.roll); rig.position.set(0, 0, 0);
-    board.rotation.set(0, 0, 0); board.position.set(0, 0, 0);
-    spine.rotation.set(0, 0, 0); m.head.rotation.set(0, 0, 0); m.can.visible = false;
-    let crouch = 0, feetUp = 0, footZ = [0, 0], push = false, arms = "down";
+    // springs (critically damped); m.snap jumps straight to the target (used when rendering still frames)
+    const A = m.anim || (m.anim = { x: {}, v: {} }), n = dt > 1 / 50 ? 2 : 1, hstep = Math.min(dt, 0.05) / n;
+    const spr = (key, target, k) => {
+      if (m.snap || A.x[key] === undefined) { A.x[key] = target; A.v[key] = 0; return target; }
+      let x = A.x[key], v = A.v[key]; for (let i = 0; i < n; i++) { v += (k * k * (target - x) - 2 * k * v) * hstep; x += v * hstep; }
+      A.x[key] = x; A.v[key] = v; return x;
+    };
+    const rig = m.rig, board = m.board, hips = m.hips, spine = m.spine, [aL, aR] = m.arms;
+    rig.rotation.set(0, 0, 0); rig.position.set(0, 0, 0); board.rotation.set(0, 0, 0); board.position.set(0, 0, 0); m.can.visible = false;
+    // ---- targets
+    const P = { crouch: 0.32, feetUp: 0, fz: [0, 0], fx: [0, 0], spX: 0.18, spY: 0.2, spZ: 0, hdX: 0, hdY: 0, rigX: 0, rigZ: 0,
+      aL: [0.42, 0.25, -0.7], aR: [0.36, -0.1, -0.55], armK: 14, push: false, ik: null };
+    const ease = u => u * u * (3 - 2 * u), u01 = v => clamp(v, 0, 1);
     if (s.state === "bail") {
-      const k = 1 - s.crashT / 0.9, dir = s.x < 0 ? -1 : 1;
-      rig.rotation.set(-k * 1.3, 0, dir * k * 1.6); rig.position.set(dir * k * 6, 0, k * 4);
-      board.position.set(-dir * k * 14, k * (1 - k) * 30, -k * 10); board.rotation.set(k * 9, k * 4, k * 6);
-      crouch = 0.6; arms = "flail";
+      // fall (0–35%), slide (35–70%), get up and step back on (70–100%)
+      const k = 1 - s.crashT / 0.9, dir = s.x < 0 ? -1 : 1, fall = ease(u01(k / 0.35)), up = ease(u01((k - 0.7) / 0.3)), down = fall * (1 - up);
+      rig.rotation.set(-down * 1.3, 0, dir * down * 1.45); rig.position.set(dir * down * 6, (down * 2.5 + Math.sin(u01(k / 0.35) * Math.PI) * 3 * (1 - up)) * SK_PX * W3, down * 4);   // rig.position is in world units
+      const bk = u01(k / 0.7), back = up;
+      board.position.set(-dir * 14 * bk * (1 - back), bk * (1 - bk) * 30 * (1 - back), -10 * bk * (1 - back)); board.rotation.set(k * 9 * (1 - back), k * 4 * (1 - back), k * 6 * (1 - back));
+      P.crouch = 0.6 * (1 - up) + 0.35 * up; P.spX = 0.2; P.spY = 0; P.armK = 18;
+      if (k < 0.35) { P.aL = [1.3, 1.3, -0.3]; P.aR = [1.3, 1.3, -0.3]; P.hdX = -0.3; }   // reach out to break the fall
+      else if (k < 0.7) { const w = Math.sin(t * 9) * 0.25; P.aL = [1.6 + w, 0.6, -0.5]; P.aR = [1.6 - w, 0.6, -0.5]; }
+      else { P.aL = [0.5, 0.9 - up * 0.6, -1.2]; P.aR = [0.5, 0.9 - up * 0.6, -1.2]; }   // push up off the road
     } else if (s.state === "grind") {
-      crouch = 0.35; arms = "out"; board.rotation.y = Math.PI / 2; rig.rotation.z += s.bal * 0.55; spine.rotation.z = -s.bal * 0.3;
+      const five0 = s.rail && s.rail.kind === "ledge", b = s.bal, wind = clamp(Math.abs(b) - 0.45, 0, 1) * 2;
+      P.crouch = 0.42; P.spX = 0.28; P.spY = 0.1; P.rigZ = -b * 0.5; P.spZ = b * 0.3; P.hdX = 0.25; P.armK = 16;
+      if (five0) { board.rotation.x = 0.14; board.position.y = 0.8; P.fz = [3.2, 0]; }   // 5-0: riding the back truck, nose up
+      // arms out wide; the side you're tipping towards goes up, and they windmill when it gets close
+      P.aL = [1.25 - b * 0.55 + Math.sin(t * 11) * 0.5 * wind, 0.15 + Math.cos(t * 11) * 0.9 * wind, -0.25];
+      P.aR = [1.25 + b * 0.55 + Math.sin(t * 11 + 1.5) * 0.5 * wind, 0.15 + Math.cos(t * 11 + 1.5) * 0.9 * wind, -0.25];
     } else if (s.state === "air") {
-      crouch = 0.5; feetUp = 1.5;
+      const k = clamp(1 - Math.abs(s.vy) / Math.max(1, s.jumpV), 0, 1), rising = s.vy > 0;
+      const tl = s.vy < 0 ? s.y / Math.max(1, -s.vy) : 9;   // seconds until the wheels touch
+      // tuck towards the top of the jump, legs reach down again just before landing
+      P.crouch = 0.3 + 0.35 * k; P.feetUp = 1.2 + 2.8 * k; P.spX = 0.22; P.spY = 0.12; P.hdX = rising ? 0 : 0.18; P.armK = 13;
+      P.aL = [1.15, 0.45, -0.35]; P.aR = [1.05, -0.35, -0.3];
+      if (tl < 0.2) { const r = 1 - tl / 0.2; P.feetUp = lerp(P.feetUp, 0.4, r); P.crouch = lerp(P.crouch, 0.22, r); P.aL = [1.0, 0.55, -0.45]; P.aR = [0.95, 0.4, -0.45]; }
+      // the pop: tail snaps down, the front foot drags the nose up and levels the board, legs spring straight
+      const pop = (s.takeoff === "jump" || s.takeoff === "grind") ? u01(s.airT / 0.3) : 1;
+      if (pop < 1) {
+        board.rotation.x = 0.5 * (pop < 0.3 ? pop / 0.3 : Math.max(0, 1 - (pop - 0.3) / 0.45));
+        P.fz = [1.2 * (1 - pop), -3.2 * Math.sin(pop * Math.PI)]; P.crouch = lerp(-0.05, P.crouch, ease(pop)); P.aL = [1.25, 0.75, -0.3]; P.aR = [1.2, 0.2, -0.25]; P.armK = 18;
+      } else if (s.takeoff === "ramp" && s.airT < 0.25) { P.crouch = lerp(0, P.crouch, s.airT / 0.25); P.aL = [1.4, 0.6, -0.2]; P.aR = [1.4, 0.6, -0.2]; }
       if (s.flip) {
-        const f = clamp(s.flipT / s.flipDur, 0, 1), a = f * Math.PI * 2, id = s.flip; feetUp = 4 * Math.sin(f * Math.PI) + 1.5; crouch = 0.65; arms = "out";
+        // flick (0–20%), legs tucked while the board spins (20–75%), feet find the board again (75–100%)
+        const f = u01(s.flipT / s.flipDur), a = f * Math.PI * 2, id = s.flip, flick = u01(f / 0.2), catchK = u01((f - 0.75) / 0.25);
         if (id === "kick") board.rotation.z = a; else if (id === "heel") board.rotation.z = -a; else if (id === "shove") board.rotation.y = a; else if (id === "tre") { board.rotation.z = a; board.rotation.y = a; } else board.rotation.x = a;
-        board.position.y = feetUp * 0.4;
-      } else if (s.grabbing) { crouch = 1; arms = "grab"; board.rotation.z = 0.25; feetUp = 2.5; }
-      else { arms = "out"; rig.rotation.x = -0.08; }
-    } else if (s.manual) { crouch = 0.2; arms = "out"; board.rotation.x = 0.32; board.position.y = 2.6; spine.rotation.x = 0.22; footZ = [5, 0]; }
-    else {
-      if (s.aimT > 0 || (s.isPlayer && s.cool > s.coolMax - 0.25 && s.cool > 0)) arms = "fire";
-      if (s.speed < s.maxSpeed * 0.82 && s.pushT > 0) push = true;
-      crouch = 0.32 + Math.sin(t * 6) * 0.05;   // a skater's riding stance: knees bent, weight forward
-      spine.rotation.x += 0.18; spine.rotation.y = 0.2;   // upper body a little side-on, like a real stance; the board stays straight
+        const tuck = f < 0.2 ? flick : 1 - catchK * 0.55;
+        P.feetUp = 1.5 + 4.2 * tuck; P.crouch = 0.45 + 0.3 * tuck; board.position.y = (1.5 + 2.4 * tuck) * 0.5;
+        const side = id === "heel" ? -1 : 1;   // the front foot flicks off the toe edge (kickflip) or the heel edge (heelflip)
+        P.fz = [1, -4.2 * Math.sin(flick * Math.PI) * (1 - catchK)]; P.fx = [0, side * 2.4 * Math.sin(flick * Math.PI)];
+        P.hdX = 0.45; P.spY = 0.12 + side * 0.22 * Math.sin(f * Math.PI); P.armK = 16;
+        P.aL = [1.4, 0.25 + 0.3 * side * Math.sin(f * Math.PI), -0.3]; P.aR = [1.3, -0.15 - 0.3 * side * Math.sin(f * Math.PI), -0.3];
+      } else if (s.grabbing) {
+        // a hand goes to the board; the other arm balances
+        const g = s.grabName, reach = u01(s.grabT / 0.12);
+        P.crouch = 1.35; P.feetUp = 3.4; P.spX = 0.5; P.hdX = 0.4; P.armK = 22; board.position.y = 2.5 * reach;   // knees to the chest, board up to the hand
+        let hand = aR, spot = [3.6, 0, -1], other = "aL";
+        if (g === GRABS.melon) { hand = aL; spot = [-3.6, 0, -1]; other = "aR"; }
+        else if (g === GRABS.method) { hand = aL; spot = [-3.4, 0, 2]; other = "aR"; board.rotation.set(-0.35, 0, -0.5); P.spX = -0.05; P.spZ = 0.15; P.fz = [3, 2]; }
+        else if (g === GRABS.stale) { hand = aR; spot = [3.6, 0, 4.5]; other = "aL"; P.spY = -0.35; board.rotation.z = 0.3; }
+        else board.rotation.z = 0.25;
+        P.ik = { hand, spot, reach }; P[other] = [1.55, -0.25, -0.2];
+      }
+    } else if (s.manual) {
+      // weight over the tail, nose up; arms reach out to hold the balance point
+      const b = s.bal; board.rotation.x = 0.3 + b * 0.08; board.position.y = 2.6; P.crouch = 0.08; P.spX = -0.18 - b * 0.12; P.fz = [5, 0]; P.armK = 15;
+      P.aL = [1.05 + Math.abs(b) * 0.5 + Math.sin(t * 9) * 0.15 * Math.abs(b), 0.65, -0.35]; P.aR = [1.0 + Math.abs(b) * 0.5 - Math.sin(t * 9) * 0.15 * Math.abs(b), 0.6, -0.35];
+    } else {
+      // riding: knees soft, weight forward, a little side-on; carve into lane changes with the arms swinging out
+      const turn = clamp(-vx * 0.3, -1, 1);
+      P.crouch = 0.32 + Math.sin(t * 6) * 0.04; P.hdY = turn * 0.35;
+      P.aL = [0.42 + Math.max(0, -turn) * 0.7, 0.25 + Math.sin(t * 6) * 0.06, -0.7]; P.aR = [0.36 + Math.max(0, turn) * 0.7, -0.1 - Math.sin(t * 6) * 0.06, -0.55];
+      if (s.speed < s.maxSpeed * 0.82 && s.pushT > 0) {
+        // pushing: the arms swing against the pushing leg
+        P.push = true; const ph = t * 8 * Math.PI / 3; P.crouch = 0.4; P.spX = 0.34;
+        P.aL = [0.32, 0.25 + Math.sin(ph) * 0.45, -0.75]; P.aR = [0.3, 0.05 - Math.sin(ph) * 0.45, -0.6];
+      }
+      if (s.boosting) { P.crouch = 0.55; P.spX = 0.5; P.hdX = -0.35; P.aL = [0.28, -0.6, -0.35]; P.aR = [0.28, -0.6, -0.35]; P.armK = 12; }   // tucked like a downhill racer
+      if (s.aimT > 0 || (s.isPlayer && s.cool > s.coolMax - 0.25 && s.cool > 0)) { P.aR = [0.35, 2.3, -0.15]; P.spY = 0.35; m.can.visible = true; P.armK = 22; }
+      if (s.finished) { P.crouch = 0.2; P.spX = 0.05; if (s.place === 1) { const w = Math.sin(t * 7) * 0.2; P.aL = [2.7 + w, 0.2, -0.3]; P.aR = [2.7 - w, 0.2, -0.3]; P.hdX = -0.2; } }
     }
-    if (s.wobble > 0) rig.rotation.z += Math.sin(t * 30) * 0.12 * s.wobble;
-    // hips height from crouch; legs reach the deck (or the ground when pushing)
-    const deckY = 2.2 + board.position.y + (s.state === "air" ? feetUp : 0), hipY = 15.2 - crouch * 5 + (s.state === "air" ? feetUp : 0);
-    hips.position.set(0, hipY, 0.6 + crouch * 1.2); spine.rotation.x += crouch * 0.3 + (s.state === "ride" ? 0.05 : 0);
-    const stance = s.state === "grind" ? 3 : 2.6;
-    if (push) {
+    if (s.wobble > 0) { P.rigZ += Math.sin(t * 30) * 0.12 * s.wobble; P.aL[0] += s.wobble * 0.8; P.aR[0] += s.wobble * 0.8; }   // paint hit or sketchy landing: flinch
+    // landing: the knees soak it up, arms swing down with the impact, then it all springs back
+    if (s.landT > 0 && s.state === "ride") {
+      const u = 1 - s.landT / 0.38, c = s.landK * Math.sin(Math.min(1, u / 0.22) * Math.PI / 2) * Math.pow(1 - u, 1.6);
+      P.crouch += c * 0.6; P.spX += c * 0.35; P.hdX -= c * 0.15; P.aL[0] += c * 0.35; P.aR[0] += c * 0.35; P.aL[1] += c * 0.55; P.aR[1] += c * 0.55;
+      board.position.y -= c * 0.25;
+    }
+    // ---- blend and apply
+    const crouch = spr("crouch", P.crouch, s.landT > 0 ? 30 : 18), feetUp = spr("feet", P.feetUp, 24);
+    rig.rotation.x -= spr("rigX", P.rigX, 12); rig.rotation.z += m.roll + spr("rigZ", P.rigZ, 14);
+    spine.rotation.set(-spr("spX", P.spX, 14), spr("spY", P.spY, 10), spr("spZ", P.spZ, 12));   // spX > 0 leans forward (the rig faces -Z)
+    const deckY = 2.2 + (s.state === "bail" ? 0 : board.position.y) + (s.state === "air" ? feetUp : 0), hipY = 15.2 - crouch * 5 + (s.state === "air" ? feetUp : 0);
+    hips.position.set(0, hipY, 0.6 + crouch * 1.2); spine.rotation.x -= crouch * 0.3 + (s.state === "ride" ? 0.05 : 0);
+    const stance = s.state === "grind" ? 3 : 2.6, fz0 = spr("fz0", P.fz[0], 20), fz1 = spr("fz1", P.fz[1], 22), fx1 = spr("fx1", P.fx[1], 22);
+    if (P.push) {
       const ph = t * 8 * Math.PI / 3, fz = 5.5 - ((ph / (Math.PI * 2)) % 1) * 15, lift = Math.max(0, Math.sin(ph)) * 2.6;
       this.legIK(m.legs[0], 0, deckY - hipY, -1.6, 0); this.legIK(m.legs[1], 0, -hipY + 0.6 + lift, fz, 2.2);
       hips.rotation.set(0, 0, -0.06);
     } else {
       hips.rotation.set(0, 0, 0);
-      for (const lg of m.legs) this.legIK(lg, 0, deckY - hipY, (lg.side < 0 ? footZ[0] : footZ[1]) - 1.2 - crouch * 1.2, lg.side * (stance - 2.6));
+      // each foot stands on the deck where it is: on a tilted board (pop, manual, 5-0) the tail foot is lower than the nose foot
+      const tilt = Math.sin(board.rotation.x), deckAt = fz => deckY - (s.state === "bail" ? 0 : (fz - 0.6) * tilt);
+      this.legIK(m.legs[0], 0, deckAt(fz0) - hipY, fz0 - 1.2 - crouch * 1.2, -(stance - 2.6));
+      this.legIK(m.legs[1], 0, deckAt(fz1) - hipY, fz1 - 1.2 - crouch * 1.2, (stance - 2.6) + fx1);
     }
-    // arms
-    const [aL, aR] = m.arms;
-    if (arms === "down") { this.armPose(aL, 0.42, 0.25 + Math.sin(t * 6) * 0.06, -0.7); this.armPose(aR, 0.36, -0.1 - Math.sin(t * 6) * 0.06, -0.55); }   // loose, balanced arms
-    else if (arms === "out") { this.armPose(aL, 1.2 + Math.sin(t * 7) * 0.06, 0.1, -0.25); this.armPose(aR, 1.2 - Math.sin(t * 7) * 0.06, 0.1, -0.25); }
-    else if (arms === "grab") { this.armPose(aL, 1.1, 0.4, -0.3); this.armPose(aR, 0.35, 1.25, -0.2); }
-    else if (arms === "fire") { this.armPose(aL, 0.2, 0.15, -0.4); this.armPose(aR, 0.35, 2.3, -0.15); m.can.visible = true; }
-    else if (arms === "flail") { this.armPose(aL, 1.8 + Math.sin(t * 22) * 0.8, Math.sin(t * 17) * 0.8, -0.6); this.armPose(aR, 1.8 + Math.cos(t * 19) * 0.8, Math.cos(t * 15) * 0.8, -0.6); }
-    m.head.rotation.set(-spine.rotation.x * 0.5, Math.sin(t * 1.3) * 0.08, 0);
+    // grab: solve the reaching arm onto the board edge
+    if (P.ik) {
+      root.updateMatrixWorld(true);
+      const w = board.localToWorld(new T3.Vector3(...P.ik.spot)), tgt = spine.worldToLocal(w), sol = this.armIK(P.ik.hand, tgt, 1);
+      if (P.ik.hand === aL) P.aL = sol.map((v, i) => lerp([1.1, 0.4, -0.3][i], v, P.ik.reach)); else P.aR = sol.map((v, i) => lerp([0.35, 1.25, -0.2][i], v, P.ik.reach));
+    }
+    const kA = P.armK;
+    this.armPose(aL, spr("aL0", P.aL[0], kA), spr("aL1", P.aL[1], kA), spr("aL2", P.aL[2], kA));
+    this.armPose(aR, spr("aR0", P.aR[0], kA), spr("aR1", P.aR[1], kA), spr("aR2", P.aR[2], kA));
+    m.head.rotation.set(-spine.rotation.x * 0.5 - spr("hdX", P.hdX, 10), Math.sin(t * 1.3) * 0.08 + spr("hdY", P.hdY, 8), -spine.rotation.z * 0.4);
     // wheels spin with speed
     m.board.children.forEach(c => { if (c.userData.wheel) c.rotation.x -= s.speed * dt * 0.02; });
     // paint splat: tint everything pink for a moment
@@ -3166,7 +3271,7 @@ Object.assign(R3, {
     // hide the built-in body (and the built-in board if the model brings its own), keep the spray can
     const keep = new Set(); m.can.traverse(o => keep.add(o));
     m.rig.traverse(o => { if (!o.isMesh || keep.has(o)) return; let inBoard = false; for (let p = o; p; p = p.parent) if (p === m.board) inBoard = true; if (!inBoard || J.board) o.visible = false; });
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) { o.material = Array.isArray(o.material) ? o.material.map(x => x.clone()) : o.material.clone(); for (const mt of [].concat(o.material)) { if (!mt.emissive) mt.emissive = new THREE.Color(0); m.mats.push(mt); } } } });
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.geometry.shared = true;   /* the GLB's mesh, shared by every copy */ if (o.material) { o.material = Array.isArray(o.material) ? o.material.map(x => x.clone()) : o.material.clone(); for (const mt of [].concat(o.material)) { if (!mt.emissive) mt.emissive = new THREE.Color(0); m.mats.push(mt); } } } });
     m.model = { model, map };
   },
   /** Copy the game's pose onto the model's bones (world-space deltas, so bone axes don't matter). */
