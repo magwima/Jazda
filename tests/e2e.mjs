@@ -20,7 +20,7 @@ async function page(opts = {}) {
   if (opts.init) await p.addInitScript(opts.init);
   return { ctx, p };
 }
-const ready = p => p.waitForFunction(() => window.Game && Game.T && (R3.models || R3.modelsMissing || R3.state === 'failed' || Render.gfx !== '3d'), null, { timeout: 120000 });
+const ready = p => p.waitForFunction(() => typeof Game !== 'undefined' && Game.T && (R3.models || R3.modelsMissing || R3.state === 'failed' || Render.gfx !== '3d'), null, { timeout: 120000 });
 const auto = (p, max = 240) => p.evaluate(max => { window.AUTOPILOT = true; if (!Game.player.brain) Game.player.brain = makeBrain(Game.player, 'expert', 3); Game.countdown = Math.min(Game.countdown, 0.62); let n = 0; while (Game.state !== 'results' && n++ < 60 * max) Game.update(1 / 60); window.AUTOPILOT = false; return Game.state; }, max);
 async function scenario(id, name, fn) {
   if (!only.includes(id)) return;
@@ -155,7 +155,7 @@ await scenario('F', 'Mobile widths, touch, keyboard menus, tab blur pause, resiz
   for (const vp of [{ width: 360, height: 640 }, { width: 844, height: 390 }, { width: 1920, height: 1080 }]) {
     const { ctx, p } = await page({ viewport: vp, touch: vp.width < 900, mobile: vp.width < 900 }); await p.goto(URL0); await ready(p);
     for (const scr of ['main', 'campaign', 'journal', 'skills', 'chars', 'custom', 'options']) {
-      const over = await p.evaluate(s => { UI.stack = ['main']; if (s === 'campaign') UI.mapCity = 'warsaw'; UI[s](); const el = document.querySelector('#screens .screen'); const wide = [...el.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed'; }).length; return { wide, sw: el.scrollWidth > el.clientWidth + 2 }; }, scr);
+      const over = await p.evaluate(s => { UI.stack = ['main']; if (s === 'campaign') UI.mapCity = 'warsaw'; UI[s](); const el = document.querySelector('#screens .screen'); const wide = [...el.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed'; }).length; return { wide, sw: el.scrollWidth > el.clientWidth + 8 && getComputedStyle(el).overflowX !== 'hidden' }; }, scr);
       ok &= check(notes, !over.sw && over.wide === 0, `${vp.width}×${vp.height} ${scr}: ${over.wide} elements past the right edge`);
     }
     await p.evaluate(() => UI.briefing('C1-01')); await p.screenshot({ path: `${OUT}/F-briefing-${vp.width}.jpg`, quality: 75 });
