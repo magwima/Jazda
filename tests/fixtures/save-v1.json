@@ -1,0 +1,6 @@
+{"v":1,"created":1760000000000,"xp":5200,"sp":3,"spent":4,"skills":{"shot":1,"jump":2,"grind":1,"boost":0,"skin":0},
+ "stars":{"warsaw-easy":3,"rzeszow-easy":2,"gdansk-easy":1},"wins":4,"races":11,"firstWin":{"warsaw-easy":true,"rzeszow-easy":true},
+ "best":{"warsaw-easy-race":14200,"warsaw-easy-score":22100},"collect":{"warsaw":[true,false,true],"rzeszow":[true],"gdansk":[],"wroclaw":[]},
+ "sel":{"char":"kuba","city":"rzeszow","diff":"easy","mode":"race","tod":"auto","weather":"auto"},
+ "outfits":{"kuba":{"hat":"cap_white","top":"hoodie_white","pants":"cargo_black","shoes":"skate_bw","decal":"tag","board":"wisla","trail":"none","pose":"board"}},
+ "opt":{"music":0.4,"sfx":0.8,"quality":"auto","gfx":"hd","gfxChosen":true,"reduced":false,"colorblind":"off","text":"m","subs":true,"voice":false,"fps":false}}
