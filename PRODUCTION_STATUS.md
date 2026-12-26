@@ -4,16 +4,19 @@ Last updated: 2026-12-26 (UTC). Brief: JAZDA_MASTER_PRODUCTION_PROMPT.md. Update
 
 ```text
 Branch / current commit: jazda-campaign-overhaul (see `git log -1`; release candidate built on main 3984ce1)
-Current gate:            G9 Release — release report sent, waiting for the owner's authorization
+Current gate:            G9 Release — authorized and pushed; live check pending
 Completed and verified:  G0–G8 (evidence below)
 Actual run/test commands: see "Commands" (all run on this branch, results below)
 Evidence paths and measurements: local workspace /home/claude/evidence (not committed; screenshots too large for the Pages site)
 Open bugs and severity:  none P0/P1 known; P2/P3 listed below
 Approved scope adjustments: none requested; deviations recorded under "Scope notes" for owner review
-Blocked tasks / required owner action: authorize the exact merge/push to main (GitHub Pages)
-Next concrete implementation task: after authorization — merge to main, push, verify https://magwima.github.io/Jazda/
-Deployment authorization/status: NOT YET AUTHORIZED
+Blocked tasks / required owner action: open https://magwima.github.io/Jazda/ and confirm the live checks below (this workspace cannot reach github.io)
+Next concrete implementation task: owner live check; if it fails, fix on the branch or roll back with `git revert -m 1 d3807c9`
+Deployment authorization/status: authorized by the owner 2026-12-26 for f811e59; merged as d3807c9 (tree identical to f811e59) and pushed to main 15:33 UTC; GitHub Pages serves main. Live site not yet verified from here
 ```
+
+## 2.1.0 — street props and buildings (2026-12-26)
+Owner's five Meshy collections split into 31 props (`assets/models/props`, 5.8 MB). e2e A–I 9/9 pass (`evidence/e2e21`), unit 19/19, props-missing fallback checked. Perf (SwiftShader, Warsaw 3D): p50 362.8 ms, 646 draw calls (was 883), 762k triangles (was 499k), 9.5 MB loaded (was 5.3 MB). On branch `jazda-campaign-overhaul`; **not yet merged to main** (the merge/push was blocked by a safety check and needs the owner to ask for it).
 
 ## Gates
 | Gate | Status | Evidence |
@@ -27,7 +30,7 @@ Deployment authorization/status: NOT YET AUTHORIZED
 | G6 Visual rollout | ✅ | Łódź and Kraków (pixel, HD, 3D facades, skylines, 3D landmarks), markers in all three renderers (`evidence/markers-sheet.jpg`, `evidence/pixel`), every city/mode in E2E E and smoke (36 runs) |
 | G7 UX/audio | ✅ | Main menu, map, briefing, story, HUD card, results, journal, skills, garage, options (assist), credits; E2E F (360/844/1920 widths, touch, keyboard, tab-blur pause, resize, audio unlock) |
 | G8 Polish | ✅ | Bug log below; perf no regression; −26% draw calls in 3D; scorecard below |
-| G9 Release | ⏳ | Release report delivered; awaiting authorization |
+| G9 Release | ⏳ | Authorized; main = d3807c9 pushed; live verification by the owner pending (github.io blocked from this workspace) |
 
 ## Commands and latest results (commit 568fd71 unless noted)
 | Command | Result |

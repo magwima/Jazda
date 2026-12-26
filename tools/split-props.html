@@ -1,0 +1,58 @@
+<!doctype html><html><body style="margin:0;background:#9a9a9a">
+<!-- Dev tool (not loaded by the game): splits a "collection sheet" GLB (many props merged into one mesh) into separate named props.
+     Driven by tools/split-props.mjs. -->
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFExporter } from '../vendor/three/examples/jsm/exporters/GLTFExporter.js';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(512, 512); R.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(R.domElement);
+let src = null;
+/** Load a sheet and find its props: weld by position, join triangles into connected parts, then merge parts whose boxes overlap. */
+window.analyze = async (url, eps = 0.004) => {
+  const g = await new GLTFLoader().loadAsync(url); let mesh; g.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
+  mesh.updateMatrixWorld(true); const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld); src = { geo, mat: mesh.material };
+  const pos = geo.attributes.position, n = pos.count, idx = geo.index ? geo.index.array : Array.from({ length: n }, (_, i) => i);
+  const par = new Int32Array(n).map((_, i) => i), find = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }, uni = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
+  const weld = new Map(); for (let i = 0; i < n; i++) { const k = `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`; if (weld.has(k)) uni(i, weld.get(k)); else weld.set(k, i); }
+  for (let t = 0; t < idx.length; t += 3) { uni(idx[t], idx[t + 1]); uni(idx[t], idx[t + 2]); }
+  const comps = new Map();
+  for (let t = 0; t < idx.length; t += 3) { const r = find(idx[t]); let c = comps.get(r); if (!c) comps.set(r, c = { tris: [], box: new THREE.Box3() }); c.tris.push(t / 3); for (let k = 0; k < 3; k++) c.box.expandByPoint(new THREE.Vector3().fromBufferAttribute(pos, idx[t + k])); }
+  let cl = [...comps.values()];
+  for (let changed = true; changed;) { changed = false;
+    for (let i = 0; i < cl.length && !changed; i++) for (let j = i + 1; j < cl.length; j++) { const a = cl[i].box.clone().expandByScalar(eps); if (a.intersectsBox(cl[j].box)) { cl[i].tris.push(...cl[j].tris); cl[i].box.union(cl[j].box); cl.splice(j, 1); changed = true; break; } } }
+  cl.sort((a, b) => { const ya = a.box.getCenter(new THREE.Vector3()).y, yb = b.box.getCenter(new THREE.Vector3()).y; return Math.abs(ya - yb) > 0.25 ? yb - ya : a.box.min.x - b.box.min.x; });
+  src.clusters = cl; src.idx = idx;
+  return cl.map((c, i) => ({ i, tris: c.tris.length, min: c.box.min.toArray().map(v => +v.toFixed(3)), max: c.box.max.toArray().map(v => +v.toFixed(3)) }));
+};
+/** Geometry for one cluster: its own vertices, base on y=0, centred on x/z. */
+function part(i) {
+  const c = src.clusters[i], g = src.geo, map = new Map(), out = { position: [], normal: [], uv: [] }, ind = [];
+  const ctr = c.box.getCenter(new THREE.Vector3()), base = c.box.min.y;
+  for (const t of c.tris) for (let k = 0; k < 3; k++) { const v = src.idx[t * 3 + k]; if (!map.has(v)) { map.set(v, map.size); out.position.push(g.attributes.position.getX(v) - ctr.x, g.attributes.position.getY(v) - base, g.attributes.position.getZ(v) - ctr.z); out.normal.push(g.attributes.normal.getX(v), g.attributes.normal.getY(v), g.attributes.normal.getZ(v)); out.uv.push(g.attributes.uv.getX(v), g.attributes.uv.getY(v)); } ind.push(map.get(v)); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(out.position, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(out.normal, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2)); geo.setIndex(ind);
+  return geo;
+}
+let mat1 = null;
+function material(size) {   // base colour only, resized; the paper grain is already in the colour map
+  if (mat1) return mat1;
+  const im = src.mat.map.image, cv = document.createElement('canvas'); cv.width = cv.height = size; cv.getContext('2d').drawImage(im, 0, 0, size, size);
+  const tex = new THREE.CanvasTexture(cv); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.userData.mimeType = 'image/jpeg';
+  return mat1 = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, metalness: 0, side: THREE.DoubleSide });
+}
+/** Thumbnail of one cluster (front three-quarter view). */
+window.thumb = i => { const sc = new THREE.Scene(); sc.background = new THREE.Color('#9a9a9a'); sc.add(new THREE.HemisphereLight('#fff', '#777', 2.4)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(2, 3, 4); sc.add(d);
+  const m = new THREE.Mesh(part(i), material(1024)); sc.add(m); const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z) * 0.65;
+  const cam = new THREE.OrthographicCamera(-r, r, r, -r, 0.01, 50); cam.position.set(r * 1.6, s.y / 2 + r * 0.9, r * 2.6); cam.lookAt(0, s.y / 2, 0); R.render(sc, cam); return R.domElement.toDataURL('image/jpeg', 0.85); };
+/** Export the named clusters as one GLB (one node per prop, one shared material). names: { clusterIndex: "name" } */
+window.exportGLB = async (names, size = 1024, nightUrl = null) => { mat1 = null;
+  const mat = material(size);
+  if (nightUrl) {   // optional night light map (lit windows), used by the game as the emissive texture
+    const im = await new THREE.ImageLoader().loadAsync(nightUrl), cv = document.createElement('canvas'); cv.width = cv.height = Math.min(size, 1024); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.userData.mimeType = 'image/jpeg'; mat.emissiveMap = t; mat.emissive = new THREE.Color('#ffffff'); mat.emissiveIntensity = 1;
+  }
+  const root = new THREE.Scene(); for (const [i, name] of Object.entries(names)) { const m = new THREE.Mesh(part(+i), material(size)); m.name = name; root.add(m); }
+  const buf = await new GLTFExporter().parseAsync(root, { binary: true }); let s = ''; const u = new Uint8Array(buf); for (let k = 0; k < u.length; k += 0x8000) s += String.fromCharCode.apply(null, u.subarray(k, k + 0x8000)); return btoa(s);
+};
+window.ready = true;
+</script></body></html>
