@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.1.0 — Street props and buildings
+- The 3D streets now use your prop models: lamps, tram shelters, benches, bins, advert columns, bike racks, trees (oak, birch, spruce, young street trees), bushes and flower planters.
+- Bench, bin, advert-column and kiosk obstacles use the models too, sized to their exact collision footprint.
+- About half of the buildings along each street are now modelled buildings: panel blocks, tenements, factories and mills, offices, shops, a tower block, a modernist block, an art-nouveau house, Gdańsk gables, a milk bar, a brick hall and more. Each city has its own mix, and their windows light up at night.
+- If the models can't load, the streets fall back to the built-in props.
+
 ## 2.0.0 — Street Signals (Uliczne Sygnały)
 A story campaign for Jazda! Polish Streets. Everything from 1.x is still here: Quick Race, the 90-second Score Run, all four cities and difficulties, stars, wins, hidden items, skills, boards and cosmetics. Old saves are upgraded automatically.
 

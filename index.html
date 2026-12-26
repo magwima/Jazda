@@ -396,7 +396,7 @@ const SITE_MODE = true;
 /* ---------------------------------------------------------------------
    CORE: constants, maths, seeded random
    --------------------------------------------------------------------- */
-const VERSION = "2.0.0";
+const VERSION = "2.1.0";
 const SAVE_KEY = "polish-streets-save";
 const SAVE_VERSION = 2;            // 2: campaign, mastery, new skills and cities (migrated from 1 by js/campaign.js)
 const JC = window.JazdaCampaign;   // campaign data, mission engine and progression rules
@@ -3129,6 +3129,8 @@ const R3 = {
      Drawn as two instanced meshes, so hundreds of them cost two draw calls. */
   streetFurniture(T, add) {
     const THREE = T3, N = T.segs.length - 1, bol = [], pla = [], trees = [[], [], []], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    const dress = { bench: [], bin: [], rack: [], bush: [], column: [] }, kit = !!(this.models && this.models.props.bench);
+    const facing = (p, side) => q.setFromAxisAngle(up, -p.h - side * Math.PI / 2);   // a prop's front (+Z) turned to face the road
     const busy = (i, side) => { for (let k = i - 1; k <= i + 1; k++) { const sg = T.segs[clamp(k, 0, N)]; if (sg.spr.some(sp => Math.sign(sp.x) === side && !sp.s.w)) return true; } return false; };
     const okKind = (i, side) => { const k = T.segs[i].kind; return k !== "bridge" && !(k === "harbour" && side > 0) && k !== "square"; };
     for (let i = 16; i < N - 6; i++) for (const side of [-1, 1]) {
@@ -3137,6 +3139,11 @@ const R3 = {
       if (i % 46 < 6 && !busy(i, side)) for (const f of [0.15, 0.65]) { const p = this.at((i + f) * SEG, side * 1.15, 18); q.setFromAxisAngle(up, -p.h); m4.compose(p, q, one); bol.push(m4.clone()); }
       else if (r < 7 && !busy(i, side)) { const p = this.at((i + 0.5) * SEG, side * 1.5, 18); q.setFromAxisAngle(up, -p.h); m4.compose(p, q, one); pla.push(m4.clone()); }
       else if (r > 80 && i % 3 === 0 && !busy(i, side)) { const p = this.at((i + 0.5) * SEG, side * 1.46, 18); q.setFromAxisAngle(up, -p.h + r); const sc = 1.05 + (r % 7) * 0.06; m4.compose(p, q, new THREE.Vector3(sc, sc, sc)); trees[r % 3].push(m4.clone()); }   // street lindens
+      // with the street-furniture kit: benches with a bin, bike racks, bushes and advert columns on the wide pavement
+      else if (kit && r >= 7 && r < 11 && i % 2 === 0 && !busy(i, side)) { const p = this.at((i + 0.3) * SEG, side * 1.52, 18); facing(p, side); m4.compose(p, q, one); dress.bench.push(m4.clone()); const p2 = this.at((i + 0.95) * SEG, side * 1.5, 18); facing(p2, side); m4.compose(p2, q, one); dress.bin.push(m4.clone()); }
+      else if (kit && r >= 11 && r < 13 && !busy(i, side)) for (const f of [0.1, 0.5, 0.9]) { const p = this.at((i + f) * SEG, side * 1.5, 18); facing(p, side); m4.compose(p, q.multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.PI / 2)), one); dress.rack.push(m4.clone()); }
+      else if (kit && r >= 13 && r < 17 && !busy(i, side)) { const p = this.at((i + 0.5) * SEG, side * 1.58, 18); facing(p, side); const sc = 0.85 + (r % 5) * 0.08; m4.compose(p, q, new THREE.Vector3(sc, sc, sc)); dress.bush.push(m4.clone()); }
+      else if (kit && r === 17 && i % 3 === 0 && !busy(i, side)) { const p = this.at((i + 0.5) * SEG, side * 1.52, 18); q.setFromAxisAngle(up, -p.h + r); m4.compose(p, q, one); dress.column.push(m4.clone()); }
     }
     // chunks of ~24 instances, each with its own bounds, so pieces behind the camera or past the view distance are skipped
     const inst = (geo, mat, list) => { for (let c = 0; c < list.length; c += 24) { const part = list.slice(c, c + 24), m = new THREE.InstancedMesh(geo, mat, part.length); part.forEach((x, k) => m.setMatrixAt(k, x)); m.computeBoundingSphere(); m.castShadow = true; m.receiveShadow = true; add(m); } };
@@ -3150,8 +3157,10 @@ const R3 = {
       const g = T3.merge(parts); g.computeVertexNormals(); return g;
     });
     const vm = this.toon("#ffffff", { vertexColors: true });
-    inst(bolGeo, vm, bol); inst(plaGeo, vm, pla);
-    trees.forEach((list, v) => inst(this.treeGeo(T.city, v), vm, list));
+    inst(bolGeo, vm, bol);
+    const pp = this.propGeo("planter", 2.6); if (pp) inst(pp.geo, pp.mat, pla); else inst(plaGeo, vm, pla);
+    trees.forEach((list, v) => { const tp = this.treeProp(T.city, v); if (tp) inst(tp.geo, tp.mat, list); else inst(this.treeGeo(T.city, v), vm, list); });
+    for (const [k, H] of [["bench", 2.9], ["bin", 2.2], ["rack", 1.6], ["bush", 2.4], ["column", 7.4]]) { const pg = this.propGeo(k, H); if (pg && dress[k].length) inst(pg.geo, pg.mat, dress[k]); }
   },
   /* Overhead tram line on tram streets: poles at the pavement edge, a span wire across the road and the contact wires
      above the tracks. Thin geometry, merged into one mesh. Visual only. */
@@ -3612,12 +3621,21 @@ Object.assign(R3, {
     try {
       const [{ GLTFLoader }, SU] = await Promise.all([import(THREE_BASE + "examples/jsm/loaders/GLTFLoader.js"), import(THREE_BASE + "examples/jsm/utils/SkeletonUtils.js")]);
       this.SU = SU; const loader = new GLTFLoader(), out = { skaters: {}, props: {} };
-      const one = async (url) => { try { const g = await loader.loadAsync("assets/" + url); return g.scene; } catch (e) { console.warn("3D model failed to load:", url, e); return null; } };
+      // "file.glb#name" takes one named object out of a collection file (each file is downloaded once)
+      const files = new Map(), THREE = T3;
+      const one = async (url) => {
+        const [file, node] = url.split("#");
+        if (!files.has(file)) files.set(file, loader.loadAsync("assets/" + file).then(g => g.scene, e => { console.warn("3D model failed to load:", file, e); return null; }));
+        const sc = await files.get(file); if (!sc || !node) return sc;
+        const o = sc.getObjectByName(node); if (!o) { console.warn("3D prop", JSON.stringify(node), "not found in", file); return null; }
+        const g = new THREE.Group(), c = o.clone(); c.position.set(0, 0, 0); g.add(c); return g;
+      };
       for (const group of ["skaters", "props"]) for (const [k, url] of Object.entries(list[group] || {})) { const sc = await one(url); if (sc) out[group][k] = sc; }
+      for (const [k, sc] of Object.entries(out.props)) this.prepProp(k, sc);
       this.models = out; if (!Object.keys(out.skaters).length) { this.noModels(); return; }
       // rebuild skaters and the street with the new models
       if (this.skin3) for (const [, mm] of this.skin3) { this.scene.remove(mm.root); this.scene.remove(mm.blob); }
-      this.skin3 = new Map(); this.T = null;
+      this.skin3 = new Map(); this.T = null; this.blds = null; this.pgeos = {};
     } finally { this._modelsLoading = false; }
   },
   /** The 3D skaters need their GLB bodies; if none can be loaded (e.g. the game opened from a file), use the HD view. */
@@ -3689,12 +3707,42 @@ Object.assign(R3, {
     }
   },
   /** A prop model fitted to the game's footprint: w (across), h (up), d (along the road); bottom centred on the origin. */
-  propModel(kind, w, h, d, stretchD = false, turn = false) {
+  /* Prop GLBs keep their texture but get the game's shading: toon for street props, Lambert for buildings, both a little
+     self-lit at night (emissiveIntensity follows the night level in stream()) so they don't vanish in the dark. */
+  prepProp(kind, sc) {
+    const THREE = T3; this.propMats = this.propMats || []; this.propMatCache = this.propMatCache || new Map();
+    const lambert = kind === "tram" || kind.startsWith("bld_");
+    sc.traverse(o => {
+      if (!o.isMesh) return; o.geometry.shared = true; o.castShadow = o.receiveShadow = true;
+      const src = o.material, key = src.uuid + (lambert ? "L" : "T"); let m = this.propMatCache.get(key);
+      if (!m) {
+        if (!src.map) m = src; else {
+          // a model with its own emissive map (lit windows) uses it at night; others just glow faintly in their own colours
+          const opt = { map: src.map, side: THREE.DoubleSide, emissive: new THREE.Color("#ffffff"), emissiveMap: src.emissiveMap || src.map, emissiveIntensity: 0 };
+          m = lambert ? new THREE.MeshLambertMaterial(opt) : new THREE.MeshToonMaterial({ ...opt, gradientMap: this.ramp });
+          m.userData.windows = !!src.emissiveMap;
+          this.propMats.push(m);
+        }
+        m.userData.shared = true; this.propMatCache.set(key, m);
+      }
+      o.material = m;
+    });
+  },
+  /* One prop's geometry scaled to a height (base on the ground, centred), for instanced street dressing. */
+  propGeo(kind, H) {
+    this.pgeos = this.pgeos || {}; const key = kind + ":" + H; if (this.pgeos[key]) return this.pgeos[key];
+    const src = this.models && this.models.props[kind]; if (!src) return null;
+    let mesh = null; src.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return null;
+    const g = mesh.geometry.clone(); g.computeBoundingBox(); const b = g.boundingBox, k = H / Math.max(1e-4, b.max.y - b.min.y);
+    g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(k, k, k); g.computeBoundingSphere(); g.shared = true;
+    return this.pgeos[key] = { geo: g, mat: mesh.material };
+  },
+  propModel(kind, w, h, d, stretchD = false, turn = false, fitH = 0) {
     const src = this.models && this.models.props[kind]; if (!src) return null;
     // your model's front (glTF +Z, Blender -Y "Front") faces oncoming skaters; trams drive away from you, so they are turned round
     const THREE = T3, g = new THREE.Group(), m = this.SU.clone(src); m.rotation.y = turn ? Math.PI : 0; g.add(m); g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), k = w / Math.max(1e-4, size.x);
-    m.scale.set(k, k, stretchD ? d / Math.max(1e-4, size.z) : k); g.updateMatrixWorld(true);
+    m.scale.set(k, fitH ? fitH / Math.max(1e-4, size.y) : k, stretchD ? d / Math.max(1e-4, size.z) : k); g.updateMatrixWorld(true);
     const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.sub(new THREE.Vector3(c.x, b2.min.y, c.z));
     m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
     return g;
@@ -3721,7 +3769,27 @@ Object.assign(R3, {
       }
     }
     out.sort((a, b) => a.z0 - b.z0);
+    // with the building kit loaded, some slots get a modelled building instead (its own RNG, so the street layout itself doesn't change)
+    // each city repeats the kinds that suit it (a kind listed twice comes up twice as often)
+    const kinds = {
+      warsaw:  ["bld_block", "bld_tenement", "bld_office", "bld_shop", "bld_tower", "bld_modern", "bld_milkbar", "bld_pavilion", "bld_nouveau", "bld_block", "bld_tower"],
+      lodz:    ["bld_factory", "bld_mill", "bld_tenement", "bld_block", "bld_hall", "bld_milkbar", "bld_nouveau", "bld_factory", "bld_mill"],
+      krakow:  ["bld_tenement", "bld_nouveau", "bld_house", "bld_milkbar", "bld_hall", "bld_shop", "bld_gable", "bld_nouveau", "bld_house"],
+      wroclaw: ["bld_tenement", "bld_gable", "bld_nouveau", "bld_office", "bld_hall", "bld_house", "bld_modern", "bld_gable"],
+      gdansk:  ["bld_gable", "bld_gable", "bld_house", "bld_mill", "bld_block", "bld_nouveau", "bld_hall", "bld_gable"],
+      rzeszow: ["bld_block", "bld_shop", "bld_house", "bld_tower", "bld_milkbar", "bld_tenement", "bld_hall", "bld_modern"] }[T.city];
+    if (this.models && kinds) { const r2 = RNG(CITIES[T.city].seed + 777); let last = null;
+      for (const B of out) if (B.lat < 2 && r2() < 0.55) { let k = r2.pick(kinds); if (k === last) k = r2.pick(kinds); if (this.models.props[k]) { B.glb = k; last = k; } } }
     return out;
+  },
+  /* A modelled building from the building kit, front turned to the street, scaled to the slot. Self-lit a little at night. */
+  makeGlbBuilding(B) {
+    const THREE = T3, g = new THREE.Group(), W = B.z1 - B.z0, m = this.propModel(B.glb, W * W3 * 0.97, 0, 0); if (!m) return null;
+    const d = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).z;
+    m.rotation.y = -B.side * Math.PI / 2; m.position.x = B.side * d / 2; g.add(m);
+    g.userData = { glb: true };
+    this.place(g, (B.z0 + B.z1) / 2, B.side * B.lat);
+    return g;
   },
   /* One building: a box (walls + roof) with the HD facade (day/night) on the street side. */
   makeBuilding(B) {
@@ -3779,6 +3847,22 @@ Object.assign(R3, {
   },
   makeLamp(sp) {
     const THREE = T3, g = new THREE.Group(), side = sp.x < 0 ? -1 : 1, dark = "#33363f";
+    const pg = this.propGeo("lamp", 8.8);
+    if (pg) {   // the street-furniture lamp: its arm points to +X, so mirror it on the right-hand pavement to face the road
+      if (pg.headX === undefined) {   // the lamp head: the part of the top that reaches out along the arm
+        const pos = pg.geo.attributes.position; let mx = 0; for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 6.5) mx = Math.max(mx, pos.getX(i));
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9; for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 6.5 && pos.getX(i) > mx * 0.45) { x0 = Math.min(x0, pos.getX(i)); x1 = Math.max(x1, pos.getX(i)); y0 = Math.min(y0, pos.getY(i)); }
+        pg.headX = x1 > x0 ? (x0 + x1) / 2 : 1.6; pg.headY = y0 < 1e9 ? y0 : 7.6;
+      }
+      const body = new THREE.Mesh(pg.geo, pg.mat); body.castShadow = true; if (side > 0) body.scale.x = -1; g.add(body);
+      const hx = -side * pg.headX;   // head x in the group, over the road side
+      const bulb = new THREE.Mesh(this.rbox(0.9, 0.12, 0.6, 0.05), new THREE.MeshBasicMaterial({ color: "#fff2c8" })); bulb.position.set(hx, pg.headY + 0.05, 0); g.add(bulb);
+      const glow = this.glowSprite(sp.glow || "#ffcf7a", 5, 0); glow.position.set(hx, pg.headY - 0.35, 0); g.add(glow);
+      const pool = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.glowTex, color: sp.glow || "#ffcf7a", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+      pool.rotation.x = -Math.PI / 2; pool.scale.set(8, 8, 1); pool.position.set(hx * 1.4, 0.22, 0); g.add(pool);
+      g.userData = { lamp: true, glow, pool, bulb };
+      return this.place(g, sp.z, sp.x * 0.98, 18);
+    }
     const body = new THREE.Mesh(this.geo("lampBody" + side, () => {   // pole, base, arm and head merged into one mesh
       const parts = [new THREE.CylinderGeometry(0.16, 0.22, 9, 8).translate(0, 4.5, 0), new THREE.CylinderGeometry(0.4, 0.5, 0.8, 8).translate(0, 0.4, 0),
         new THREE.CylinderGeometry(0.08, 0.08, 2.2, 6).rotateZ(Math.PI / 2).translate(-side * 1, 8.9, 0), new T3.RoundedBoxGeometry(1.4, 0.45, 0.8, 2, 0.2).translate(-side * 2, 8.8, 0)];
@@ -3801,11 +3885,20 @@ Object.assign(R3, {
       const g = T3.merge(parts); g.computeVertexNormals(); return g;
     });
   },
-  makeTree(sp, city) { const m = new T3.Mesh(this.treeGeo(city, (sp.z / SEG | 0) % 3), this.toon("#ffffff", { vertexColors: true })); m.castShadow = true; m.scale.setScalar(1.1); return this.place(m, sp.z, Math.sign(sp.x) * (Math.abs(sp.x) > 1.65 ? Math.abs(sp.x) + 0.8 : 1.42), 18, rnd(0, 6)); },
+  /* Tree models per city (from the plants collection); null if the models aren't loaded. */
+  treeProp(city, v, H = 11.5) {
+    H = Math.min(H, 8.8);
+    const kinds = { warsaw: ["tree_oak", "tree_young", "tree_birch"], lodz: ["tree_young", "tree_oak", "tree_birch"], krakow: ["tree_oak", "tree_spruce", "tree_young"], wroclaw: ["tree_oak", "tree_birch", "tree_young"], gdansk: ["tree_spruce", "tree_birch", "tree_young"], rzeszow: ["tree_oak", "tree_young", "tree_spruce"] }[city] || ["tree_oak", "tree_young", "tree_birch"];
+    return this.propGeo(kinds[v % 3], kinds[v % 3] === "tree_young" ? H * 0.82 : H);
+  },
+  makeTree(sp, city) {
+    const tp = this.treeProp(city, (sp.z / SEG | 0) % 3, 13);
+    if (tp) { const m = new T3.Mesh(tp.geo, tp.mat); m.castShadow = true; return this.place(m, sp.z, Math.sign(sp.x) * (Math.abs(sp.x) > 1.65 ? Math.abs(sp.x) + 0.8 : 1.42), 18, rnd(0, 6)); }
+    const m = new T3.Mesh(this.treeGeo(city, (sp.z / SEG | 0) % 3), this.toon("#ffffff", { vertexColors: true })); m.castShadow = true; m.scale.setScalar(1.1); return this.place(m, sp.z, Math.sign(sp.x) * (Math.abs(sp.x) > 1.65 ? Math.abs(sp.x) + 0.8 : 1.42), 18, rnd(0, 6)); },
   makeStop(sp) {
     // a Warsaw tram shelter: steel frame, glass back and side, a lit poster panel, bench, bin and the blue tram-stop sign
     const THREE = T3, g = new THREE.Group(), side = sp.x < 0 ? -1 : 1, frame = "#2a2d35";
-    const own = this.propModel("stop", 4.2, 0, 0); if (own) { if (side < 0) own.scale.x = -1; g.add(own); return this.place(g, sp.z, Math.sign(sp.x) * 1.38, 18); }
+    const own = this.propModel("stop", 8.6, 0, 0); if (own) { own.rotation.y = -side * Math.PI / 2; g.add(own); return this.place(g, sp.z, Math.sign(sp.x) * 1.4, 18); }
     const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, typeof mat === "string" ? this.toon(mat) : mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
     add(this.rbox(3.8, 0.35, 8.4, 0.12), frame, side * 0.2, 5.2, 0); add(this.rbox(3.6, 0.12, 8.2, 0.05), "#e9dec6", side * 0.2, 5, 0);
     for (const z of [-4, 4]) for (const x of [-1.6, 1.6]) add(this.rbox(0.18, 5.1, 0.18, 0.06), frame, side * 0.2 + x, 2.55, z);
@@ -3862,7 +3955,10 @@ Object.assign(R3, {
   makeObstacle(o) {
     const THREE = T3, g = new THREE.Group(), add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, typeof mat === "string" ? this.toon(mat) : mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
     const t = o.type;
-    const own = (t === "kiosk" || t === "barrier") && this.propModel(t, t === "kiosk" ? 12 : 7.6, 0, 0);
+    // owner-supplied models where available, sized to the same collision footprint (width across the lane, and the
+    // height you must clear for low ones, so what you see is what you hit)
+    const FIT = { kiosk: [11.6], barrier: [7.6], bin: [2.5], bench: [6.2, 2.9], column: [4.4, 9.6] }[t];
+    const own = FIT && this.propModel(t, FIT[0], 0, 0, false, false, FIT[1] || 0);
     if (own) { g.add(own); return this.place(g, 0, 0); }
     if (t === "bin") { add(this.cyl(1.1, 1, 3.2, 14), "#3f6b4a", 0, 1.6, 0); add(this.cyl(1.25, 1.25, 0.4, 14), "#2f4f37", 0, 3.3, 0); for (const y of [1.2, 2.2]) add(this.cyl(1.12, 1.12, 0.12, 14), "#5d8a68", 0, y, 0); }
     else if (t === "cone") { add(this.cyl(0.18, 1, 2.8, 16), "#ff7a2a", 0, 1.6, 0); add(this.cyl(0.62, 0.78, 0.5, 16), "#f4f1ea", 0, 1.7, 0); add(this.rbox(2.2, 0.3, 2.2, 0.1), "#2a2a2a", 0, 0.15, 0); }
@@ -4008,12 +4104,14 @@ Object.assign(R3, {
   /* ---------- streaming: keep only what's near the player in the scene ---------- */
   stream(G, T, pl, night, lights, dt) {
     if (!this.blds || this.bldT !== T) { this.blds = this.layoutBuildings(T); this.bldT = T; }
+    if (this.propMats) { const e = clamp(night * 0.18, 0, 0.18), w = clamp(night * 1.15, 0, 1); for (const m of this.propMats) m.emissiveIntensity = m.userData.windows ? w : e; }
     const seen = new Set(), live = this.live, s0 = Math.max(0, Math.floor(pl.z / SEG) - 12), s1 = Math.min(T.segs.length - 1, s0 + this.q.view);
     const want = (key, make) => { let e = live.get(key); if (!e) { e = { obj: make() }; if (!e.obj) return null; live.set(key, e); this.scene.add(e.obj); } seen.add(key); return e.obj; };
     // buildings (sorted by start): binary search for the first in range
     const B = this.blds; let lo = 0, hi = B.length; const zMin = s0 * SEG - 3000; while (lo < hi) { const m = (lo + hi) >> 1; if (B[m].z1 < zMin) lo = m + 1; else hi = m; }
     for (let i = lo; i < B.length && B[i].z0 < s1 * SEG; i++) {
-      const g = want(B[i], () => this.makeBuilding(B[i]));
+      const g = want(B[i], () => (B[i].glb && this.makeGlbBuilding(B[i])) || this.makeBuilding(B[i]));
+      if (g.userData.glb) continue;
       g.userData.day.color.set(night > 0.5 ? "#ffffff" : mixHex("#ffffff", this.pal.sun, 0.25)); g.userData.night.opacity = clamp(night * 1.25, 0, 1); g.userData.nightMesh.visible = night > 0.02;
       if (g.userData.ad) g.userData.ad.map = night > 0.5 ? g.userData.adN : g.userData.adD;
     }

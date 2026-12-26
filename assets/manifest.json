@@ -5,6 +5,35 @@
       "stara": "models/urban_star.glb",
       "kuba": "models/backpacker.glb",
       "ola": "models/starcap.glb"
+    },
+    "props": {
+      "lamp": "models/props/street_furniture.glb#lamp",
+      "stop": "models/props/street_furniture.glb#shelter",
+      "bench": "models/props/street_furniture.glb#bench",
+      "bin": "models/props/street_furniture.glb#bin",
+      "column": "models/props/street_furniture.glb#column",
+      "rack": "models/props/street_furniture.glb#rack",
+      "tree_oak": "models/props/plants.glb#oak",
+      "tree_birch": "models/props/plants.glb#birch",
+      "tree_spruce": "models/props/plants.glb#spruce",
+      "tree_young": "models/props/plants.glb#young_tree",
+      "bush": "models/props/plants.glb#bush",
+      "planter": "models/props/plants.glb#planter",
+      "kiosk": "models/props/buildings.glb#kiosk",
+      "bld_block": "models/props/buildings.glb#block",
+      "bld_tenement": "models/props/buildings.glb#tenement",
+      "bld_factory": "models/props/buildings.glb#factory",
+      "bld_office": "models/props/buildings.glb#office",
+      "bld_shop": "models/props/buildings.glb#shop",
+      "bld_tower": "models/props/architecture.glb#tower",
+      "bld_pavilion": "models/props/architecture.glb#pavilion",
+      "bld_mill": "models/props/architecture.glb#mill",
+      "bld_modern": "models/props/architecture.glb#modern",
+      "bld_nouveau": "models/props/old_town.glb#nouveau",
+      "bld_gable": "models/props/old_town.glb#gable",
+      "bld_milkbar": "models/props/old_town.glb#milkbar",
+      "bld_house": "models/props/old_town.glb#house",
+      "bld_hall": "models/props/old_town.glb#hall"
     }
   }
 }

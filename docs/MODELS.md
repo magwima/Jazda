@@ -1,6 +1,6 @@
 # Your own 3D models in Jazda!
 
-The 3D view can use your Blender models instead of the built-in ones: the four skaters, and the kiosk, road barrier, tram shelter and tram. Everything else (gameplay, collisions, tricks, animation timing) stays the same. A model you don't supply keeps the built-in version.
+The 3D view can use your Blender models instead of the built-in ones: the four skaters, street props (lamps, tram shelter, benches, bins, advert columns, bike racks, trees, bushes, planters, the kiosk, the road barrier, the tram) and buildings. Everything else (gameplay, collisions, tricks, animation timing) stays the same. A model you don't supply keeps the built-in version.
 
 > **Skaters need models.** The built-in 3D skater bodies were removed in December 2026: each skater is an invisible skeleton plus its GLB body (Stary `stary.glb`, Stara `urban_star.glb`, Kuba `backpacker.glb`, Ola `starcap.glb`). A skater without its own model borrows another skater's model. If no skater model can load at all (for example the game was opened as a file instead of from the website), the game switches to the HD view.
 >
@@ -86,3 +86,25 @@ File → Export → glTF 2.0 (.glb), with:
 - **Compression:** off (keeps loading simple)
 
 Then add the file to `assets/manifest.json` and reload the game. To check a rig before exporting, compare your bone names with the table above.
+
+
+## Prop collections (one GLB, many props)
+
+A file can hold several props as separate named objects; list each one as `file.glb#name`. The file is downloaded once.
+
+```json
+"props": { "lamp": "models/props/street_furniture.glb#lamp", "bld_block": "models/props/buildings.glb#block" }
+```
+
+Meshy-style "collection sheets" come as one merged mesh. `tools/split-props.mjs` splits them: it joins touching triangles into parts, groups overlapping parts, writes a thumbnail per part (`analyze`), then writes the parts you name as one GLB with a single resized JPEG texture (`export`). `tools/night-windows.py` finds the window panes in a building texture and makes a night light map; pass it to `export` with `NIGHT=` and the windows light up after dark.
+
+| Kind | Used for | Sized to |
+|---|---|---|
+| `lamp` | street lamps (mirrored on the right-hand pavement) | 8.8 m tall |
+| `stop` | tram shelters, open side to the road | 8.6 m long |
+| `bench`, `bin`, `column`, `kiosk`, `barrier` | obstacles in the lanes, and benches/bins/columns as pavement dressing | the obstacle's collision width (and height for low ones) |
+| `rack`, `bush`, `planter` | pavement dressing | fixed heights |
+| `tree_oak`, `tree_birch`, `tree_spruce`, `tree_young` | street and park trees, a city-specific mix | up to 8.8 m |
+| `bld_*` (block, tenement, factory, office, shop, tower, pavilion, mill, modern, nouveau, gable, milkbar, house, hall) | about half the buildings along the street, a city-specific mix | the building slot's width |
+
+Props without a model keep the built-in version. Collision never comes from the models. The HD and Pixel views don't use these models.
