@@ -1,10 +1,10 @@
-# Jazda! Polish Streets
+# Jazda! Polish Streets — Street Signals
 
-A street-skating racer through Warsaw, Rzeszów, Gdańsk and Wrocław. Play it in real 3D (the default), in smooth 2.5D HD, or in the original pixel-art style. It is one HTML file plus a bundled copy of the free Three.js library in `vendor/three`: no build step, no server, no paid libraries. All the art and music is generated in code.
+A street-skating racer through Warsaw, Łódź, Kraków, Wrocław, Gdańsk and Rzeszów, with a six-chapter story campaign (*Street Signals*, 24 missions plus local challenges and a postgame). Play it in real 3D (the default), in smooth 2.5D HD, or in the original pixel-art style. It is one HTML file plus a bundled copy of the free Three.js library in `vendor/three`: no build step, no server, no paid libraries. All the art and music is generated in code.
 
 ## Play it on GitHub Pages
 
-1. Create a new repository (for example `jazda`) and upload `index.html`, `README.md`, `.nojekyll` and the `vendor` folder.
+1. Create a new repository (for example `jazda`) and upload `index.html`, `README.md`, `.nojekyll`, and the `js`, `assets` and `vendor` folders.
 2. Go to **Settings → Pages**. Under **Source**, choose **Deploy from a branch**, then pick **main** and **/(root)**, and click **Save**.
 3. After a minute or two the game is live at `https://<your-username>.github.io/jazda/`.
 
@@ -30,14 +30,15 @@ Art direction lives in `docs/ART_BIBLE.md`: a stylised Polish street-skate racer
 
 ## Features
 
-- **Two modes:** Race (you against 3 AI rivals, about 2 minutes) and Score Run (90 seconds).
-- **Four cities**, each with its own landmarks, colours, music and a day/night cycle. Weather can be clear, rain or snow.
+- **Campaign:** *Street Signals*, six chapters and 24 story missions, a local challenge in every city, medals, story scenes, a Crew Journal and a postgame. Design: `GAME_DESIGN.md`.
+- **Two quick modes:** Race (you against 3 AI rivals, about 2 minutes) and Score Run (90 seconds).
+- **Six cities**, each with its own landmarks, colours, music and a day/night cycle. Weather can be clear, rain or snow.
 - **Three difficulties** (Easy, Hard, Expert). They change top speed, obstacle density, rival skill and aggression, the rail catch window, balance drift and the score multiplier.
 - **Moves:** grinds with a balance meter, flip and grab tricks, manuals, combos, a boost meter, kicker ramps and boost pads.
 - **Landing feel:** press jump just before you land and you ollie again the moment the wheels touch. A flip that's nearly round at touchdown is saved as a *sketchy* landing instead of a crash, and a flip caught just before touchdown scores a *Late Catch*.
 - **Animation:** the skaters pop the tail and level the board on an ollie, flick the board on a flip and pull their knees up to catch it, reach a hand to the board edge on grabs, soak up landings with their knees, lean and windmill their arms on rails, and fall, slide and get back up after a bail. Springs blend every move into the next.
 - **Paint shot:** unlock it in the skill tree or pick up paint crates. Rivals on Hard and Expert shoot back, but always flash a red "!" first.
-- **Progression:** XP levels, stars, skill points, a 5 × 3 skill tree, 5 boards, outfits, decals, trails and victory poses.
+- **Progression:** XP levels, reputation, per-skater mastery, stars, skill points, a three-branch skill tree (Flow, Control, Style) with free respec, 10 boards including four signature decks, decals, trails and victory poses.
 - **Collectibles:** 20 hidden items, 5 per city (mermaid badges, golden pączki, seagulls and gnomes).
 - **Saving:** auto-saves to `localStorage` with a versioned format, plus JSON export and import.
 - **Accessibility:** colourblind mode (shapes and outlines, not only colour), three text sizes, reduced motion, subtitles for every voice line, remappable keys and full keyboard menus.

@@ -18,3 +18,14 @@ You are collaborating on Jazda! Polish Streets, an original arcade street-skate 
 - Prefer small reversible edits. Verify with project-appropriate tests, matched screenshots and performance metrics; note inability to test openly.
 - Keep the owner informed at every gate; stop and report before the next stage.
 - Report files changed, rationale, test commands/results, screenshots, measured performance, limitations and suggested next step. Do not claim tests passed without running them.
+
+## Production brief (December 2026)
+- The owner's master brief is **JAZDA_MASTER_PRODUCTION_PROMPT.md** (campaign *Street Signals*, gates G0–G9). Read it, then **PRODUCTION_STATUS.md**, then `git status` / `git log`, and continue from the first incomplete gate. The brief authorises autonomous work through every unblocked gate; merging to main, pushing and deploying still need the owner's explicit authorization for the exact commit.
+- Design and art: GAME_DESIGN.md, ART_DIRECTION.md (with docs/ART_BIBLE.md), docs/ASSETS.md. Tests: TEST_PLAN.md. Changes: RELEASE_NOTES.md.
+- Campaign data and rules are in `js/campaign.js` (pure JS, runs in Node). The game is `index.html`.
+
+## Run and test
+- Serve: `python3 -m http.server 8793` in the repo root, open http://localhost:8793/
+- Unit + data validator: `node --test tests/unit.mjs`
+- Browser tests need Playwright and a Chromium (`CHROME=/path/to/chromium`):
+  `node tests/missions.mjs 8793` (bot clears every mission) · `node tests/e2e.mjs 8793` (scenarios A–I) · `node tests/smoke.mjs 8793` · `node tests/screens.mjs <outdir> 8793` · `node tests/perf.mjs 8793 3d warsaw` · `node tests/leak.mjs 8793`
