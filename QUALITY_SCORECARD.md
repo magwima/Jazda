@@ -17,6 +17,6 @@ Categories: **V** visual identity · **M** signature mechanic · **F** flow / ro
 | 07 Lagos Electric | 5 | 7 | 6 | 7 | 7 | 9 | 8 | Market carts/scooters move and the AI predicts them; stalls are simple; buildings generic until the models arrive. |
 | 08 Johannesburg Gold Rush | 5 | 7 | 7 | 8 | 7 | 9 | 8 | Descents add speed and chain rails; no jacarandas, mine headgear or skyline models yet. |
 
-Stability is 9, not 10: every track finishes cleanly in 3D and HD with no page errors (tests/world.mjs), but the campaign bot needed retries once on L-LOD (flaky, see BUG_TRACKER) and real-GPU / device testing hasn't been possible.
+Stability is 9, not 10: every track finishes cleanly in 3D and HD with no page errors (tests/world.mjs), but the campaign bot misses one poster on L-LOD in full runs (pre-existing: main does the same, see BUG_TRACKER WT-8) and real-GPU / device testing hasn't been possible.
 
 **What moves visuals to 8–9:** the owner's Meshy model sets (see NEXT_ACTIONS), a proper side-on tram, arched bridges and crane, and per-city props.

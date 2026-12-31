@@ -29,3 +29,11 @@ Presentation
 
 ## Status
 See QUALITY_SCORECARD.md (honest scores), BUG_TRACKER.md, PERFORMANCE_REPORT.md, NEXT_ACTIONS.md.
+
+## Test results for the 2.2.0 milestone (final build, this session)
+- Unit + validators: 24/24.
+- tests/world.mjs: 8/8 tracks finish (3D and HD), 137–156 s races, power-ups, crossings, decks, saved results.
+- e2e: 9/9 (A, B, F, I after the load-order fix; C, D, E, G, H on the final build).
+- Smoke (every Quick Race city × mode × view, all screens, resizes, attract run): 0 issues.
+- Mission bot: 30/31, the miss (L-LOD) is identical on main in a side-by-side full run (pre-existing flake).
+- Perf: see PERFORMANCE_REPORT.md.

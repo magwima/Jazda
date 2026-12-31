@@ -9,7 +9,7 @@
 | WT-5 | Fixed | Low | Scooter riders in Lagos were drawn giant. | Scale multiplied, not replaced. |
 | WT-6 | Fixed | Low | Deck shadows were drawn on the street below. | Shadow sits on the deck height. |
 | WT-7 | Fixed | Low | World Tour wins added stars to Quick Race city keys. | World Tour stars are stored under their own keys. |
-| WT-8 | Open | Low | Campaign bot flake: L-LOD (Łódź posters, 1-minute limit) failed in two full runs, passed alone 2/2 (once on the 3rd try). Main passes alone 3/3. No logic change found on non-World Tour tracks; likely bot timing variance. | Watch in the next full runs. |
+| WT-8 | Open (pre-existing) | Low | Campaign bot flake: L-LOD (Łódź posters, 1-minute limit) reaches 7/8 posters in full bot runs. **main 2.1.0 fails it the same way in a full run** (side-by-side run, same session); both pass it when run alone. Not caused by World Tour. | Bot steering near the 8th poster; tune the bot or the poster spacing. |
 | WT-9 | Open | Low | Beat pads use a 120 BPM clock that isn't phase-locked to the generated music. | Lock to Audio2's step clock. |
 | WT-10 | Open | Low | HD fallback draws the tunnel ceiling low on hills; walls are flat colour. | Cosmetic. |
 | WT-11 | Known | Info | Pre-existing: favicon 404 in some runs; lamp glows invisible in headless renders. | Unchanged from 2.1.0. |
