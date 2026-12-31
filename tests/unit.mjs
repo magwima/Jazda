@@ -137,3 +137,35 @@ test("save: corrupted campaign fields are repaired", () => {
   const t = { campaign: "broken" }; sanitizeCampaign(t); assert.equal(typeof t.campaign.done, "object");
 });
 test("save: rejects non-objects", () => { assert.throws(() => migrateToV2(null)); assert.throws(() => migrateToV2("x")); });
+
+/* ---------- World Tour track data (js/tracks.js) ---------- */
+const WT = require("../js/tracks.js");
+test("world tour: eight tracks, data validator clean", () => {
+  assert.equal(WT.ORDER.length, 8); assert.deepEqual(WT.validateTracks(), []);
+  const want = { neon: "Warsaw Neon Rush", royal: "Kraków Royal Run", baltic: "Gdańsk Baltic Blast", river: "Wrocław River Riot", brooklyn: "Brooklyn Block Party", atlanta: "Atlanta Street Legends", lagos: "Lagos Electric", joburg: "Johannesburg Gold Rush" };
+  for (const [k, n] of Object.entries(want)) assert.equal(WT.TRACKS[k].name, n);
+});
+test("world tour: every track has its signature set pieces", () => {
+  const has = (k, type) => WT.TRACKS[k].sections.some(s => s.type === type);
+  assert.ok(has("neon", "crossing") && has("neon", "deck") && has("neon", "tunnel") && has("neon", "construction") && has("neon", "jump"));
+  assert.ok(has("royal", "island")); assert.ok(WT.TRACKS.baltic.sections.some(s => s.type === "deck" && s.osc)); assert.ok(WT.TRACKS.river.sections.some(s => s.kind === "footbridge"));
+  assert.ok(has("brooklyn", "rhythm") && WT.TRACKS.brooklyn.sections.some(s => s.kind === "elevated")); assert.ok(has("atlanta", "trickzone"));
+  assert.ok(has("lagos", "movers")); assert.ok(has("joburg", "descent"));
+});
+test("world tour: stretched road covers race plus run-off", () => {
+  for (const k of WT.ORDER) { const t = WT.TRACKS[k]; const n = 70 + WT.roadFor(t).reduce((a, r) => a + r[0] + r[1] + r[2], 0); assert.ok(n >= t.len + 250 && n <= t.len + 270, `${k}: ${n}`); }
+});
+test("world tour: unlock chain and medals", () => {
+  const save = { world: {} };
+  assert.ok(WT.unlocked(save, "neon")); assert.ok(!WT.unlocked(save, "royal"));
+  save.world.neon = { medal: 1 }; assert.ok(WT.unlocked(save, "royal")); assert.ok(!WT.unlocked(save, "baltic"));
+  assert.deepEqual([1, 2, 3, 4].map(WT.medalFor), [3, 2, 1, 0]);
+});
+test("world tour: validator catches unfair data", () => {
+  const t = WT.TRACKS.neon, keep = JSON.stringify(t.sections);
+  t.sections.push({ type: "crossing", at: 335, kind: "tram", period: 2, dur: 1.9 });
+  t.sections.push({ type: "deck", at: 2000, len: 100, lane: 1, h: 700, gaps: [[50, 3]] });
+  const errs = WT.validateTracks(); t.sections = JSON.parse(keep);
+  assert.ok(errs.some(e => /under 2 s/.test(e))); assert.ok(errs.some(e => /gap/.test(e))); assert.ok(errs.some(e => /overlaps/.test(e)));
+  assert.deepEqual(WT.validateTracks(), []);
+});

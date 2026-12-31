@@ -168,6 +168,43 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
 @keyframes pulse{to{filter:brightness(1.5)}}
 .hshot{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--ui));opacity:.35}
 .hshot.ready{opacity:1}
+.mbtn.wt{background:linear-gradient(120deg,#2a1f6e,#7a3cff 60%,#ffc445);color:#fff}
+.mbtn.wt small{color:#ffe9a8}
+.wtgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 12px}
+.wcard{position:relative;text-align:left;border:0;border-radius:12px;padding:12px 12px 10px;min-height:118px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2) 70%,var(--c3));box-shadow:0 3px 0 rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;font:inherit;overflow:hidden}
+.wcard::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 8px,transparent 8px 22px);pointer-events:none}
+.wcard.sel{outline:4px solid #fff;outline-offset:-4px}
+.wcard.locked{filter:grayscale(.85) brightness(.6);cursor:not-allowed}
+.wcard .wn{font-weight:900;font-size:30px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.wcard .wf{position:absolute;right:10px;top:10px;font-weight:800;font-size:11px;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:5px}
+.wcard .wb b{display:block;font-size:15px;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.wcard .wb small{opacity:.9;font-size:12px}
+.wcard .wm{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.wcard .wm i,.wres i{font-style:normal;font-size:11px;font-weight:800;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:5px}
+.md.m3{background:#c89a1a!important}.md.m2{background:#8a96a8!important}.md.m1{background:#a8643a!important}
+.wres i{font-size:13px;color:#fff;background:#3d3a4f;margin-right:4px}.wres i.pb{background:#e83a43}
+.wdet{border-left:10px solid var(--c2)}
+.wdet .wsig{font-weight:800;color:#3d3a4f;margin:2px 0}
+.wintro{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;color:#fff;padding:14px 26px;border-radius:12px;background:linear-gradient(135deg,var(--c1),var(--c2) 70%,var(--c3));box-shadow:0 6px 0 rgba(0,0,0,.35);animation:wint 3.4s ease forwards;pointer-events:none}
+.wintro .n{display:block;font-weight:800;font-size:13px;letter-spacing:.1em;opacity:.9}
+.wintro b{display:block;font-size:calc(34px * var(--ui));font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.wintro small{font-size:14px;font-weight:700}
+@keyframes wint{0%{opacity:0;transform:translate(-50%,-14px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+.reduced .wintro{animation:none}
+@media (max-width:820px){.wtgrid{grid-template-columns:repeat(2,1fr)}}
+.hwarn{position:absolute;left:50%;top:15%;transform:translateX(-50%);font-weight:900;font-size:calc(20px * var(--ui));letter-spacing:.06em;color:#fff;background:#d0263a;border:3px solid #fff;border-radius:10px;padding:6px 16px;box-shadow:0 4px 0 rgba(0,0,0,.35);animation:hwb .5s steps(2) infinite}
+.hwarn.go{background:#2a9a5a;animation:none}
+@keyframes hwb{50%{background:#7a1020}}
+.reduced .hwarn{animation:none}
+.hitem{display:none;align-items:center;gap:8px;font-size:calc(13px * var(--ui));font-weight:800;letter-spacing:.04em}
+.hitem.on{display:flex}
+.hitem .ib{width:38px;height:38px;border-radius:10px;border:2px solid #fff;display:grid;place-items:center;background:var(--ic,#444);box-shadow:0 0 14px var(--ic,#444);animation:ibp 1s ease-in-out infinite}
+.hitem .ib b{font-size:18px;color:#16131f}
+.hitem kbd{font:700 11px/1 inherit;background:rgba(0,0,0,.5);border-radius:4px;padding:3px 5px}
+@keyframes ibp{50%{transform:scale(1.08)}}
+.reduced .hitem .ib{animation:none}
+.hfx{display:flex;gap:4px}
+.hfx i{font-style:normal;font-size:calc(11px * var(--ui));font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid var(--c)}
 .hshot .ring{width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--pink) var(--p,100%), rgba(0,0,0,.4) 0);display:grid;place-items:center;border:2px solid #fff}
 .hshot .ring::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff}
 .hcollect{margin-left:auto;font-size:calc(13px * var(--ui));text-align:right}
@@ -358,6 +395,7 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
       </div>
       <div class="hmap" id="hMap" aria-hidden="true"><span class="fin">🏁</span></div>
       <div class="hobj" id="hObj" hidden aria-live="polite"></div>
+      <div class="hwarn" id="hWarn" hidden></div>
       <div id="feed"></div>
       <div id="pops"></div>
       <div id="big"></div>
@@ -367,10 +405,13 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
         <div class="hspeed"><span id="hSpeed">0</span><small> KM/H</small></div>
         <div class="hboost"><label>BOOST</label><div class="bar" id="hBoostBar"><i id="hBoost"></i></div></div>
         <div class="hshot" id="hShot"><div class="ring" id="hRing"></div><span id="hShotTxt">PAINT</span></div>
+        <div class="hitem" id="hItem" aria-live="polite"><div class="ib" id="hItemIco"><b id="hItemG"></b></div><span id="hItemTxt"></span><kbd id="hItemKey">E</kbd></div>
+        <div class="hfx" id="hFx"></div>
         <div class="hcollect" id="hCollect"></div>
       </div>
       <button class="tpause" id="tPause" type="button" aria-label="Pause">II</button>
       <div class="tbtns">
+        <button class="tb item" id="tItem" type="button" hidden>ITEM</button>
         <button class="tb fire" id="tFire" type="button">FIRE</button>
         <button class="tb" id="tGrab" type="button">GRAB</button>
         <button class="tb boost" id="tBoost" type="button">BOOST</button>
@@ -384,6 +425,7 @@ textarea{width:100%;min-height:90px;font:12px/1.3 ui-monospace,Menlo,monospace;b
 </div>
 
 <script src="js/campaign.js"></script>
+<script src="js/tracks.js"></script>
 <script>
 const SITE_MODE = true;
 "use strict";
@@ -396,10 +438,11 @@ const SITE_MODE = true;
 /* ---------------------------------------------------------------------
    CORE: constants, maths, seeded random
    --------------------------------------------------------------------- */
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const SAVE_KEY = "polish-streets-save";
 const SAVE_VERSION = 2;            // 2: campaign, mastery, new skills and cities (migrated from 1 by js/campaign.js)
 const JC = window.JazdaCampaign;   // campaign data, mission engine and progression rules
+const JT = window.JazdaTracks;        // World Tour track data (js/tracks.js)
 
 const VIEW = { w: 400, h: 225 };            // internal pixel resolution (changed by quality)
 const SEG = 200;                            // segment length (world units)
@@ -461,7 +504,16 @@ const CITIES = {
   lodz:    { name: "Łódź",     en: "Łódź",    seed: 5151, hills: 0.25, curves: 0.8, tram: true, water: false, collect: "boat",   collectName: "Paper boat", collectPl: "Łódka",
              blurb: "Red-brick mills, courtyard murals and long straight streets. Skate to the factory beat." },
   krakow:  { name: "Kraków",   en: "Kraków",  seed: 6262, hills: 0.7, curves: 1.2, tram: true,  water: true,  collect: "dragon", collectName: "Dragon badge", collectPl: "Smok",
-             blurb: "Ochre facades, cobbled squares and a castle hill over the river. Old streets, new lines." }
+             blurb: "Ochre facades, cobbled squares and a castle hill over the river. Old streets, new lines." },
+  /* World Tour cities: raced only on their World Tour track (not in Quick Race or the campaign) */
+  brooklyn: { name: "Brooklyn", en: "Brooklyn", seed: 8181, hills: 0.2, curves: 0.7, tram: false, water: false, worldOnly: true, collect: "star", collectName: "Star", collectPl: "Gwiazda",
+             blurb: "Brownstones and stoops under the elevated line. A summer block party." },
+  atlanta:  { name: "Atlanta", en: "Atlanta", seed: 8282, hills: 0.9, curves: 0.9, tram: false, water: false, worldOnly: true, collect: "star", collectName: "Star", collectPl: "Gwiazda",
+             blurb: "Downtown towers, oak-lined streets and skate parks under string lights." },
+  lagos:    { name: "Lagos", en: "Lagos", seed: 8383, hills: 0.2, curves: 0.9, tram: false, water: true, worldOnly: true, collect: "star", collectName: "Star", collectPl: "Gwiazda",
+             blurb: "Island towers, busy markets and the lagoon breeze." },
+  joburg:   { name: "Johannesburg", en: "Johannesburg", seed: 8484, hills: 1.6, curves: 0.9, tram: false, water: false, worldOnly: true, collect: "star", collectName: "Star", collectPl: "Gwiazda",
+             blurb: "Towers on the ridge, steep streets and jacarandas in bloom." }
 };
 const CITY_KEYS = ["warsaw", "rzeszow", "gdansk", "wroclaw", "lodz", "krakow"];
 const CITY_UNLOCK = { warsaw: 0, rzeszow: 0, gdansk: 3, wroclaw: 6, lodz: 2, krakow: 5 };   // stars needed (or reach the city in the campaign)
@@ -605,8 +657,8 @@ const GRABS = { indy: "Indy", melon: "Melon", method: "Method", stale: "Stalefis
    SAVE: versioned localStorage save, export / import
    --------------------------------------------------------------------- */
 const DEFAULT_KEYS = { left: ["ArrowLeft", "KeyA"], right: ["ArrowRight", "KeyD"], jump: ["Space", "ArrowUp", "KeyW"], manual: ["ArrowDown", "KeyS"],
-  flip: ["KeyK"], grab: ["KeyL"], boost: ["ShiftLeft", "ShiftRight"], fire: ["KeyF"], pause: ["Escape", "KeyP"] };
-const ACTION_NAMES = { left: "Left / lane", right: "Right / lane", jump: "Jump", manual: "Manual", flip: "Flip trick", grab: "Grab trick", boost: "Boost", fire: "Shoot", pause: "Pause" };
+  flip: ["KeyK"], grab: ["KeyL"], boost: ["ShiftLeft", "ShiftRight"], fire: ["KeyF"], item: ["KeyE", "KeyQ"], pause: ["Escape", "KeyP"] };
+const ACTION_NAMES = { left: "Left / lane", right: "Right / lane", jump: "Jump", manual: "Manual", flip: "Flip trick", grab: "Grab trick", boost: "Boost", fire: "Shoot", item: "Use power-up", pause: "Pause" };
 
 function freshSave() {
   const outfits = {}; CHAR_KEYS.forEach(k => outfits[k] = { ...CHARS[k].outfit });
@@ -615,7 +667,8 @@ function freshSave() {
     skills: { shot: 0, jump: 0, grind: 0, boost: 0, skin: 0, land: 0, flair: 0 },
     campaign: JC.Progress.freshCampaign(), mastery: { stary: 0, stara: 0, kuba: 0, ola: 0 },
     stars: {}, wins: 0, races: 0, firstWin: {}, best: {}, collect: { warsaw: [], rzeszow: [], gdansk: [], wroclaw: [], lodz: [], krakow: [] },
-    sel: { char: "stary", city: "warsaw", diff: "easy", mode: "race", tod: "auto", weather: "auto" },
+    sel: { char: "stary", city: "warsaw", diff: "easy", mode: "race", tod: "auto", weather: "auto", world: "neon" },
+    world: {},   // World Tour: per track { medal 0-3, best (finish time, s), plays, wins, score }
     outfits,
     opt: { music: 0.6, sfx: 0.8, quality: "auto", gfx: "3d", gfxChosen: false, reduced: false, colorblind: "off", text: "m", subs: true, voice: true, fps: false, keys: JSON.parse(JSON.stringify(DEFAULT_KEYS)) }
   };
@@ -636,6 +689,9 @@ function migrateSave(s) {
   for (const c of CHAR_KEYS) s.outfits[c] = { ...f.outfits[c], ...(s.outfits[c] || {}) };
   if (!CHARS[s.sel.char]) s.sel.char = "stary"; if (!CITIES[s.sel.city]) s.sel.city = "warsaw"; if (!DIFFS[s.sel.diff]) s.sel.diff = "easy";
   if (!["race", "score"].includes(s.sel.mode)) s.sel.mode = "race";
+  if (!s.world || typeof s.world !== "object") s.world = {};
+  for (const k of Object.keys(s.world)) { const w = s.world[k]; if (!JT.TRACKS[k] || !w || typeof w !== "object") { delete s.world[k]; continue; } w.medal = clamp(w.medal | 0, 0, 3); w.best = +w.best > 0 ? +w.best : 0; w.plays |= 0; w.wins |= 0; w.score = Math.max(0, +w.score || 0); }
+  if (!JT.TRACKS[s.sel.world]) s.sel.world = "neon";
   for (const k of Object.keys(f.skills)) s.skills[k] = clamp(s.skills[k] | 0, 0, 3);
   for (const k of ["xp", "sp", "spent", "wins", "races"]) s[k] = Math.max(0, +s[k] || 0);
   return s;
@@ -886,7 +942,11 @@ const SKIES = {
   gdansk:  [["#3c5577", "#b8889a", "#f2c2a0"], ["#5d8fc0", "#a9c8de", "#e3ecef"], ["#5f74a8", "#e8a8a0", "#ffd8b8"], ["#081428", "#132a4a", "#2a3f5e"]],
   wroclaw: [["#3d4870", "#a98aa6", "#f0cdb3"], ["#6a9bd1", "#b3cfe8", "#e9eef2"], ["#6878ac", "#e6aab4", "#ffd6b0"], ["#0a0f22", "#1b2444", "#3a3358"]],
   lodz:    [["#4a4a70", "#c88a7a", "#f2c8a0"], ["#5a8ac8", "#a8c4e0", "#e8e4dc"], ["#6a6a9a", "#e89a7a", "#ffcca0"], ["#0c1024", "#1e2240", "#4a3040"]],
-  krakow:  [["#46507e", "#d89a80", "#ffd0a0"], ["#4f8ed8", "#9ccaf0", "#f0ead8"], ["#7480b4", "#f0b088", "#ffd8a8"], ["#0c1228", "#202a50", "#503a4e"]]
+  krakow:  [["#46507e", "#d89a80", "#ffd0a0"], ["#4f8ed8", "#9ccaf0", "#f0ead8"], ["#7480b4", "#f0b088", "#ffd8a8"], ["#0c1228", "#202a50", "#503a4e"]],
+  brooklyn: [["#44507a", "#d89a8a", "#ffd2a8"], ["#4a86d0", "#9ec8ee", "#eef0ea"], ["#5a5a9a", "#f0907a", "#ffc890"], ["#0c1026", "#1e2446", "#4a3048"]],
+  atlanta:  [["#4a4a80", "#e0987a", "#ffd0a0"], ["#3f86d8", "#94c6f0", "#f2ecdc"], ["#6a4a8a", "#f0806a", "#ffc070"], ["#0a0a20", "#2a1a4a", "#6a2a3a"]],
+  lagos:    [["#4a6090", "#e0a07a", "#ffd8a0"], ["#2f8ee0", "#8cd0f4", "#f4f0e0"], ["#6a6aa0", "#f09a6a", "#ffd080"], ["#0a1226", "#1a2a4a", "#3a3a52"]],
+  joburg:   [["#4a4a7a", "#d8907a", "#ffcc98"], ["#4a8ad8", "#a0ccf0", "#f2ead6"], ["#5a4a8a", "#e8806a", "#ffbe60"], ["#0c0c22", "#221a40", "#4a2a3a"]]
 };
 const GROUND = {   // road, road alt, lane paint, curb a, curb b, pavement a, pavement b, water
   warsaw:  ["#6c6c72", "#66666c", "#f1ede2", "#d4d0c6", "#7d7a74", "#aaa397", "#9f998d", "#3a5d8a"],
@@ -894,6 +954,10 @@ const GROUND = {   // road, road alt, lane paint, curb a, curb b, pavement a, pa
   gdansk:  ["#5c5e66", "#575960", "#ece8de", "#d8d2c6", "#7a4a3e", "#9a7a6e", "#917266", "#2f5878"],
   wroclaw: ["#5e6068", "#595b63", "#eeeae2", "#d6d2ca", "#6c6e78", "#a39a8a", "#9a9182", "#3c6688"],
   lodz:    ["#625e5c", "#5c5856", "#efe6d8", "#d8ccbc", "#8a3a30", "#a89080", "#9e8676", "#3a5070"],
+  brooklyn: ["#5e5e64", "#58585e", "#f2e6b0", "#c8c4bc", "#7a7670", "#a89c8e", "#9e9284", "#3a5878"],
+  atlanta:  ["#605c5c", "#5a5656", "#f4ead0", "#d0c8b8", "#8a6a50", "#b8a088", "#ae967e", "#3a5878"],
+  lagos:    ["#605e5a", "#5a5854", "#f6e7a8", "#e0d4b0", "#c8a040", "#c8b08a", "#bea680", "#2f6a88"],
+  joburg:   ["#5c5a5e", "#565458", "#f2e6c0", "#d0c8bc", "#8a6a3a", "#b4a48a", "#aa9a80", "#3a5878"],
   krakow:  ["#6a665e", "#646058", "#f2ecdc", "#dcd2be", "#8a7a5a", "#b8a888", "#ae9e7e", "#3c6a8a"]
 };
 const NIGHT_OF = [0.3, 0, 0.12, 1], LIGHTS_OF = [0.45, 0, 0.55, 1];   // sunset is golden hour: bright, with the lamps coming on
@@ -910,6 +974,14 @@ function paletteAt(city, t) {
     road: dim(g[0]), road2: dim(g[1]), lane: dim(g[2]), curb1: dim(g[3]), curb2: dim(g[4]), walk: dim(g[5]), walk2: dim(g[6]), water: dim(g[7]),
     fog: mixHex(sky[2], nightTint, night * 0.3), dark: night };
 }
+
+/* World Tour looks: a track can push the time-of-day palette towards its own colours. */
+const LOOKS = {
+  neon: p => ({ ...p, hemiK: 0.95, hemiCol: "#8a7ad8", sky: ["#07061c", "#22175a", "#6a2fd0"], fog: "#24184e", sun: "#c8b8ff", night: 1, lights: 1, road: mixHex(p.road, "#2a2450", 0.25), road2: mixHex(p.road2, "#2a2450", 0.25), walk: mixHex(p.walk, "#3a2a6e", 0.3), walk2: mixHex(p.walk2, "#3a2a6e", 0.3) }),
+  legends: p => ({ ...p, sky: ["#0a0a20", "#2a1a4a", "#c85a3a"], fog: "#2a1a3a" })
+};
+const _paletteAt = paletteAt;
+paletteAt = function (city, t) { const p = _paletteAt(city, t); let L = null; try { L = Game.wdef && Game.T && Game.T.world ? LOOKS[Game.wdef.look] : null; } catch (e) { /* before the game exists */ } return L ? L(p) : p; };
 
 /* ---------- Characters ---------- */
 /* look = everything needed to draw one skater (from CHARS + outfit) */
@@ -1392,6 +1464,12 @@ function billboardHD(x, a, b, bg, fg, night) {
 }
 
 /* ---------- City roadside sprites (day + night versions) ---------- */
+const SHOPS_BY = {   // generic shop words for the World Tour cities (no brands)
+  brooklyn: [["DELI", "#2a5a3a", "#ffffff"], ["RECORDS", "#1a1a2a", "#ffd23a"], ["BARBER", "#e8e0c8", "#b8323a"], ["PIZZA", "#c8323a", "#ffffff"], ["LAUNDRY", "#2b5fa8", "#ffffff"], ["BOOKS", "#3a2a1e", "#f2d0a0"], ["BAGELS", "#f4e2c0", "#7a4a2a"]],
+  atlanta:  [["BBQ", "#3a2a1e", "#ffb03a"], ["SNEAKERS", "#1a1a2a", "#ff4fa0"], ["STUDIO", "#2a1a3a", "#ffd23a"], ["PEACH CAFE", "#ffc8a0", "#7a3a2a"], ["WINGS", "#e8743a", "#ffffff"], ["BARBER", "#e8e0c8", "#2a5a9a"]],
+  lagos:    [["SUYA", "#3a2a1e", "#ffb03a"], ["FABRICS", "#2ab07a", "#ffffff"], ["PHONES", "#2b5fa8", "#ffffff"], ["JOLLOF", "#e8743a", "#ffffff"], ["TAILOR", "#f4e2c0", "#7a4a2a"], ["MUSIC", "#1a1a2a", "#ffd23a"]],
+  joburg:   [["SHISA NYAMA", "#3a2a1e", "#ffb03a"], ["GALLERY", "#e8e0c8", "#3a3a3a"], ["COFFEE", "#3a2a1e", "#f2d0a0"], ["KOTA", "#ffd23a", "#7a2a1a"], ["BARBER", "#e8e0c8", "#8a5ac8"], ["RECORDS", "#1a1a2a", "#ffd23a"]]
+};
 const SHOPS = [["BAR MLECZNY", "#e8e0c8", "#2a5a3a"], ["ZAPIEKANKI", "#ffd23a", "#7a2a1a"], ["PIEKARNIA", "#f4e2c0", "#7a4a2a"], ["KWIATY", "#e8f0d8", "#3a6a2a"], ["KANTOR", "#1a3a6a", "#ffffff"],
   ["APTEKA", "#e8f4e8", "#1a7a3a"], ["KINO", "#2a1a3a", "#ffd23a"], ["BOCIEK 24/7", "#2b5fa8", "#ffffff"], ["PĄCZUŚ", "#e2508a", "#ffffff"], ["KAWA", "#3a2a1e", "#f2d0a0"], ["LODY", "#a8e0f0", "#7a2a5a"], ["MUZEUM", "#d8d0c0", "#3a3a3a"]];
 function litWindows(n, x, wins, rng, warm) {  // night: random lit windows (returned so the HD art lights the same ones)
@@ -1404,7 +1482,9 @@ function building(style, rng, city, wOverride) {
   const palettes = {
     warsaw: ["#e6d7b8", "#d9c29a", "#cdb89c", "#e8dcc6", "#c9a98a", "#b9b3a4", "#d4b48c"], rzeszow: ["#e8c27a", "#d98a6a", "#e8d8b0", "#b8c87a", "#e0a0a0", "#a8c8d8"],
     gdansk: ["#a8443a", "#c8a07a", "#e0c08a", "#7a8aa0", "#e8d0b0", "#c86a4a"], wroclaw: ["#e8b84a", "#7ab0c8", "#e88a6a", "#c8d8a0", "#d8a8c8", "#e8e0c8"],
-    lodz: ["#a8443a", "#9a3a32", "#b8563e", "#c8a07a", "#8a3a30", "#d8c8a8"], krakow: ["#e8c27a", "#d8a85a", "#e8d8b0", "#c8b48a", "#a8b878", "#e0b090", "#f0e0c0"] };
+    lodz: ["#a8443a", "#9a3a32", "#b8563e", "#c8a07a", "#8a3a30", "#d8c8a8"], krakow: ["#e8c27a", "#d8a85a", "#e8d8b0", "#c8b48a", "#a8b878", "#e0b090", "#f0e0c0"],
+    brooklyn: ["#9a4a36", "#8a3e2e", "#a8604a", "#7a3a2e", "#c8a888", "#b85a40"], atlanta: ["#b8563e", "#d8c8a8", "#8aa0b8", "#c8a07a", "#e8dcc6", "#a8443a"],
+    lagos: ["#f0c040", "#e8743a", "#58b0a0", "#e8e0d0", "#d84a4a", "#88c060", "#5a9ae0"], joburg: ["#c8a07a", "#d8c8a8", "#a8a0a0", "#e0b070", "#b8563e", "#e8dcc6"] };
   const wall = rng.pick(palettes[city]), wd = shade(wall, -0.18), trim = shade(wall, 0.25);
   const draw = (x, isNight) => {
     if (style === "glass") {
@@ -1447,7 +1527,7 @@ function building(style, rng, city, wOverride) {
     const top = style === "shopfront" ? 8 : 0;
     R(x, 0, top, w, h - top, wall); R(x, 0, top, w, 4, trim); R(x, 0, top + 4, w, 1, wd);
     if (style === "tenement") for (let j = 12; j < h - 30; j += 16) for (let i = 6; i < w - 8; i += 14) { R(x, i, j, 8, 11, "#2c3446"); R(x, i - 1, j - 2, 10, 2, trim); R(x, i - 1, j + 11, 10, 1, wd); wins.push([i, j, 8, 11]); }
-    const shop = rng.pick(SHOPS), sy = h - 28;
+    const shop = rng.pick(SHOPS_BY[city] || SHOPS), sy = h - 28;
     R(x, 2, sy, w - 4, 7, shop[1]); const tw = textW(shop[0]); pixText(x, shop[0], (w >> 1) - (tw >> 1), sy + 1, shop[2]);
     R(x, 4, sy + 9, w - 8, 15, isNight ? "#f2d68a" : "#9ab8c8"); R(x, 4, sy + 9, w - 8, 1, "#ffffff"); R(x, w >> 1, sy + 9, 1, 19, wd);
     for (let i = 4; i < w - 4; i += 6) R(x, i, sy + 7, 3, 2, i % 12 ? shop[1] : "#ffffff");   // striped awning
@@ -1470,7 +1550,9 @@ function makeCitySprites(city) {
   const rng = RNG(CITIES[city].seed + 99), out = { buildings: [], lamps: null, trees: [], extras: {} };
   const styles = { warsaw: [["block"], ["tenement", 70], ["tenement"], ["shopfront"], ["tenement", 96], ["glass"]], rzeszow: ["tenement", "tenement", "shopfront", "tenement", "block"],
     gdansk: ["brick", "gable", "granary", "brick", "shopfront", "gable"], wroclaw: ["gable", "tenement", "gable", "shopfront", "tenement"],
-    lodz: ["factory", "tenement", "brick", "shopfront", "factory", "tenement", "brick"], krakow: ["tenement", "gable", "shopfront", "tenement", "gable", "tenement", "shopfront"] }[city];
+    lodz: ["factory", "tenement", "brick", "shopfront", "factory", "tenement", "brick"], krakow: ["tenement", "gable", "shopfront", "tenement", "gable", "tenement", "shopfront"],
+    brooklyn: ["brick", "brick", "shopfront", "brick", "tenement", "brick", "shopfront"], atlanta: ["glass", "brick", "shopfront", "block", "glass", "factory", "shopfront"],
+    lagos: ["glass", "shopfront", "block", "shopfront", "glass", "block", "shopfront"], joburg: ["glass", "factory", "block", "shopfront", "glass", "brick", "factory"] }[city];
   // Warsaw's slots were restyled (more tenements, fewer glass towers) but keep the original widths, so its track is unchanged
   for (let i = 0; i < 14; i++) { const st = styles[i % styles.length], [style, wOv] = Array.isArray(st) ? st : [st]; out.buildings.push(building(style, rng, city, wOv)); }
   // street lamp
@@ -1495,7 +1577,11 @@ function makeCitySprites(city) {
     out.trees.push({ day: d.c, night: n.c });
   }
   // billboards with original ads
-  const ads = [["BOCIEK 24/7", "ZAWSZE OTWARTE", "#2b5fa8", "#ffffff"], ["PĄCZUŚ", "ŚWIEŻE CODZIENNIE", "#e2508a", "#ffffff"], ["KOMPOT BABCI", "JAK U BABCI", "#c8402a", "#ffe0a0"], ["JAZDA!", "WIELKI FINAŁ", "#1a1a2a", "#ffd23a"]];
+  const ads = { brooklyn: [["BLOCK RADIO", "LIVE ON THE AVE", "#c8402a", "#ffffff"], ["JAZDA!", "WORLD TOUR", "#1a1a2a", "#ffd23a"], ["CORNER JUICE", "FRESH DAILY", "#2ab07a", "#ffffff"], ["SUMMER JAM", "SATURDAY", "#2b5fa8", "#ffd23a"]],
+    atlanta: [["PEACH FM", "SUMMER NIGHTS", "#e8743a", "#ffffff"], ["JAZDA!", "WORLD TOUR", "#1a1a2a", "#ffd23a"], ["SKATE PARK", "OPEN LATE", "#7a3cff", "#ffffff"], ["SWEET TEA", "ICE COLD", "#c8402a", "#ffe0a0"]],
+    lagos: [["ISLAND FM", "LIVE FRIDAYS", "#2ab07a", "#ffffff"], ["JAZDA!", "WORLD TOUR", "#1a1a2a", "#ffd23a"], ["LAGOON TOURS", "SUNSET BOATS", "#2b5fa8", "#ffffff"], ["MARKET DAY", "EVERY SATURDAY", "#e8743a", "#ffffff"]],
+    joburg: [["GOLD FM", "CITY OF LIGHTS", "#c8901a", "#ffffff"], ["JAZDA!", "WORLD TOUR", "#1a1a2a", "#ffd23a"], ["ARTS WEEK", "MABONENG", "#8a5ac8", "#ffffff"], ["JACARANDA", "SPRING FAIR", "#7a4aa8", "#ffe0a0"]] }[city]
+    || [["BOCIEK 24/7", "ZAWSZE OTWARTE", "#2b5fa8", "#ffffff"], ["PĄCZUŚ", "ŚWIEŻE CODZIENNIE", "#e2508a", "#ffffff"], ["KOMPOT BABCI", "JAK U BABCI", "#c8402a", "#ffe0a0"], ["JAZDA!", "WIELKI FINAŁ", "#1a1a2a", "#ffd23a"]];
   out.billboards = ads.map(([a, b, bg, fg]) => {
     const d = mk(84, 46), n = mk(84, 46);
     for (const [m, night] of [[d, false], [n, true]]) {
@@ -1553,8 +1639,8 @@ function skylineHD(x, ops, night, layer) {
 }
 function makeSkyline(city) {
   const W = 800, H = 120, far = mk(W, H), farN = mk(W, H), near = mk(W, H), nearN = mk(W, H), rng = RNG(CITIES[city].seed);
-  const fc = { warsaw: "#7c7488", rzeszow: "#8a7a8a", gdansk: "#6a7088", wroclaw: "#6a7690", lodz: "#7a6a70", krakow: "#86788a" }[city];
-  const nc = { warsaw: "#353a58", rzeszow: "#5a4a58", gdansk: "#3e4660", wroclaw: "#3e4864", lodz: "#3a3448", krakow: "#3a3a58" }[city];
+  const fc = { warsaw: "#7c7488", rzeszow: "#8a7a8a", gdansk: "#6a7088", wroclaw: "#6a7690", lodz: "#7a6a70", krakow: "#86788a", brooklyn: "#76707e", atlanta: "#7a7488", lagos: "#6e7a8a", joburg: "#7a7080" }[city];
+  const nc = { warsaw: "#353a58", rzeszow: "#5a4a58", gdansk: "#3e4660", wroclaw: "#3e4864", lodz: "#3a3448", krakow: "#3a3a58", brooklyn: "#30344e", atlanta: "#2e2a4e", lagos: "#2a3650", joburg: "#342a4a" }[city];
   const draw = (m, col, isNight, layer) => {
     const x = m.x, lit = isNight ? (city === "warsaw" ? "#ffcf8a" : "#ffd88a") : null, ops = [];
     const Rr = (X, Y, w, h, c) => { R(x, X, Y, w, h, c); ops.push(["r", X, Y, w, h, c]); };
@@ -1587,6 +1673,32 @@ function makeSkyline(city) {
         for (const X of [60, 250, 470, 650]) { box(X, H - 30, 90, 30); for (let t = 0; t < 4; t++) for (let j = 0; j < 8; j++) Rr(X + t * 22, H - 30 - j, 22 * (1 - j / 8), 1, col); }
         for (const [X, h] of [[140, 92], [330, 104], [560, 86], [720, 98]]) { box(X, H - h, 7, h); Rr(X - 1, H - h, 9, 2, col); if (isNight) Rr(X + 3, H - h - 2, 1, 2, "#ff3030"); }
         box(400, H - 70, 22, 70); Rr(404, H - 82, 14, 12, col); Rr(409, H - 92, 4, 10, col);   // a mill clock tower
+      }
+      if (city === "brooklyn") {   // a suspension bridge across the river and rooftop water towers
+        Rr(0, H - 10, W, 10, isNight ? "#18304a" : "#6a90b8");
+        for (const X of [150, 330]) { box(X, H - 96, 12, 96); Rr(X - 2, H - 98, 16, 4, col); Rr(X + 3, H - 80, 6, 10, isNight ? "#18304a" : "#6a90b8"); }
+        for (let i = 0; i <= 60; i++) { const u = i / 60, X = 156 + u * 180, Y = H - 94 + Math.sin(u * Math.PI) * 60; Rr(X, Y, 3, 2, col); if (i % 4 === 0) Rr(X, Y, 1, H - 18 - Y, col); }
+        for (let i = 0; i <= 20; i++) { const u = i / 20; Rr(50 + u * 106, H - 18 - Math.sin(u * Math.PI / 2) * 76, 3, 2, col); Rr(342 + u * 100, H - 94 + Math.sin(u * Math.PI / 2) * 76, 3, 2, col); }
+        Rr(0, H - 20, W, 3, col);
+        for (const X of [520, 600, 700]) { box(X, H - 40, 40, 40); Rr(X + 12, H - 52, 14, 10, col); Rr(X + 11, H - 55, 16, 3, col); Rr(X + 13, H - 42, 2, 4, col); Rr(X + 23, H - 42, 2, 4, col); }
+      }
+      if (city === "atlanta") {   // a cluster of downtown towers with a round hotel tower, and a ridge of trees
+        for (let X = 0; X < W; X += 2) { const hh = 16 + Math.sin(X / 40) * 5 + Math.sin(X / 13) * 3; Rr(X, H - hh, 2, hh, shade(col, 0.1)); }
+        for (const [X, w, h] of [[280, 22, 100], [306, 18, 86], [330, 26, 112], [362, 20, 94], [420, 16, 78], [440, 24, 104]]) { box(X, H - h, w, h); Rr(X + w / 2 - 1, H - h - 8, 2, 8, col); if (isNight) Rr(X + w / 2, H - h - 9, 1, 2, "#ff3030"); }
+        box(390, H - 90, 18, 90); Rr(387, H - 94, 24, 6, col);
+        for (let j = 0; j < 12; j++) Rr(336 - j / 2 + 6, H - 124 + j, 2 + j, 1, col);
+      }
+      if (city === "lagos") {   // island towers over the lagoon, a long cable bridge
+        Rr(0, H - 14, W, 14, isNight ? "#18304a" : "#5a98c0");
+        for (const [X, w, h] of [[120, 20, 84], [146, 16, 70], [168, 24, 98], [200, 18, 76], [230, 14, 62], [640, 22, 80], [668, 18, 66]]) box(X, H - h, w, h);
+        box(450, H - 64, 6, 50); for (let k = 0; k < 9; k++) { Rr(453 - k * 9, H - 64 + k * 5, 1, 1, col); Rr(453 + k * 9, H - 64 + k * 5, 1, 1, col); for (let j = 0; j < k * 5; j += 2) { Rr(453 - k * 9 + j * 1.8 * 0, H - 64 + j, 0, 0, col); } }
+        for (let k = 1; k <= 8; k++) { x.strokeStyle = col; x.beginPath(); x.moveTo(453, H - 62); x.lineTo(453 - k * 12, H - 20); x.moveTo(453, H - 62); x.lineTo(453 + k * 12, H - 20); x.stroke(); }
+        Rr(300, H - 20, 320, 3, col);
+      }
+      if (city === "joburg") {   // towers on the ridge, a concrete telecom tower, flat-topped mine dumps
+        for (const [X, w] of [[40, 120], [600, 160]]) for (let i = 0; i < w; i += 2) { const u = i / w, hh = Math.min(1, Math.min(u, 1 - u) * 6) * 22; Rr(X + i, H - hh, 2, hh, shade(col, 0.12)); }
+        for (const [X, w, h] of [[260, 20, 90], [284, 26, 104], [314, 16, 80], [336, 22, 96], [366, 18, 74], [420, 28, 86]]) box(X, H - h, w, h);
+        box(470, H - 104, 6, 104); box(464, H - 96, 18, 8); box(467, H - 112, 12, 10); Rr(472, H - 122, 2, 10, col); if (isNight) Rr(472, H - 123, 2, 2, "#ff3030");
       }
       if (city === "krakow") {   // two unequal church towers, a castle on its hill, the river
         for (let X = 520; X < 800; X += 2) { const hh = 26 + Math.sin((X - 520) / 90 * Math.PI) * 18; Rr(X, H - hh, 2, hh, shade(col, 0.06)); }
@@ -1622,13 +1734,15 @@ const OB = {            // obstacle types: h = height you must clear (Infinity =
   kiosk:   { h: Infinity, w: 0.33, spr: "kiosk", low: false },
   column:  { h: Infinity, w: 0.17, spr: "column", low: false },
   ped:     { h: Infinity, w: 0.12, spr: "ped", low: false },
-  ramp:    { h: 0, w: 0.27, spr: "ramp", low: true, ramp: true }
+  ramp:    { h: 0, w: 0.27, spr: "ramp", low: true, ramp: true },
+  divider: { h: Infinity, w: 0.24, spr: "column", low: false }     // World Tour forks: a planted divider down the middle lane
 };
 
-function buildTrack(cityKey, diffKey, mode, md) {   // md: a campaign mission (its own seed, length, obstacle mix and markers)
+function buildTrack(cityKey, diffKey, mode, md, wt) {   // md: a campaign mission (its own seed, length, obstacle mix and markers); wt: a World Tour track (js/tracks.js)
   const city = CITIES[cityKey], diff = DIFFS[diffKey], mt = md ? md.track : null;
-  const rng = RNG(md ? hashStr(md.id) : city.seed * 31 + DIFF_KEYS.indexOf(diffKey) * 7 + (mode === "score" ? 1000 : 0));
-  const T = { city: cityKey, diff: diffKey, mode, segs: [], rails: [], trams: [], peds: [], hidden: [], length: 0, finish: 0, zones: [], gates: [], stageGates: [], mission: md ? md.id : null };
+  const rng = RNG(wt ? wt.seed + DIFF_KEYS.indexOf(diffKey) * 7 : md ? hashStr(md.id) : city.seed * 31 + DIFF_KEYS.indexOf(diffKey) * 7 + (mode === "score" ? 1000 : 0));
+  const T = { city: cityKey, diff: diffKey, mode, segs: [], rails: [], trams: [], peds: [], hidden: [], length: 0, finish: 0, zones: [], gates: [], stageGates: [], mission: md ? md.id : null, world: wt ? wt.key : null,
+    decks: [], crossings: [], tunnels: [], boxes: [], movers: [] };
   const segs = T.segs;
   const lastY = () => segs.length ? segs[segs.length - 1].y2 : 0;
   const addSeg = (curve, y) => {
@@ -1642,8 +1756,9 @@ function buildTrack(cityKey, diffKey, mode, md) {   // md: a campaign mission (i
     for (let i = 0; i < hold; i++) addSeg(curve, lerp(y0, y1, ease((enter + i + 1) / n)));
     for (let i = 0; i < leave; i++) addSeg((1 - ease(i / leave)) * curve, lerp(y0, y1, ease((enter + hold + i + 1) / n)));
   };
-  const total = mode === "race" ? (mt ? mt.len : diff.segs) : 3200;
+  const total = wt ? wt.len : mode === "race" ? (mt ? mt.len : diff.segs) : 3200;
   addRoad(0, 70, 0, 0, 0);
+  if (wt) for (const r of JT.roadFor(wt)) addRoad(r[0], r[1], r[2], r[3], r[4]);
   while (segs.length < total + 260) {
     const r = rng();
     const hill = rng.chance(0.55) ? rng.range(-1, 1) * 34 * city.hills : 0;
@@ -1656,12 +1771,13 @@ function buildTrack(cityKey, diffKey, mode, md) {   // md: a campaign mission (i
   /* Zones: trams, bridges, harbour, market square */
   const zone = (kind, from, len) => { for (let i = from; i < Math.min(from + len, segs.length); i++) segs[i].kind = kind; T.zones.push({ kind, from, len }); };
   const span = total - 300;
-  if (city.tram) for (const f of [0.18, 0.55]) zone("tram", Math.floor(span * f + rng.int(0, 90)), rng.int(150, 220));
-  if (cityKey === "wroclaw") for (const f of [0.1, 0.32, 0.48, 0.72, 0.88]) zone("bridge", Math.floor(span * f), rng.int(40, 60));
-  if (cityKey === "gdansk") for (const f of [0.38, 0.8]) zone("harbour", Math.floor(span * f), rng.int(120, 170));
-  if (cityKey === "rzeszow") for (const f of [0.3, 0.7]) zone("square", Math.floor(span * f), rng.int(80, 120));
-  if (cityKey === "warsaw") zone("bridge", Math.floor(span * 0.4), 50);
-  if (cityKey === "krakow") { zone("square", Math.floor(span * 0.28), rng.int(80, 110)); zone("bridge", Math.floor(span * 0.78), 50); }
+  if (wt) { for (const sc of wt.sections) if (sc.type === "zone") zone(sc.kind, sc.at, sc.len); }
+  else if (city.tram) for (const f of [0.18, 0.55]) zone("tram", Math.floor(span * f + rng.int(0, 90)), rng.int(150, 220));
+  if (!wt && cityKey === "wroclaw") for (const f of [0.1, 0.32, 0.48, 0.72, 0.88]) zone("bridge", Math.floor(span * f), rng.int(40, 60));
+  if (!wt && cityKey === "gdansk") for (const f of [0.38, 0.8]) zone("harbour", Math.floor(span * f), rng.int(120, 170));
+  if (!wt && cityKey === "rzeszow") for (const f of [0.3, 0.7]) zone("square", Math.floor(span * f), rng.int(80, 120));
+  if (!wt && cityKey === "warsaw") zone("bridge", Math.floor(span * 0.4), 50);
+  if (!wt && cityKey === "krakow") { zone("square", Math.floor(span * 0.28), rng.int(80, 110)); zone("bridge", Math.floor(span * 0.78), 50); }
 
   /* Scenery */
   const art = cityArt(cityKey);
@@ -1713,7 +1829,7 @@ function buildTrack(cityKey, diffKey, mode, md) {   // md: a campaign mission (i
   const lows = ["bin", "cone", "barrier", "bench"];
   let crates = 0;
   const end = Math.min(total - 60, segs.length - 60);
-  const hiddenAt = mode === "race" && !md ? [0.14, 0.33, 0.52, 0.7, 0.86].map(f => Math.floor(f * end)) : [];
+  const hiddenAt = mode === "race" && !md && !wt ? [0.14, 0.33, 0.52, 0.7, 0.86].map(f => Math.floor(f * end)) : [];
   let hiddenIdx = 0;
   for (let i = 45; i < end; ) {
     const seg = segs[i], tramZone = seg.kind === "tram";
@@ -1749,12 +1865,111 @@ function buildTrack(cityKey, diffKey, mode, md) {   // md: a campaign mission (i
     i += Math.max(used, Math.round(gap));
   }
   if (md) placeMissionMarkers(T, mt, rng, addOb, addItem, end, addRail);
+  if (wt) applyWorld(T, wt, rng, addOb, addItem, addRail);
   /* Fairness pass (no RNG, so layouts are otherwise unchanged): a rail drops you off low, so keep its lane clear just after it ends. */
   for (const r of T.rails) for (let j = r.s1 + 1; j <= r.s1 + 12 && j < segs.length; j++) segs[j].obs = segs[j].obs.filter(o => o.lane !== r.lane || o.ramp);
   /* Trams run along the middle lane in tram zones and move slower than you */
   for (const z of T.zones.filter(z => z.kind === "tram")) for (let s = z.from + 20; s < z.from + z.len - 30; s += rng.int(60, 95))
     T.trams.push({ z: s * SEG, len: 10 * SEG, x: 0, speed: BASE_MAX * 0.42, start: s * SEG, endZ: (z.from + z.len) * SEG, color: { warsaw: ["#f2c62a", "#c8313e"], gdansk: ["#e8e4dc", "#b8323a"], wroclaw: ["#e8eef4", "#2f6fb8"], lodz: ["#f2ede0", "#c8313e"], krakow: ["#2a4a8a", "#e8e8ec"] }[cityKey] || ["#f2c62a", "#c8313e"] });
   return T;
+}
+/* World Tour: lay a track's authored set pieces over the generated street (js/tracks.js describes them).
+   Each set piece first clears its footprint of random obstacles, so what's authored is always fair. */
+const wtOpen = k => JT.unlocked(S, k) && !!CITIES[JT.TRACKS[k].city];
+const beatOn = t => ((t * 2) % 1) < 0.42;          // 120 BPM: a pad is "on the beat" for the first part of each half second
+function applyWorld(T, wt, rng, addOb, addItem, addRail) {
+  const segs = T.segs, N = segs.length;
+  const clear = (i0, i1, lanes = [0, 1, 2], keepItems = false) => {
+    for (let j = Math.max(0, i0); j <= Math.min(N - 1, i1); j++) { const sg = segs[j];
+      sg.obs = sg.obs.filter(o => !lanes.includes(o.lane)); if (!keepItems) sg.items = sg.items.filter(it => !lanes.includes(it.lane));
+      if (sg.zebra) { sg.zebra = false; T.peds = T.peds.filter(pd => pd.seg !== j); } }
+    T.rails = T.rails.filter(r => { const hit = r.s1 + 12 >= i0 && r.s0 <= i1 && lanes.includes(r.lane); if (hit) for (let j = r.s0; j <= r.s1 && j < N; j++) segs[j].rails = segs[j].rails.filter(x => x !== r); return !hit; });
+  };
+  const box = (i, lane, y = 0) => { if (i >= N) return; const it = { type: "box", x: LANES[lane], lane, y: y + 260, base: y, taken: false, back: 0 }; segs[i].items.push(it); T.boxes.push(it); };
+  for (const sc of wt.sections) {
+    const at = sc.at;
+    switch (sc.type) {
+      case "boxes": clear(at - 2, at + 2, sc.lanes); for (const l of sc.lanes) box(at, l); break;
+      case "crossing": clear(at - 6, at + 6); addCrossing(T, at, sc.kind, { period: sc.period, dur: sc.dur, phase: sc.phase || 0, dir: sc.dir || 1 }); break;
+      case "jump": {
+        clear(at - 16, at + 8); for (const l of [0, 1, 2]) addOb(at - 10, "ramp", l, { boost: 1.5 });
+        for (let j = -6; j <= 12; j += 3) addItem(at + j, "star", 1, 520 + Math.cos(j / 12) * 200);
+        addCrossing(T, at, sc.kind, { period: sc.period, dur: sc.dur, phase: sc.phase || 0, warn: 1.2, under: true }); break;
+      }
+      case "deck": {
+        const inL = sc.inLen || 10, outL = sc.outLen || 0, s0 = at, s1 = at + sc.len, L = [sc.lane];
+        clear(s0 - inL - 4, s1 + outL + (outL ? 4 : 14), L);
+        const d = addDeck(T, { s0, s1, lane: sc.lane, h: sc.h, inLen: inL, outLen: outL, kind: sc.kind, osc: sc.osc || null, gaps: (sc.gaps || []).map(([a, b]) => [s0 + a, s0 + a + b]) });
+        const inGap = j => d.gaps.some(([a, b]) => j >= a - 2 && j < b + 2);
+        if (sc.stars) for (let j = s0 + 4; j < s1 - 2; j += 4) if (!inGap(j)) addItem(j, "star", sc.lane, sc.h + 170);
+        for (const g of d.gaps) for (let j = g[0] - 1; j <= g[1]; j += 2) addItem(j, "star", sc.lane, sc.h + 330 + Math.sin((j - g[0]) / (g[1] - g[0]) * Math.PI) * 220);
+        if (sc.pads) for (const o of sc.pads) for (let k = 0; k < 3; k++) if (!inGap(s0 + o + k * 4)) addItem(s0 + o + k * 4, "pad", sc.lane, sc.h, { base: sc.h });
+        if (sc.box) box(s0 + sc.box, sc.lane, sc.h);
+        if (sc.rail) { const r = addRail(s0 + sc.rail[0], sc.lane, sc.rail[1], false); r.h += sc.h; r.base = sc.h; for (let j = r.s0; j <= r.s1 && j < N; j++) for (const it of segs[j].items) if (it.type === "star" && it.lane === sc.lane && it.y < sc.h) it.y += sc.h; }
+        break;
+      }
+      case "tunnel": addTunnel(T, at, at + sc.len, { light: sc.light || "#ffc445" }); break;
+      case "construction": {
+        clear(at, at + sc.len); const n = sc.open.length, chunk = sc.len / n;
+        for (let k = 0; k < n; k++) { const open = sc.open[k], a = Math.floor(at + k * chunk), b = Math.floor(at + (k + 1) * chunk);
+          for (let j = a; j < b; j += 7) for (const l of [0, 1, 2]) if (l !== open) addOb(j, j % 14 === 0 ? "barrier" : "cone", l);
+          for (let j = a + 3; j < b; j += 5) addItem(j, "star", open, 160); }
+        for (let j = at; j <= at + sc.len && j < N; j++) segs[j].works = true;
+        break;
+      }
+      case "island": {
+        clear(at - 4, at + sc.len + 4); const s1 = at + sc.len;
+        for (let j = at; j < s1; j += 3) addOb(j, "divider", 1);
+        for (let j = at; j <= s1 && j < N; j++) segs[j].island = true;
+        const fill = (what, lane) => {
+          if (what === "rails") { addRail(at + 14, lane, Math.floor(sc.len * 0.32), true); addRail(at + Math.floor(sc.len * 0.55), lane, Math.floor(sc.len * 0.3), false); }
+          else if (what === "pads") { for (let j = at + 12; j < s1 - 10; j += 22) addItem(j, "pad", lane, 0); addOb(at + Math.floor(sc.len * 0.5), "cone", lane); }
+          else for (let j = at + 6; j < s1 - 4; j += 4) addItem(j, "star", lane, 160);
+        };
+        fill(sc.left, 0); fill(sc.right, 2); box(at + Math.floor(sc.len * 0.85), sc.right === "stars" ? 0 : 2);
+        break;
+      }
+      case "rails": clear(at - 6, at + sc.len + 12, [sc.lane]); addRail(at, sc.lane, sc.len, !!sc.ledge); break;
+      case "pads": for (let k = 0; k < (sc.n || 3); k++) addItem(at + k * 5, "pad", sc.lane, 0); break;
+      case "slick": clear(at - 3, at + 3, [sc.lane]); addSlick(T, at, sc.lane, sc.kind); break;
+      case "rhythm": {
+        clear(at, at + sc.len, [0, 1, 2], true); let l = 1;
+        for (let j = at + 6; j < at + sc.len; j += 11) { addItem(j, "pad", l, 0, { beat: true }); l = l === 1 ? (rng.chance(0.5) ? 0 : 2) : 1; }
+        for (let j = at; j <= at + sc.len && j < N; j++) segs[j].rhythm = true;
+        break;
+      }
+      case "trickzone": {
+        clear(at, at + sc.len);
+        let l = rng.int(0, 2);
+        for (let j = at + 10; j < at + sc.len - 30; j += 36) {
+          if (rng.chance(0.5)) { addOb(j, "ramp", l); for (let k = 3; k < 24; k += 3) addItem(j + k, "star", l, 200 + Math.sin(k / 26 * Math.PI) * 650); }
+          else addRail(j, l, rng.int(18, 26), rng.chance(0.4));
+          l = (l + rng.int(1, 2)) % 3;
+        }
+        for (let j = at; j <= at + sc.len && j < N; j++) segs[j].trickBoost = true;
+        break;
+      }
+      case "movers": {
+        clear(at, at + sc.len);
+        for (let k = 0; k < sc.n; k++) { const seg = Math.floor(at + (k + 0.5) * sc.len / sc.n), dir = rng.chance(0.5) ? 1 : -1;
+          for (let j = Math.max(0, seg - 18); j <= seg + 18 && j < N; j++) segs[j].market = true;
+          T.movers.push({ seg, kind: sc.kind, x: rng.range(-0.9, 0.9), vx: dir * rng.range(0.35, 0.55) * (sc.kind === "scooter" ? 1.5 : 1), lim: 0.95, w: sc.kind === "cart" ? 0.2 : 0.14, h: sc.kind === "cart" ? 330 : 300, col: rng.pick(["#e83a43", "#ffc445", "#2ab07a", "#2a6ae8", "#ff7a3a"]) }); }
+        break;
+      }
+      case "descent": for (let j = at; j <= at + sc.len && j < N; j++) segs[j].descent = true; break;
+      case "crowd": for (let j = at; j <= at + sc.len && j < N; j++) segs[j].crowd = true; break;
+    }
+  }
+  // a skater never lands from a deck drop or a kicker straight into something tall
+  for (const d of T.decks) if (!d.outLen) clear(d.s1, d.s1 + 14, [d.lane]);
+  // neon over the shop fronts on night tracks
+  if (wt.tod === "night") {
+    const words = wt.city === "warsaw" ? ["KINO", "BAR MLECZNY", "24h", "NOCNY", "KWIATY", "APTEKA", "KAWA", "PIEROGI", "FRYZJER", "DISCO", "ZAPIEKANKI", "SKLEP"] : ["RECORDS", "WINGS", "BARBER", "STUDIO", "OPEN", "TACOS", "JAZZ", "DONUTS", "SNEAKERS", "LIVE"];
+    const cols = wt.colors.concat(["#ff4fd8", "#4ff0ff"]); T.neon = [];
+    for (let i = 60, k = 0; i < wt.len; i += rng.int(14, 26), k++) { const side = k % 2 ? 1 : -1, sg = segs[i];
+      if (sg.tunnel || T.decks.some(d => Math.sign(d.x) === side && i >= d.s0 - d.inLen - 4 && i <= d.s1 + 4)) continue;
+      T.neon.push({ seg: i, side, y: rng.range(480, 720), word: rng.pick(words), col: rng.pick(cols) }); }
+  }
 }
 /* Campaign markers: checkpoint arches (one lane or the whole street), posters/route markers, gold finds above kickers,
    and banner arches between stages. Each spot is cleared of obstacles so it is always reachable. */
@@ -1790,6 +2005,95 @@ function placeMissionMarkers(T, mt, rng, addOb, addItem, end, addRail) {
   });
 }
 const segAt = (T, z) => T.segs[clamp(Math.floor(z / SEG), 0, T.segs.length - 1)];
+
+/* =====================================================================
+   WORLD FEATURES (World Tour tracks; also usable by any track):
+   decks      raised lanes (rooftops, viaducts, platforms) you reach from a kicker; gaps to jump; can move up and down
+   crossings  vehicles that sweep across the road on a timer, with signals that warn you first
+   tunnels    covered sections (visual + lighting)
+   slicks     oil / water patches: oil stops you steering for a moment, water splashes and slows a little
+   boxes      power-up boxes (item: one at a time)
+   ===================================================================== */
+const DECK_HW = 0.27;    // how far from a deck's lane centre you still stand on it (lane units)
+const DECK_TH = 150;     // slab thickness: you only hit a deck's edge if you meet it between (top - DECK_TH) and (top - 60)
+/** Deck surface height at segment position si (fractional), or -1 where there is no surface (before, after, in a gap). */
+function deckProf(d, si, t) {
+  const inL = d.inLen || 0, outL = d.outLen || 0;
+  if (si < d.s0 - inL || si >= d.s1 + outL) return -1;
+  let piece = 0;
+  if (d.gaps) for (const [a, b] of d.gaps) { if (si >= a && si < b) return -1; if (si >= b) piece++; }
+  // moving platforms: every piece after a gap rides up and down on its own beat; the first piece (with the ramp) stays put
+  const h = d.osc && piece > 0 ? d.h + Math.sin((t + d.osc.ph + piece * 1.3) * Math.PI * 2 / d.osc.per) * d.osc.amp : d.h;
+  if (si < d.s0) { const u = (si - (d.s0 - inL)) / inL; return h * (u * u * (3 - 2 * u)); }
+  if (si >= d.s1) { const u = 1 - (si - d.s1) / outL; return h * (u * u * (3 - 2 * u)); }
+  return h;
+}
+function deckProfStatic(d, si) { const o = d.osc; d.osc = null; const v = deckProf(d, si, 0); d.osc = o; return v; }
+/** Height you'd stand on at track position z, lateral x, if you're at height y (a deck above your head isn't your ground). */
+function groundAt(T, z, x, y = 0) {
+  if (!T || !T.decks || !T.decks.length) return 0;
+  const si = z / SEG, seg = T.segs[clamp(Math.floor(si), 0, T.segs.length - 1)];
+  if (!seg.decks) return 0;
+  let g = 0; const t = Game.time;
+  for (const d of seg.decks) if (Math.abs(x - d.x) < DECK_HW) { const pf = deckProf(d, si, t); if (pf > g && pf <= y + 60) g = pf; }
+  return g;
+}
+/** The edge of a deck you'd run into in lane `lane` at height y within the next `ahead` segments. */
+function deckWall(T, z, lane, y, ahead = 2) {
+  if (!T || !T.decks || !T.decks.length) return false;
+  const x = LANES[lane], t = Game.time, si0 = z / SEG;
+  for (let k = 0; k <= ahead; k++) { const si = si0 + k, sg = T.segs[clamp(Math.floor(si), 0, T.segs.length - 1)]; if (sg.decks) for (const d of sg.decks) { if (Math.abs(x - d.x) >= DECK_HW) continue; const pf = deckProf(d, si, t); if (pf > y + 60 && pf - DECK_TH - 260 < y) return true; } }
+  return false;
+}
+function addDeck(T, d) {
+  d = { kind: "roof", inLen: 10, outLen: 0, ...d }; d.x = LANES[d.lane]; T.decks = T.decks || []; T.decks.push(d);
+  for (let j = Math.max(0, d.s0 - d.inLen - 1); j <= d.s1 + d.outLen && j < T.segs.length; j++) (T.segs[j].decks ||= []).push(d);
+  // keep the deck lane clear of street obstacles on the climb (you're riding the ramp) and under the slab ends
+  for (let j = Math.max(0, d.s0 - d.inLen - 2); j < d.s0 + 2 && j < T.segs.length; j++) { const sg = T.segs[j]; sg.obs = sg.obs.filter(o => o.lane !== d.lane); sg.rails = sg.rails.filter(r => r.lane !== d.lane); }
+  return d;
+}
+/** Crossing state at time t: active (vehicle on the road), x (lateral centre), warn (signals flashing). */
+function crossingAt(cr, t) {
+  const u = ((t + cr.phase) % cr.period + cr.period) % cr.period, active = u < cr.dur, prog = u / cr.dur;
+  return { active, x: cr.dir * lerp(-2.1, 2.1, active ? prog : 0), warn: active || u > cr.period - cr.warn, left: cr.period - u };
+}
+const VEHICLES = {   // crossing vehicles: hw = half length across the road (lane units), h = height you'd have to clear
+  tram:  { hw: 0.95, h: 700, depth: 2.2, cols: ["#e8ecf0", "#d0263a"] },
+  bus:   { hw: 0.78, h: 620, depth: 2.0, cols: ["#f2c230", "#2a2a36"] },
+  car:   { hw: 0.36, h: 300, depth: 1.6, cols: ["#3a7ad8", "#e9dec6"] },
+  truck: { hw: 0.62, h: 520, depth: 2.0, cols: ["#e9dec6", "#e83a43"] },
+  container: { hw: 0.55, h: 520, depth: 1.8, cols: ["#e8743a", "#549dab"], hang: true }
+};
+function addCrossing(T, seg, kind, o = {}) {
+  const V = VEHICLES[kind], cr = { seg, kind, z0: seg * SEG - 0.5 * V.depth * SEG, z1: seg * SEG + 0.5 * V.depth * SEG, period: o.period || 5.2, dur: o.dur || 1.9, warn: o.warn || 1.6, phase: o.phase || 0, dir: o.dir || 1, ...V, ...o };
+  (T.crossings ||= []).push(cr); T.segs[seg].crossing = cr;
+  for (let j = seg - 3; j <= seg + 3; j++) if (T.segs[j]) T.segs[j].obs = T.segs[j].obs.filter(ob => ob.ramp);   // nothing else in the junction
+  return cr;
+}
+function addTunnel(T, s0, s1, o = {}) { const tn = { s0, s1, h: 1550, ...o }; (T.tunnels ||= []).push(tn); for (let j = s0; j <= s1 && j < T.segs.length; j++) { T.segs[j].tunnel = tn; T.segs[j].spr = T.segs[j].spr.filter(sp => sp.lamp && false); } return tn; }
+function addSlick(T, seg, lane, kind = "oil", o = {}) { const sl = { seg, x: LANES[lane], lane, hw: 0.24, kind, life: Infinity, ...o }; (T.segs[seg].slicks ||= []).push(sl); return sl; }
+function inTunnel(T, z) { const sg = T && T.segs[clamp(Math.floor(z / SEG), 0, T.segs.length - 1)]; return sg && sg.tunnel ? sg.tunnel : null; }
+
+/* Power-ups from boxes. Leaders roll defensive items, the back of the pack rolls catch-up ones. */
+const POWERS = {
+  turbo:  { name: "Turbo",        col: "#ffb02e", desc: "A burst of top speed" },
+  shield: { name: "Shield",       col: "#59d8e6", desc: "Blocks one crash, hit or spray" },
+  homing: { name: "Homing Spray", col: "#ff4fa0", desc: "Seeks the skater ahead and spins them out" },
+  shock:  { name: "Shockwave",    col: "#ffd23a", desc: "Wobbles everyone close to you" },
+  freeze: { name: "Freeze Pulse", col: "#9ad6ff", desc: "Slows the skaters ahead" },
+  magnet: { name: "Grind Magnet", col: "#c0c8d8", desc: "Pulls in stars; easier rail catches" },
+  multi:  { name: "Trick ×2",     col: "#e83a43", desc: "Tricks score double" },
+  oil:    { name: "Oil Slick",    col: "#7a6aa8", desc: "Drop a slick behind you" },
+  emp:    { name: "EMP",          col: "#7af0a0", desc: "Cuts everyone's boost" }
+};
+const POWER_KEYS = Object.keys(POWERS);
+const POWER_GLYPH = { turbo: "»", shield: "◈", homing: "➶", shock: "✺", freeze: "❄", magnet: "∩", multi: "×2", oil: "◉", emp: "ϟ" };
+function rollPower(s, G) {
+  const n = G.all.length, place = s.place || n, back = n > 1 ? (place - 1) / (n - 1) : 0.5;   // 0 = leading, 1 = last
+  const w = { turbo: 1 + back * 4, shield: 3 - back * 2, homing: 0.6 + back * 2.6, shock: 1.2, freeze: 0.3 + back * 2.6, magnet: 2.6 - back * 1.6, multi: 2.4 - back * 1.4, oil: 2.4 - back * 1.6, emp: 0.2 + back * 1.8 };
+  if (G.rivals.length === 0) { w.homing = w.freeze = w.emp = w.shock = w.oil = 0; }
+  let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(w)) { r -= v; if (r <= 0) return k; } return "turbo";
+}
 function roadYAt(T, z) { const s = segAt(T, z), f = (z % SEG) / SEG; return lerp(s.y1, s.y2, f); }
 
 /* ---------------------------------------------------------------------
@@ -1828,6 +2132,7 @@ class Skater {
     this.paintDur = 1.6 * (sk.skin >= 3 ? 0.6 : 1);
     this.shotLevel = sk.shot; this.coolMax = sk.shot >= 2 ? 2.5 : 4;
     this.sketchyAt = [0.78, 0.70, 0.62, 0.55][sk.land | 0];          // Soft Landing
+    this.item = null; this.itemCool = 0; this.turboT = 0; this.shieldT = 0; this.magnetT = 0; this.multiT = 0; this.frozenT = 0; this.slipT = 0; this.stunT = 0; this.empT = 0;
     this.graceT = 0.35 + 0.15 * (sk.flair | 0); this.varietyBonus = (sk.flair | 0) >= 3;   // Flow State
   }
   get onGround() { return this.state === "ride"; }
@@ -1835,6 +2140,8 @@ class Skater {
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   addMove(name, pts) {
     if (this.varietyBonus && !this.combo.names.includes(name)) pts = Math.round(pts * 1.2);
+    if (this.multiT > 0) pts *= 2;
+    if (Game.T && Game.T.world && segAt(Game.T, this.z).trickBoost) { this.boostMeter = Math.min(1, this.boostMeter + pts / 1400); if (this.isPlayer) this.emit("trickBoost"); }
     this.combo.pts += pts; this.combo.mult += 1; this.combo.names.push(name); this.lastTrick = name;
     this.boostMeter = clamp(this.boostMeter + 0.07 * this.boostGain, 0, 1);
     this.emit("trick", { name, pts });
@@ -1846,14 +2153,18 @@ class Skater {
     this.combo = { pts: 0, mult: 0, names: [] };
   }
   loseCombo() { if (this.combo.pts > 0) this.emit("lost", { pts: this.combo.pts }); this.combo = { pts: 0, mult: 0, names: [] }; }
+  /** A shield takes the hit instead (and gives a moment of protection). */
+  shielded() { if (this.shieldT > 0) { this.shieldT = 0; this.invuln = Math.max(this.invuln, 0.7); this.emit("shieldPop"); return true; } return false; }
   crash(reason) {
     if (this.invuln > 0 || this.state === "bail" || this.finished) return false;
+    if (this.shielded()) return false;
     this.state = "bail"; this.crashT = 0.9; this.speed *= (0.38 + 0.4 * this.resist); this.y = Math.max(0, this.y); this.vy = this.y > 0 ? 0 : 0;
     this.flip = null; this.grabbing = false; this.rail = null; this.manual = false; this.boosting = false;
     this.loseCombo(); this.emit("crash", { reason }); if (window.AUTOPILOT) (Skater.log ||= []).push((this.isPlayer ? "P:" : "R:") + reason); return true;
   }
   painted() {
     if (this.invuln > 0 || this.finished) return;
+    if (this.shielded()) return;
     this.paintT = this.paintDur; this.wobble = 1; this.speed *= (0.72 + 0.2 * this.resist); this.emit("painted");
     if (this.state === "grind") { this.bal += (Math.random() < 0.5 ? -0.6 : 0.6); }
   }
@@ -1867,22 +2178,28 @@ class Skater {
     this.t += dt; this.invuln = Math.max(0, this.invuln - dt); this.paintT = Math.max(0, this.paintT - dt); this.cool = Math.max(0, this.cool - dt);
     this.padT = Math.max(0, this.padT - dt); this.wobble = Math.max(0, this.wobble - dt * 1.2);
     this.landT = Math.max(0, this.landT - dt); this.jumpBuf = Math.max(0, this.jumpBuf - dt);
-    const seg = segAt(T, this.z);
+    for (const k of ["itemCool", "turboT", "shieldT", "magnetT", "multiT", "frozenT", "slipT", "stunT", "empT"]) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
+    const seg = segAt(T, this.z), gnd = T.world ? groundAt(T, this.z, this.x, this.y) : 0;
     /* crashed: slide, then get back up */
     if (this.state === "bail") {
       this.crashT -= dt; this.speed = Math.max(0, this.speed - this.baseMax * 0.5 * dt);
-      this.y = Math.max(0, this.y + this.vy * dt); this.vy -= GRAV * dt;
-      if (this.crashT <= 0) { this.state = "ride"; this.y = 0; this.vy = 0; this.invuln = 1.5; this.bal = 0; }
+      this.y = Math.max(gnd, this.y + this.vy * dt); this.vy -= GRAV * dt;
+      if (this.crashT <= 0) { this.state = "ride"; this.y = gnd; this.vy = 0; this.invuln = 1.5; this.bal = 0; }
       this.z += this.speed * dt; return;
     }
-    if (this.finished) { this.speed = Math.max(0, this.speed - this.baseMax * 0.28 * dt); this.z += this.speed * dt; this.x = lerp(this.x, LANES[this.lane], dt * 3); if (this.y > 0) { this.vy -= GRAV * dt; this.y = Math.max(0, this.y + this.vy * dt); } return; }
+    if (this.finished) { this.speed = Math.max(0, this.speed - this.baseMax * 0.28 * dt); this.z += this.speed * dt; this.x = lerp(this.x, LANES[this.lane], dt * 3); if (this.y > gnd) { this.vy -= GRAV * dt; this.y = Math.max(gnd, this.y + this.vy * dt); } else this.y = gnd; return; }
     /* lanes (or balance while grinding) */
     if (this.state === "grind") {
       if (inp.left || inp.balL) this.balV -= (inp.left ? 1.1 : 0) + (inp.balL ? 3.2 * dt : 0);
       if (inp.right || inp.balR) this.balV += (inp.right ? 1.1 : 0) + (inp.balR ? 3.2 * dt : 0);
     } else {
-      if (inp.left) this.lane = Math.max(0, this.lane - 1);
-      if (inp.right) this.lane = Math.min(2, this.lane + 1);
+      // oil: no steering for a moment; a deck wall beside you: the lane change is refused with a bump
+      const canMove = l => !(T.world && deckWall(T, this.z, l, this.y, 2));
+      if (this.slipT > 0) { if (inp.left || inp.right) this.emit("slip"); }
+      else {
+        if (inp.left && this.lane > 0) { if (canMove(this.lane - 1)) this.lane--; else this.emit("bump"); }
+        if (inp.right && this.lane < 2) { if (canMove(this.lane + 1)) this.lane++; else this.emit("bump"); }
+      }
       const tx = LANES[this.lane], d = tx - this.x, step = this.agility * dt * (this.airborne ? 0.8 : 1);
       this.x += Math.abs(d) < step ? d : Math.sign(d) * step;
     }
@@ -1890,9 +2207,11 @@ class Skater {
     if (inp.boost && !this.boosting && this.boostMeter >= 0.2) { this.boosting = true; this.emit("boost"); }
     if (this.boosting) { this.boostMeter -= dt / this.boostDur; if (this.boostMeter <= 0) { this.boostMeter = 0; this.boosting = false; } }
     /* speed */
-    let target = this.maxSpeed * (this.boosting ? 1.35 : 1) * (this.padT > 0 ? 1.25 : 1) * (this.paintT > 0 ? 0.72 : 1) * (this.state === "grind" ? this.grindSpeed : 1) * (this.manual ? 1.04 : 1);
+    if (this.empT > 0) this.boosting = false;
+    let target = this.maxSpeed * (this.boosting ? 1.35 : 1) * (this.padT > 0 ? 1.25 : 1) * (this.paintT > 0 ? 0.72 : 1) * (this.state === "grind" ? this.grindSpeed : 1) * (this.manual ? 1.04 : 1)
+      * (this.turboT > 0 ? 1.42 : 1) * (this.frozenT > 0 ? 0.7 : 1) * (this.stunT > 0 ? 0.8 : 1) * (seg.descent && this.y < 40 ? 1 + clamp((seg.y1 - seg.y2) / SEG, 0, 0.6) * 0.5 : 1);
     const slope = (seg.y2 - seg.y1) / SEG; target *= clamp(1 - slope * 0.9, 0.8, 1.12);
-    if (this.speed < target) this.speed = Math.min(target, this.speed + this.accel * dt * (this.boosting ? 2 : 1));
+    if (this.speed < target) this.speed = Math.min(target, this.speed + this.accel * dt * (this.boosting || this.turboT > 0 ? 2 : 1));
     else this.speed = Math.max(target, this.speed - this.baseMax * 0.35 * dt);
     if (this.onGround && !this.manual) { this.pushT += dt * (this.speed < this.maxSpeed * 0.7 ? 1 : 0.25); }
     this.z += this.speed * dt;
@@ -1914,6 +2233,10 @@ class Skater {
       }
       if (this.grace > 0) { this.grace -= dt; if (this.grace <= 0 && !this.manual) this.bank(); }
       if (inp.jump) this.takeOff("jump", this.jumpV);
+      else if (T.world) {   // standing on a deck: follow it if it moves, fall when it ends or you step off
+        if (gnd > this.y - 90 && gnd !== this.y) this.y = gnd;
+        else if (this.y > gnd + 2) { this.takeOff("drop", 0, true); this.manual = false; }
+      }
     } else if (this.state === "air") {
       const prevY = this.y; this.vy -= GRAV * dt; this.y += this.vy * dt; this.airT += dt; this.flipDoneT += dt;
       if (inp.jump) this.jumpBuf = 0.15;   // pressed a moment before landing: jump again as soon as the wheels touch
@@ -1927,15 +2250,15 @@ class Skater {
       /* catch a rail while falling */
       if (this.vy < 0) for (const r of seg.rails) {
         if (this.z / SEG >= r.s1 - 1) continue;
-        if (Math.abs(this.x - r.x) < this.catchW && prevY >= r.h - 10 && this.y <= r.h + 25) {
+        if (Math.abs(this.x - r.x) < this.catchW + (this.magnetT > 0 ? 0.12 : 0) && prevY >= r.h - 10 && this.y <= r.h + 25) {
           if ((this.flip && this.flipT < this.flipDur * 0.6) || (this.grabbing && this.grabT > 0.05)) { this.crash("rail"); return; }
           this.flip = null; if (this.grabbing) { this.grabbing = false; }
           this.state = "grind"; this.rail = r; this.y = r.h; this.vy = 0; this.x = r.x; this.lane = r.lane; this.bal = 0; this.balV = (Math.random() - 0.5) * 0.5;
           this.addMove(r.kind === "ledge" ? "5-0 Grind" : "50-50 Grind", 120); this.emit("grind"); break;
         }
       }
-      if (this.state === "air" && this.y <= 0) {
-        const fall = -this.vy; this.y = 0; this.vy = 0;
+      if (this.state === "air" && this.y <= gnd && prevY >= gnd - 10) {
+        const fall = -this.vy; this.y = gnd; this.vy = 0;
         // a flip that's nearly round when the wheels touch is saved, a bit sketchy; earlier than that it's a crash
         let sketchy = false;
         if (this.flip && this.flipT >= this.flipDur * this.sketchyAt) { this.flip = null; sketchy = true; this.wobble = Math.max(this.wobble, this.sketchyAt < 0.6 ? 0.6 : 0.9); this.speed *= 0.92; }
@@ -1969,26 +2292,28 @@ const Game = {
   shake: 0, flash: 0, stats: null, collected: [], endTimer: 0, slowmo: 1,
 
   setup(opts) {
-    let { city, diff, mode, char, attract, mission } = opts;
+    let { city, diff, mode, char, attract, mission, world } = opts;
     const md = mission || null, mt = md ? md.track : null;
+    const wt = world && JT.TRACKS[world] ? { key: world, ...JT.TRACKS[world] } : null; this.wdef = wt;
+    if (wt) { city = wt.city; mode = "race"; }
     if (md) { city = md.city; diff = mt.diff; mode = mt.mode; if (md.stages && md.stages[0].char) char = md.stages[0].char; }
     this.city = city; this.diff = diff; this.mode = mode; this.attract = !!attract; this.mdef = md; this.mission = md ? new JC.MissionRun(md) : null;
     this.missionOver = false; this.scoreDur = mt && mt.duration || 90; this.homeChar = opts.char || char;
-    this.T = buildTrack(city, diff, mode, md);
+    this.T = buildTrack(city, diff, mode, md, wt);
     const others = CHAR_KEYS.filter(k => k !== char);
     this.player = new Skater(char, S.outfits[char], true, 1, 8 * SEG, diff);
     if (md && S.campaign.assist) this.assist(this.player);
     const nRivals = mode === "race" ? (mt ? mt.rivals || 0 : 3) : 0;
     this.rivals = others.slice(0, nRivals).map((k, i) => { const r = new Skater(k, CHARS[k].outfit, false, [0, 2, 1][i], [14, 14, 20][i] * SEG, diff); r.brain = makeBrain(r, diff, i); return r; });
     this.all = [this.player, ...this.rivals];
-    this.pellets = []; this.fx = []; this.popups = []; this.time = 0; this.collected = []; this.endTimer = 0; this.slowmo = 1;
+    this.pellets = []; this.missiles = []; this.fx = []; this.popups = []; this.time = 0; this.collected = []; this.endTimer = 0; this.slowmo = 1;
     this.stats = { stars: 0, tricks: 0, bestCombo: 0, grindTime: 0, crashes: 0, hits: 0, airTime: 0 };
     // time of day: a fixed time, or Auto = starts at a random time and moves on during the run
-    const t = mt && mt.tod || S.sel.tod; this.todFixed = t !== "auto" && !attract;
-    this.tod = t === "auto" || attract ? { warsaw: 1.9, rzeszow: 1.75, gdansk: 2.15, wroclaw: 2.25, lodz: 1.6, krakow: 2.0 }[city] + (attract ? 0 : Math.random() * 0.4) : TOD.indexOf(t);
+    const t = wt ? wt.tod : mt && mt.tod || S.sel.tod; this.todFixed = t !== "auto" && !attract;
+    this.tod = t === "auto" || attract ? ({ warsaw: 1.9, rzeszow: 1.75, gdansk: 2.15, wroclaw: 2.25, lodz: 1.6, krakow: 2.0 }[city] || 2.0) + (attract ? 0 : Math.random() * 0.4) : TOD.indexOf(t);
     this.todSpeed = this.todFixed ? 0 : 1.1 / 120;     // ~ a quarter of the cycle per race
     if (mt && mt.todSpeed) { this.todFixed = false; this.todSpeed = mt.todSpeed; }
-    const w = mt && mt.weather || S.sel.weather;
+    const w = wt ? wt.weather : mt && mt.weather || S.sel.weather;
     this.weather = attract ? (city === "gdansk" ? "rain" : "clear") : w !== "auto" ? w : (city === "gdansk" && Math.random() < 0.55 ? "rain" : Math.random() < 0.15 ? "snow" : Math.random() < 0.15 ? "rain" : "clear");
     Render.resetWeather();
     if (attract) { this.player.brain = makeBrain(this.player, "hard", 3); this.state = "menu"; }
@@ -1997,7 +2322,7 @@ const Game = {
     this.setup(opts); this.state = "countdown"; this.countdown = 3.6; Audio2.music(this.city); UI.showHUD(true);
     UI.say(this.player, "go", 2.2);
   },
-  restart() { this.start({ city: this.city, diff: this.diff, mode: this.mode, char: this.homeChar || this.player.char, mission: this.mdef }); },
+  restart() { this.start({ city: this.city, diff: this.diff, mode: this.mode, char: this.homeChar || this.player.char, mission: this.mdef, world: this.wdef ? this.wdef.key : null }); },
   /** Assist mode (campaign option): wider rail catch, calmer balance, more forgiving flip landings. Same speed, so races stay fair. */
   assist(p) { p.catchW = Math.max(p.catchW, DIFFS.easy.catchW + 0.05); p.drift = Math.min(p.drift, DIFFS.easy.drift * 0.8); p.sketchyAt = Math.max(0.5, p.sketchyAt - 0.1); },
   /** Four Voices: hand the run to another skater at a stage arch (same position and speed). */
@@ -2033,7 +2358,7 @@ const Game = {
         Audio2.sfx("crash"); UI.count("KONIEC"); UI.popup(M.reason, "#ff6a6a", 2.6);
       }
     }
-    if (p.finished) { this.endTimer += dt; if (this.endTimer > 2.4 && this.state === "play") { this.state = "results"; if (M) UI.missionResults(this.missionReward()); else UI.results(this.reward()); } }
+    if (p.finished) { this.endTimer += dt; if (this.endTimer > 2.4 && this.state === "play") { this.state = "results"; if (M) UI.missionResults(this.missionReward()); else if (this.wdef) UI.results(this.worldReward()); else UI.results(this.reward()); } }
   },
   playerInput() {
     const I = blankInput(), p = this.player;
@@ -2042,7 +2367,7 @@ const Game = {
     I.dir = Input.down.left ? "left" : Input.down.right ? "right" : Input.down.jump && Input.down.flip ? "up" : Input.down.manual && !p.onGround ? "down" : "";
     if (Input.down.jump && !p.onGround && !I.jump) I.dir = I.dir || (Input.down.flip ? "up" : "");
     I.flip = Input.consume("flip"); I.grab = !!Input.down.grab; I.manual = !!Input.down.manual; I.boost = Input.consume("boost");
-    I.fire = Input.consume("fire");
+    I.fire = Input.consume("fire"); if (Input.consume("item") && p.item) p.inpItem = true;
     const tap = Input.consume("tap");
     if (tap) { if (p.canShoot() && this.rivals.some(r => r.z > p.z && r.z - p.z < 35 * SEG)) I.fire = true; else if (p.airborne) I.flip = true; else if (p.canShoot()) I.fire = true; }
     return I;
@@ -2066,6 +2391,10 @@ const Game = {
       const near = this.all.some(s => tr.z - s.z < 90 * SEG && tr.z - s.z > -30 * SEG);
       if (near || tr.active) { tr.active = true; if (tr.z + tr.len < tr.endZ) tr.z += tr.speed * dt; }
     }
+    for (const m of T.movers) {   // market carts and scooters: back and forth across the street
+      if (!this.all.some(s => (m.seg * SEG - s.z) < 70 * SEG && (m.seg * SEG - s.z) > -10 * SEG)) continue;
+      m.x += m.vx * dt; if (Math.abs(m.x) > m.lim) { m.x = Math.sign(m.x) * m.lim; m.vx = -m.vx; }
+    }
     for (const p of T.peds) {
       const near = this.all.some(s => (p.seg * SEG - s.z) < 45 * SEG && (p.seg * SEG - s.z) > -10 * SEG);
       if (!near) continue;
@@ -2073,17 +2402,69 @@ const Game = {
       p.x += p.vx * dt; if (Math.abs(p.x) > 1.45) p.vx = -p.vx;
     }
     this.updatePellets(dt);
+    this.updatePowers(dt);
     this.rank();
+  },
+  /* Power-ups: boxes respawn, items are used, homing sprays fly. */
+  usePower(s) {
+    const k = s.item; if (!k) return; s.item = null; s.itemCool = 0.6; const others = this.all.filter(o => o !== s && !o.finished);
+    const near = (o, dz, dx) => Math.abs(o.z - s.z) < dz * SEG && Math.abs(o.x - s.x) < dx;
+    switch (k) {
+      case "turbo": s.turboT = 2.6; break;
+      case "shield": s.shieldT = 9; break;
+      case "magnet": s.magnetT = 8; break;
+      case "multi": s.multiT = 10; break;
+      case "homing": { const ahead = others.filter(o => o.z > s.z && o.z - s.z < 90 * SEG).sort((a, b) => a.z - b.z)[0]; this.missiles.push({ z: s.z + SEG, x: s.x, y: s.y + 420, vz: s.speed + 2600, owner: s, target: ahead || null, life: 4 }); break; }
+      case "shock": for (const o of others) if (near(o, 12, 0.9) && !o.shielded()) { o.stunT = 1.6; o.wobble = 1; o.loseCombo(); o.emit("stunned"); } break;
+      case "freeze": for (const o of others) if (o.z > s.z && o.z - s.z < 55 * SEG && !o.shielded()) { o.frozenT = 2.4; o.emit("frozen"); } break;
+      case "oil": { const si = Math.max(0, Math.floor(s.z / SEG) - 3); if (this.T.segs[si]) addSlick(this.T, si, s.lane, "oil", { owner: s, life: 30 }); break; }
+      case "emp": for (const o of others) { o.boosting = false; o.boostMeter *= 0.5; o.empT = 3; o.emit("emped"); } break;
+    }
+    s.emit("power", { k });
+  },
+  updatePowers(dt) {
+    const T = this.T;
+    for (const s of this.all) if (s.item && s.inpItem) { s.inpItem = false; this.usePower(s); }
+    if (T.boxes) for (const it of T.boxes) if (it.taken && (it.back -= dt) <= 0) it.taken = false;
+    for (const m of this.missiles) {
+      m.life -= dt; m.z += m.vz * dt;
+      const t = m.target; if (t) { m.x += clamp(t.x - m.x, -2.4 * dt, 2.4 * dt); m.vz = Math.max(m.vz, t.speed + 1800); }
+      for (const o of this.all) {
+        if (o === m.owner || o.finished || o.state === "bail") continue;
+        if (Math.abs(o.z - m.z) < SEG * 0.7 && Math.abs(o.x - m.x) < 0.26 && o.y < 650) {
+          m.life = 0; if (!o.shielded()) { o.stunT = 1.4; o.painted(); o.loseCombo(); o.emit("spun"); } Render.burst("paint", o); Audio2.sfx("hit");
+          if (m.owner.isPlayer) { this.stats.hits++; UI.say(this.player, "hit", 1.2); }
+        }
+      }
+    }
+    this.missiles = this.missiles.filter(m => m.life > 0);
+    for (const sg of T.segs) if (sg.slicks) { for (const sl of sg.slicks) { if (sl.life !== Infinity) sl.life -= dt; if (sl.hitBy && Math.abs(sl.hitBy.z - sg.i * SEG) > 4 * SEG) sl.hitBy = null; } if (sg.slicks.some(sl => sl.life <= 0)) sg.slicks = sg.slicks.filter(sl => sl.life > 0); }
   },
   collide(s, prevZ) {
     const T = this.T, i0 = Math.max(0, Math.floor(prevZ / SEG)), i1 = Math.floor(s.z / SEG);
     for (let i = i0; i <= i1 && i < T.segs.length; i++) {
       const seg = T.segs[i];
+      if (seg.decks && s.state !== "bail" && i === i1) for (const d of seg.decks) {   // riding into the edge of a deck slab
+        if (Math.abs(s.x - d.x) >= DECK_HW) continue;
+        const pf = deckProf(d, s.z / SEG, this.time); if (pf <= 0) continue;
+        if (s.y < pf - 60 && s.y > pf - DECK_TH) s.crash("wall");
+        else if (s.state === "air" && s.vy > 0 && s.y < pf - DECK_TH && s.y > pf - DECK_TH - 300) s.vy = Math.min(s.vy, 0);   // bonk your head under it: fall back down
+      }
+      if (seg.slicks && s.y < 30 && s.state === "ride") for (const sl of seg.slicks) {
+        if (Math.abs(s.x - sl.x) > sl.hw || sl.hitBy === s) continue; sl.hitBy = s;
+        if (sl.kind === "oil") { if (!s.shielded()) { s.slipT = 0.75; s.wobble = 1; s.loseCombo(); s.emit("slick"); } }
+        else { s.speed *= 0.96; s.emit("splash"); }
+      }
+      for (const it of seg.items) if (it.type === "box" && !it.taken && Math.abs(s.x - it.x) < 0.3 && Math.abs(s.y + 300 - it.y) < 420) {
+        it.taken = true; it.back = 3.5; if (!s.item && s.itemCool <= 0) { s.item = rollPower(s, this); s.itemHold = 0; s.emit("item", { k: s.item }); } else s.emit("boxEmpty");
+      }
       for (const o of seg.obs) {
         if (Math.abs(s.x - o.x) > o.w + 0.1) continue;
-        if (o.ramp) { if ((s.state === "ride") && s.y < 30) s.takeOff("ramp", s.jumpV * 1.48); continue; }
+        if (o.ramp) { if ((s.state === "ride") && Math.abs(s.y - (o.base || 0)) < 30) s.takeOff("ramp", s.jumpV * (o.boost || 1.48)); continue; }
+        if ((o.base || 0) > 0 ? Math.abs(s.y - o.base) > 400 && s.y < o.base : false) continue;   // a deck-top obstacle doesn't hit you in the street below
+        if (!o.low && T.world && s.y >= 680) continue;   // up on a deck, over the street furniture
         if (s.state === "bail") continue;
-        if (o.low && s.y >= o.h) continue;
+        if (o.low && s.y >= (o.base || 0) + o.h) continue;
         if (s.state === "grind") continue;
         if (s.crash(o.type)) { o.hit = 0.6; }
       }
@@ -2092,14 +2473,18 @@ const Game = {
         if (Math.abs(s.x - r.x) < 0.16 && s.y < r.h - 30) s.crash("rail");
       }
       if (s.isPlayer) for (const it of seg.items) {
-        if (it.taken || Math.abs(s.x - it.x) > (it.type === "hidden" ? 0.36 : 0.3)) continue;
-        if (it.type === "pad") { if (s.y < 80) { it.taken = true; s.padT = 1.3; s.speed = Math.max(s.speed, s.maxSpeed * 1.3); this.onEvent(s, { type: "pad" }); } continue; }
+        if (it.taken || it.type === "box" || Math.abs(s.x - it.x) > (it.type === "hidden" ? 0.36 : 0.3)) continue;
+        if (it.type === "pad") { const b = it.base || 0; if (s.y < b + 80 && s.y > b - 40) { it.taken = true; let k = 1.3;
+            if (it.beat) { const on = beatOn(this.time); s.beatChain = on ? Math.min(5, (s.beatChain || 0) + 1) : 0; if (on) { k = 1.3 + 0.06 * s.beatChain; s.boostMeter = Math.min(1, s.boostMeter + 0.08); UI.popup(s.beatChain > 1 ? `ON THE BEAT ×${s.beatChain}` : "ON THE BEAT!", "#ffc445", 0.9); } }
+            s.padT = 1.3; s.speed = Math.max(s.speed, s.maxSpeed * k); this.onEvent(s, { type: "pad" }); } continue; }
         if (Math.abs(s.y + 380 - it.y) > (it.type === "hidden" ? 420 : 380)) continue;
         it.taken = true; this.pickup(s, it);
       }
     }
     for (const tr of T.trams) if (s.z > tr.z && s.z < tr.z + tr.len && Math.abs(s.x - tr.x) < 0.42 && s.y < 1400) s.crash("tram");
+    if (T.crossings) for (const cr of T.crossings) if (s.z > cr.z0 && s.z < cr.z1 && s.state !== "bail") { const v = crossingAt(cr, this.time); if (v.active && Math.abs(s.x - v.x) < cr.hw && s.y < cr.h && !(cr.hang && s.y < 120 && false)) s.crash(cr.kind); }
     for (const p of T.peds) if (Math.abs(s.z - p.seg * SEG) < SEG * 0.8 && Math.abs(s.x - p.x) < 0.15 && s.y < 900) s.crash("ped");
+    for (const m of T.movers) if (Math.abs(s.z - m.seg * SEG) < SEG * 0.9 && Math.abs(s.x - m.x) < m.w && s.y < m.h && s.state !== "bail") s.crash(m.kind);
   },
   /* Checkpoint and stage arches the player crossed this step. */
   missionMarkers(s, prevZ) {
@@ -2176,6 +2561,16 @@ const Game = {
       case "boost": if (P) Audio2.sfx("boost"); break;
       case "pad": if (P) { Audio2.sfx("pad"); this.shake = Math.max(this.shake, 0.15); } break;
       case "fire": this.firePellets(s, e.n); break;
+      case "item": if (P) { Audio2.sfx("pad"); UI.popup(POWERS[e.k].name.toUpperCase() + "!", POWERS[e.k].col); UI.item && UI.item(s); } break;
+      case "boxEmpty": break;
+      case "power": if (P) { Audio2.sfx(e.k === "turbo" ? "boost" : e.k === "homing" ? "shoot" : "bank"); if (e.k === "shock" || e.k === "emp") this.shake = Math.max(this.shake, 0.2); } if (e.k === "shock" || e.k === "emp" || e.k === "freeze") Render.burst(e.k === "freeze" ? "dust" : "paint", s); UI.item && P && UI.item(s); break;
+      case "shieldPop": if (P) { Audio2.sfx("bank"); UI.popup("SHIELD SAVED YOU", "#59d8e6"); } break;
+      case "slick": if (P) { Audio2.sfx("splat"); UI.popup("OIL!", "#b9a8ff"); } break;
+      case "splash": if (P) Audio2.sfx("land"); break;
+      case "bump": if (P) { Audio2.sfx("land"); this.shake = Math.max(this.shake, 0.12); } break;
+      case "stunned": case "spun": if (P) { Audio2.sfx("splat"); UI.popup(e.type === "spun" ? "SPUN OUT!" : "SHOCKED!", "#ffd23a"); } break;
+      case "frozen": if (P) UI.popup("FROZEN!", "#9ad6ff"); break;
+      case "emped": if (P) UI.popup("EMP — NO BOOST", "#7af0a0"); break;
     }
   },
   firePellets(s, n) {
@@ -2229,7 +2624,7 @@ const Game = {
     UI.count(this.mode === "race" ? "META!" : "CZAS!");
   },
   reward() {
-    const p = this.player, mode = this.mode, key = `${this.city}-${this.diff}`;
+    const p = this.player, mode = this.mode, key = this.wdef ? `wt:${this.wdef.key}-${this.diff}` : `${this.city}-${this.diff}`;
     let place = 1;
     if (mode === "race") {
       const times = this.rivals.map(r => r.finished ? r.finishTime : r.estTime);
@@ -2249,6 +2644,16 @@ const Game = {
     const unlocks = unlockedAfter.filter(id => !unlockedBefore.includes(id) && !(COS[id] && !SLOTS.some(s => s[0] === COS[id].slot))).map(id => COS[id] ? `${COS[id].name} (${SLOTS.find(s => s[0] === COS[id].slot)[1].toLowerCase()})` : BOARDS[id] ? `${BOARDS[id].name} (board)` : `${CITIES[id].en} (city)`);
     save(true);
     return { place, stars, newStars, sp, xp, lvBefore, lvAfter: levelOf(S.xp), unlocks, score: p.score, time: p.finishTime, newBest, mode, stats: this.stats, collected: this.collected.slice() };
+  },
+  /* World Tour result: medal by place, personal best time, plus the usual XP. */
+  worldReward() {
+    const r = this.reward(), k = this.wdef.key, rec = S.world[k] || (S.world[k] = { medal: 0, best: 0, plays: 0, wins: 0, score: 0 });
+    const medal = JT.medalFor(r.place), before = rec.medal, wasOpen = JT.ORDER.filter(x => JT.unlocked(S, x));
+    rec.plays++; if (r.place === 1) rec.wins++; rec.medal = Math.max(rec.medal, medal); rec.score = Math.max(rec.score, r.score);
+    const pb = !rec.best || r.time < rec.best; if (pb) rec.best = r.time;
+    const opened = JT.ORDER.filter(x => JT.unlocked(S, x) && !wasOpen.includes(x)).map(x => JT.TRACKS[x].name);
+    save(true);
+    return { ...r, world: { key: k, medal, newMedal: medal > before, pb, best: rec.best, opened } };
   },
   /* Campaign result: medal, rewards (each granted once), unlocks and the next mission. */
   missionReward() {
@@ -2279,7 +2684,7 @@ function makeBrain(r, diffKey, idx) {
     // pace with light rubber-banding so races stay close
     if (!r.isPlayer) {
       const gap = (p.z - r.z) / SEG;
-      r.maxSpeed = r.baseMax * d.aiPace * personal * (1 + clamp(gap / 180, -0.07, 0.09));
+      r.maxSpeed = r.baseMax * d.aiPace * personal * (G.T.world ? 1 + clamp(gap / 140, -0.08, 0.13) : 1 + clamp(gap / 180, -0.07, 0.09));   // World Tour: a little more catch-up, so the pack stays in sight
     } else r.maxSpeed = r.baseMax;
     if (r.state === "bail" || r.finished) return I;
     think -= dt;
@@ -2294,6 +2699,17 @@ function makeBrain(r, diffKey, idx) {
         for (const rl of seg.rails) if (segI + k - rl.s0 <= 1) railAt[rl.lane] = Math.min(railAt[rl.lane], k);
       }
       for (const tr of T.trams) { const k = (tr.z - r.z) / SEG; if (k > -14 && k < look + 6) danger[1] += 2; }
+      if (T.world) {
+        const sp = Math.max(1500, r.speed), pref = [0, 0, 0];
+        for (const cr of T.crossings) { const k = (cr.z0 - r.z) / SEG; if (k < -2 || k > look + 10) continue;
+          const tA = Math.max(0, (cr.z0 - r.z) / sp), tB = (cr.z1 - r.z) / sp;
+          for (const tt of [tA, (tA + tB) / 2, tB]) { const v = crossingAt(cr, G.time + tt); if (!v.active) continue; for (const l of [0, 1, 2]) if (Math.abs(LANES[l] - v.x) < cr.hw + 0.25) danger[l] += 3 / Math.max(1, k * 0.3); } }
+        for (const m of T.movers) { const k = m.seg - segI; if (k <= 0 || k > look) continue; const tt = k * SEG / sp; let mx = m.x + m.vx * tt; if (Math.abs(mx) > m.lim) mx = Math.sign(mx) * 2 * m.lim - mx; for (const l of [0, 1, 2]) if (Math.abs(LANES[l] - mx) < m.w + 0.18) danger[l] += 2 / Math.max(1, k * 0.2); }
+        for (const l of [0, 1, 2]) if (l !== r.lane && deckWall(T, r.z, l, r.y, 4)) danger[l] += 4;
+        for (const dk of T.decks) { const k = dk.s0 - dk.inLen - segI; if (k > 2 && k < look + 10 && r.y < 50 && Math.random() < skill) pref[dk.lane] -= 1.0; }
+        for (let k = 2; k < look; k++) { const sg = T.segs[segI + k]; if (!sg) break; for (const it of sg.items) if (it.type === "box" && !it.taken && !r.item && Math.abs((it.base || 0) - r.y) < 200) pref[it.lane] -= 0.25; }
+        for (const l of [0, 1, 2]) danger[l] += pref[l] / 10;
+      }
       for (const pd of T.peds) { const k = pd.seg - segI; if (k > 0 && k < look) { const tx = pd.x + pd.vx * (k / Math.max(10, r.speed / SEG)); for (const xx of [pd.x, tx]) { const ln = xx < -0.33 ? 0 : xx > 0.33 ? 2 : 1; if (Math.abs(xx) < 1.1) danger[ln] += 1 / k; } } }   // where the pedestrian is now and will be when we arrive
       const here = r.lane, want = G.missionWant ? G.missionWant(r) : null;
       const score = l => (want ? -(want.k < 25 ? 6 : 2.5) * (1 - Math.abs(l - want.lane) / 2) : 0) + danger[l] * 10 + (l !== here && railAt[l] < 13 ? 3 : railAt[l] >= 14 && railAt[l] < look ? -0.4 : 0) + (low[l] < 8 ? 0.6 : 0) + Math.abs(l - here) * 0.15;
@@ -2334,6 +2750,16 @@ function makeBrain(r, diffKey, idx) {
       else { I.flip = true; I.dir = pick(varied ? (r.vy > 1900 ? ["", "left", "right", "up", "down"] : ["", "left", "right", "down"]) : ["", "left", "right"]); trickCool = 1; }
     }
     if (grabT > 0) { grabT -= dt; I.grab = r.airborne && r.vy > -1500; I.dir = I.dir || pick(["", "left", "right"]); }
+    // up on a deck: jump the gaps
+    if (T.world && r.onGround && r.y > 300) for (const dk of T.decks) if (Math.abs(r.x - dk.x) < DECK_HW && dk.gaps) for (const [a] of dk.gaps) { const k = a - r.z / SEG; if (k > 0 && k < sps * 0.12 + 1.5 && !decided.has(dk.gaps)) { if (Math.random() < 0.6 + skill * 0.4) I.jump = true; } }
+    // power-ups: hold for a moment, then use when it helps
+    if (r.item && !r.isPlayer || r.item && r.isPlayer && window.AUTOPILOT) {
+      r.itemHold = (r.itemHold || 0) + dt;
+      const others = G.all.filter(o => o !== r && !o.finished), ahead = others.filter(o => o.z > r.z && o.z - r.z < 70 * SEG), behind = others.filter(o => o.z < r.z && r.z - o.z < 22 * SEG), close = others.filter(o => Math.abs(o.z - r.z) < 11 * SEG && Math.abs(o.x - r.x) < 0.9);
+      const k = r.item, ready = r.itemHold > 0.8 + (1 - skill) * 1.5;
+      const use = ready && (k === "turbo" ? r.onGround && r.y < 50 : k === "shield" || k === "magnet" || k === "multi" ? true : k === "homing" || k === "freeze" ? ahead.length > 0 : k === "shock" ? close.length > 0 : k === "oil" ? behind.length > 0 : k === "emp" ? ahead.some(o => o.boosting) || ahead.length > 1 : true);
+      if (use || r.itemHold > 7) { r.inpItem = true; r.itemHold = 0; }
+    }
     // boost
     if (r.boostMeter > 0.5 && Math.random() < dt * (0.3 + skill * 0.5)) I.boost = true;
     if (!r.isPlayer) r.boostMeter = clamp(r.boostMeter + dt * 0.03, 0, 1);
@@ -2483,7 +2909,8 @@ const Render = {
     const sf = clamp(pl.speed / pl.baseMax, 0, 1.5), red = S.opt.reduced;
     const depth = 0.84 - (red ? 0 : clamp(sf - 0.75, 0, 0.6) * 0.16 + (pl.boosting ? 0.05 : 0));
     const s0 = 0.000423, camDist = depth / s0;
-    const camZ = pl.z - camDist, camX = pl.x * ROAD, ry = roadYAt(T, pl.z), camY = ry + CAM_H + pl.y * 0.3;
+    const pg = T.world ? groundAt(T, pl.z, pl.x, pl.y + 5) : 0; this.camG = lerp(this.camG || 0, pg, 1 - Math.exp(-dt * 5));
+    const camZ = pl.z - camDist, camX = pl.x * ROAD, ry = roadYAt(T, pl.z), camY = ry + CAM_H + this.camG * 0.9 + (pl.y - this.camG) * 0.3;
     const base = segAt(T, Math.max(0, camZ)), bp = (Math.max(0, camZ) % SEG) / SEG;
     /* sky */
     const horizon = H * 0.5;
@@ -2562,6 +2989,7 @@ const Render = {
         x.strokeStyle = col; x.lineWidth = thick; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke();
         if (seg.i === r.s0) { x.fillStyle = cb ? "#ffffff" : "#ffd23a"; x.fillRect(ax - thick * 1.5, ay - thick, thick * 3, thick * 2); }
       }
+      if (T.world) this.drawWorldSeg(x, seg, P1, P2, clip, night, camZ, camX, camY, depth);
       // obstacles
       for (const o of seg.obs) {
         const sxp = P1.x + P1.s * o.x * ROAD * W / 2;
@@ -2577,7 +3005,8 @@ const Render = {
       for (const it of seg.items) {
         if (it.taken || it.type === "pad") continue;
         const sxp = P1.x + P1.s * it.x * ROAD * W / 2, syp = P1.y - it.y * P1.s * W / 2;
-        if (syp > clip) continue;
+        if (syp > clip && !(it.y > 400)) continue;
+        if (it.type === "box") { const r = Math.max(2, P1.s * 170 * W / 2), wob = Math.sin(G.time * 4 + seg.i) * r * 0.15; this.glow(x, sxp, syp, r * 3, "#ff9ad8", 0.5); x.save(); x.translate(sxp, syp); x.rotate(wob / r * 0.5); x.fillStyle = "#ff4fa0"; x.fillRect(-r, -r, r * 2, r * 2); x.fillStyle = "#16131f"; x.fillRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); x.fillStyle = "#ffd36b"; x.beginPath(); x.moveTo(r * 0.15, -r * 0.65); x.lineTo(-r * 0.4, r * 0.1); x.lineTo(0, r * 0.1); x.lineTo(-r * 0.15, r * 0.65); x.lineTo(r * 0.4, -r * 0.1); x.lineTo(0, -r * 0.1); x.closePath(); x.fill(); x.restore(); continue; }
         if (it.type === "star") { const fr = SPR.star[Math.floor(G.time * 8 + seg.i) % 4]; const r = this.sprite(x, fr, sxp, syp + 7 * P1.s * 20 * W / 2, P1.s, SPR_PX.star, clip + 9999); if (r) { this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w * 1.4, "#ffd23a", 0.35); if (cb) { x.strokeStyle = "#111"; x.lineWidth = 1; x.strokeRect(r.x, r.y, r.w, r.h); } } }
         else if (it.type === "crate") { const r = this.sprite(x, SPR.crate, sxp, syp + 100 * P1.s * W / 2, P1.s, SPR_PX.crate, clip + 9999); if (r) this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w, "#ff4fa0", 0.4 + Math.sin(G.time * 6) * 0.15); }
         else if (it.type === "poster") { const bob = Math.sin(G.time * 3 + it.n) * 30; const r = this.sprite(x, SPR["poster_" + it.kind] || SPR.poster_poster, sxp, syp + bob * P1.s * W / 2, P1.s, SPR_PX.poster, clip + 9999); if (r) this.glow(x, r.x + r.w / 2, r.y + r.h / 2, r.w * 1.8, "#ffc445", 0.45); }
@@ -2589,6 +3018,7 @@ const Render = {
       // skaters
       const here = bySeg.get(seg.i);
       if (here) { here.sort((a, b) => b.z - a.z); for (const s of here) this.drawSkater(x, s, seg, P1, P2, clip, night); }
+      for (const ms of G.missiles) if (Math.floor(ms.z / SEG) === seg.i) { const sxp = P1.x + P1.s * ms.x * ROAD * W / 2, syp = P1.y - ms.y * P1.s * W / 2, r = Math.max(1.5, P1.s * 110 * W / 2); this.glow(x, sxp, syp, r * 4, "#ff4fa0", 0.8); ellipse(x, q(sxp), q(syp), q(r), q(r), "#ffd0ea"); }
       // paint pellets
       for (const p of G.pellets) if (Math.floor(p.z / SEG) === seg.i) { const sxp = P1.x + P1.s * p.x * ROAD * W / 2, syp = P1.y - p.y * P1.s * W / 2, r = Math.max(1, P1.s * 70 * W / 2); if (syp < clip) { ellipse(x, q(sxp), q(syp), q(r), q(r), "#ff4fa0"); this.glow(x, sxp, syp, r * 4, "#ff4fa0", 0.5); } }
       // campaign arches: checkpoints (teal; green once hit, grey if missed) and stage banners (amber)
@@ -2637,7 +3067,50 @@ const Render = {
       this.quad(x, a1, P1.y, P1.w * hw, a2, P2.y, P2.w * hw, S.opt.colorblind !== "off" ? "#2a6ae8" : "#14d6e8");
       this.poly(x, [a1 - P1.w * hw * 0.7, P1.y, a2, P2.y, a1 + P1.w * hw * 0.7, P1.y, a1, P1.y - (P1.y - P2.y) * 0.4], "#ffffff");
     }
+    if (seg.slicks) for (const sl of seg.slicks) { x.globalAlpha = sl.kind === "oil" ? 0.85 : 0.5; this.quad(x, P1.x + P1.w * sl.x, P1.y, P1.w * sl.hw, P2.x + P2.w * sl.x, P2.y, P2.w * sl.hw * 0.8, sl.kind === "oil" ? "#2a1e44" : "#6a9ad8"); x.globalAlpha = 1; }
+    if (seg.crossing) { const cr = seg.crossing; if (cr.kind === "tram") for (const f of [0.3, 0.7]) { const yy = lerp(P1.y, P2.y, f); R(x, 0, yy, W, Math.max(1, (P1.y - P2.y) * 0.06), "#9aa0aa"); } }
     if (seg.fog > 0.02) { x.globalAlpha = seg.fog * 0.85; x.fillStyle = pal.fog; x.fillRect(0, P2.y, W, P1.y - P2.y + 1); x.globalAlpha = 1; }
+  },
+  /* HD World Tour pieces in one segment: tunnel walls, deck slabs, crossing vehicles and signals, movers. */
+  drawWorldSeg(x, seg, P1, P2, clip, night, camZ, camX, camY, depth) {
+    const W = this.W, T = Game.T, t = Game.time, sx = (P, lat) => P.x + P.s * lat * ROAD * W / 2, sy = (P, y) => P.y - y * P.s * W / 2;
+    if (seg.tunnel) { const H = seg.tunnel.h, col = mixHex("#4a4658", "#000", 0.2);
+      for (const sd of [-1, 1]) this.poly(x, [sx(P1, sd * 1.3), sy(P1, 0), sx(P2, sd * 1.3), sy(P2, 0), sx(P2, sd * 1.3), sy(P2, H), sx(P1, sd * 1.3), sy(P1, H)], seg.alt ? col : shade(col, -0.08));
+      this.poly(x, [sx(P1, -1.3), sy(P1, H), sx(P2, -1.3), sy(P2, H), sx(P2, 1.3), sy(P2, H), sx(P1, 1.3), sy(P1, H)], "#24222e");
+      if (seg.i % 4 === 0) for (const lx of [-0.5, 0.5]) R(x, sx(P1, lx) - P1.s * 40 * W / 2, sy(P1, H - 10), Math.max(1, P1.s * 80 * W / 2), Math.max(1, P1.s * 30 * W / 2), seg.tunnel.light);
+      for (const sd of [-1, 1]) { x.strokeStyle = seg.tunnel.light; x.lineWidth = Math.max(1, P1.s * 30 * W / 2); x.beginPath(); x.moveTo(sx(P1, sd * 1.29), sy(P1, H * 0.44)); x.lineTo(sx(P2, sd * 1.29), sy(P2, H * 0.44)); x.stroke(); } }
+    if (seg.decks) for (const d of seg.decks) {
+      const a = Math.max(seg.i, d.s0 - d.inLen), b = Math.min(seg.i + 1, d.s1 + d.outLen); if (b <= a) continue;
+      const fa = a - seg.i, fb = b - seg.i, L = DECK_LOOK[d.kind] || DECK_LOOK.roof;
+      const h1 = deckProf(d, a + 0.001, t), h2 = deckProf(d, b - 0.001, t); if (h1 < 0 && h2 < 0) continue;
+      const pa = { x: lerp(P1.x, P2.x, fa), y: lerp(P1.y, P2.y, fa), s: lerp(P1.s, P2.s, fa) }, pb = { x: lerp(P1.x, P2.x, fb), y: lerp(P1.y, P2.y, fb), s: lerp(P1.s, P2.s, fb) };
+      const ya = Math.max(0, h1), yb = Math.max(0, h2), x0 = d.x - DECK_HW, x1 = d.x + DECK_HW, dim = c => mixHex(c, "#141633", night * 0.45);
+      const rampy = a < d.s0 || a >= d.s1, ba = rampy ? 0 : Math.max(0, ya - DECK_TH), bb = rampy ? 0 : Math.max(0, yb - DECK_TH);
+      for (const xx of [x0, x1]) if ((xx < 0) === (camX > xx * ROAD) || Math.abs(xx) < 0.5) this.poly(x, [sx(pa, xx), sy(pa, ba), sx(pb, xx), sy(pb, bb), sx(pb, xx), sy(pb, yb), sx(pa, xx), sy(pa, ya)], dim(L.side));
+      this.poly(x, [sx(pa, x0), sy(pa, ya), sx(pb, x0), sy(pb, yb), sx(pb, x1), sy(pb, yb), sx(pa, x1), sy(pa, ya)], dim(seg.alt ? L.top : shade(L.top, 0.06)));
+      if (!rampy && seg.i % 12 === 0) for (const xx of d.x === 0 ? [x0, x1] : [Math.sign(d.x) * 0.98]) R(x, sx(pa, xx) - Math.max(1, pa.s * 60 * W / 2), sy(pa, ba), Math.max(2, pa.s * 120 * W / 2), Math.max(1, sy(pa, 0) - sy(pa, ba)), dim(shade(L.side, -0.15)));
+      x.strokeStyle = L.edge; x.lineWidth = Math.max(1, pa.s * 40 * W / 2); x.beginPath(); for (const xx of [x0, x1]) { x.moveTo(sx(pa, xx), sy(pa, ya + 20)); x.lineTo(sx(pb, xx), sy(pb, yb + 20)); } x.stroke();
+      const prevGap = deckProf(d, a - 0.5, t) < 0 && a >= d.s0;   // a gap edge: draw its front face with hazard stripes
+      if (prevGap) this.poly(x, [sx(pa, x0), sy(pa, ba), sx(pa, x1), sy(pa, ba), sx(pa, x1), sy(pa, ya), sx(pa, x0), sy(pa, ya)], "#ffd23a");
+    }
+    if (seg.crossing) {
+      const cr = seg.crossing, v = crossingAt(cr, t), blink = v.warn && Math.floor(t * 4) % 2 === 0;
+      for (const sd of [-1, 1]) { const px = sx(P1, sd * 1.12), top = sy(P1, 700); R(x, px - 1, top, Math.max(1, P1.s * 30 * W / 2), sy(P1, 0) - top, "#2a2a32"); const r = Math.max(1.5, P1.s * 70 * W / 2); ellipse(x, q(px), q(top), q(r), q(r), v.warn ? (blink ? "#ff2a2a" : "#5a1010") : "#2aff6a"); if (blink) this.glow(x, px, top, r * 6, "#ff3030", 0.7); }
+      if (Math.abs(v.x) < 2.05) this.drawBoxX(x, cr.z0, cr.z1, v.x, cr.hw, cr.h, VEHICLES[cr.kind].cols, camZ, camX, camY, depth, night, cr.kind === "tram" ? 1500 : cr.h);
+    }
+    for (const m of T.movers) if (m.seg === seg.i) this.drawBoxX(x, seg.z + SEG * 0.2, seg.z + SEG * 0.8, m.x, m.w, m.h, [m.col, "#8a5a3a"], camZ, camX, camY, depth, night, m.kind === "cart" ? 700 : 420);
+  },
+  /** A box spanning [z0, z1] along the road and [xc - hw, xc + hw] across it (lane units), `top` high: a crossing vehicle or a cart. */
+  drawBoxX(x, z0, z1, xc, hw, h, cols, camZ, camX, camY, depth, night, top) {
+    const W = this.W, H = this.H, T = Game.T;
+    const pt = (z, xo, y) => { const cz = z - camZ; if (cz < 60) return null; const s = depth / cz; return [W / 2 + s * (xo - camX + this.curveX(z, camZ)) * W / 2, H / 2 - s * (y - camY) * W / 2]; };
+    const zr = Math.max(z0, camZ + 150), zf = z1; if (zf <= zr) return; const yr = roadYAt(T, zr), yf = roadYAt(T, zf), xl = (xc - hw) * ROAD, xr = (xc + hw) * ROAD;
+    const a = pt(zr, xl, yr), b2 = pt(zr, xr, yr), c = pt(zr, xr, yr + top), d = pt(zr, xl, yr + top), e = pt(zf, xl, yf + top), f = pt(zf, xr, yf + top); if (!a || !e) return;
+    const [c1, c2] = cols, dim = k => mixHex(k, "#101028", night * 0.55);
+    this.poly(x, [d[0], d[1], e[0], e[1], f[0], f[1], c[0], c[1]], dim(shade(c1, -0.25)));
+    x.fillStyle = dim(c1); x.fillRect(a[0], d[1], b2[0] - a[0], a[1] - d[1]);
+    x.fillStyle = dim(c2); x.fillRect(a[0], d[1] + (a[1] - d[1]) * 0.7, b2[0] - a[0], (a[1] - d[1]) * 0.12);
+    x.fillStyle = night > 0.4 ? "#ffe6a0" : "#2a3a50"; for (let k = 0; k < 6; k++) x.fillRect(a[0] + (b2[0] - a[0]) * (0.04 + k * 0.16), d[1] + (a[1] - d[1]) * 0.15, (b2[0] - a[0]) * 0.12, (a[1] - d[1]) * 0.35);
   },
   /* HD asphalt: darker gutters, worn tyre tracks in each lane, a painted edge line,
      and a wet sheen when it rains. */
@@ -3329,7 +3802,7 @@ const R3 = {
     this.sky.position.copy(cam.position);
     this.fog.color.set(pal.fog); this.fog.near = 60; this.fog.far = this.q.view * SEG * W3 * 0.95;
     this.scene.background = null;
-    this.hemi.color.set(mixHex(pal.sky[1], "#ffffff", 0.35)); this.hemi.groundColor.set(mixHex(GROUND[G.city][5], "#20202a", 0.5)); this.hemi.intensity = lerp(1.2, 0.5, night);   // a brighter fill keeps the road, props and skaters readable at golden hour
+    this.hemi.color.set(mixHex(pal.sky[1], "#ffffff", 0.35)); this.hemi.groundColor.set(mixHex(GROUND[G.city][5], "#20202a", 0.5)); this.hemi.intensity = pal.hemiK || lerp(1.2, 0.5, night); if (pal.hemiCol) this.hemi.color.set(pal.hemiCol);   // a brighter fill keeps the road, props and skaters readable at golden hour
     this.sun.color.set(pal.isMoon ? "#9aa8e8" : pal.sun); this.sun.intensity = pal.isMoon ? 0.4 : lerp(1.9, 0.9, clamp((0.35 - sunH) * 2, 0, 1)) * (1 - night * 0.6);
     this.sun.color.lerp(new THREE.Color("#ffffff"), 0.45);
     const pp = this.at(pl.z, 0, 0); this.sun.position.copy(pp).addScaledVector(sunDir, 120); this.sun.target.position.copy(pp).addScaledVector(fwd, 20);
@@ -3469,7 +3942,7 @@ Object.assign(R3, {
     m.roll = lerp(m.roll || 0, clamp(-vx * 0.28, -0.4, 0.4), 1 - Math.exp(-dt * 10));
     root.rotation.set(0, -h, 0);
     // contact shadow on the road, smaller and lighter in the air
-    this.at(s.z, s.x, 20, m.blob.position); const air = clamp(s.y / 2000, 0, 0.8); m.blob.rotation.set(-Math.PI / 2, 0, h);
+    const gnd = G.T.world ? groundAt(G.T, s.z, s.x, s.y + 5) : 0; this.at(s.z, s.x, 20 + gnd, m.blob.position); const air = clamp((s.y - gnd) / 2000, 0, 0.8); m.blob.rotation.set(-Math.PI / 2, 0, h);
     m.blob.scale.set(6.4 * (1 - air * 0.6), 7.6 * (1 - air * 0.6), 1); m.blob.material.opacity = 1;
     // springs (critically damped); m.snap jumps straight to the target (used when rendering still frames)
     const A = m.anim || (m.anim = { x: {}, v: {} }), n = dt > 1 / 50 ? 2 : 1, hstep = Math.min(dt, 0.05) / n;
@@ -3777,7 +4250,11 @@ Object.assign(R3, {
       krakow:  ["bld_tenement", "bld_nouveau", "bld_house", "bld_milkbar", "bld_hall", "bld_shop", "bld_gable", "bld_nouveau", "bld_house"],
       wroclaw: ["bld_tenement", "bld_gable", "bld_nouveau", "bld_office", "bld_hall", "bld_house", "bld_modern", "bld_gable"],
       gdansk:  ["bld_gable", "bld_gable", "bld_house", "bld_mill", "bld_block", "bld_nouveau", "bld_hall", "bld_gable"],
-      rzeszow: ["bld_block", "bld_shop", "bld_house", "bld_tower", "bld_milkbar", "bld_tenement", "bld_hall", "bld_modern"] }[T.city];
+      rzeszow: ["bld_block", "bld_shop", "bld_house", "bld_tower", "bld_milkbar", "bld_tenement", "bld_hall", "bld_modern"],
+      brooklyn: ["bld_tenement", "bld_factory", "bld_shop", "bld_tenement", "bld_mill", "bld_hall", "bld_tenement"],
+      atlanta:  ["bld_tower", "bld_office", "bld_modern", "bld_factory", "bld_shop", "bld_tower", "bld_pavilion"],
+      lagos:    ["bld_tower", "bld_modern", "bld_office", "bld_shop", "bld_pavilion", "bld_block", "bld_modern"],
+      joburg:   ["bld_tower", "bld_office", "bld_factory", "bld_mill", "bld_modern", "bld_tower", "bld_shop"] }[T.city];
     if (this.models && kinds) { const r2 = RNG(CITIES[T.city].seed + 777); let last = null;
       for (const B of out) if (B.lat < 2 && r2() < 0.55) { let k = r2.pick(kinds); if (k === last) k = r2.pick(kinds); if (this.models.props[k]) { B.glb = k; last = k; } } }
     return out;
@@ -4131,14 +4608,16 @@ Object.assign(R3, {
       for (const o of seg.obs) { const g = want(o, () => this.makeObstacle(o)); this.place(g, seg.z, o.x, 0); }
       for (const it of seg.items) {
         if (it.taken) continue;
-        const g = want(it, () => this.makeItem(it));
-        if (it.type === "pad") this.place(g, seg.z + SEG / 2, it.x, 6);
+        const g = want(it, () => it.type === "box" ? this.makeBox(it) : this.makeItem(it));
+        if (it.type === "pad") { this.place(g, seg.z + SEG / 2, it.x, 6 + (it.base || 0)); if (it.beat) g.scale.setScalar(beatOn(G.time) ? 1.15 : 0.8); }
         else { this.place(g, seg.z, it.x, it.y + 60); if (g.userData.spin) g.userData.spin.rotation.y = G.time * 3 + i; if (g.userData.bob) g.position.y += Math.sin(G.time * 3) * 0.4; }
       }
       for (const r of seg.rails) if (r.s1 >= s0) want(r, () => this.makeRail(r));
+      if (seg.slicks) for (const sl of seg.slicks) { const g = want(sl, () => this.makeSlick(sl)); this.place(g, seg.z + SEG / 2, sl.x, 5); }
       if (seg.gate) { const g = want(seg.gate, () => this.makeGate(seg.gate)); this.place(g, seg.z, seg.gate.x, 0); const u = g.userData, col = seg.gate.passed ? (seg.gate.hit ? "#3f9a5a" : "#6a6a72") : "#549dab"; if (u.col !== col) { u.col = col; u.banner.color.set(col); u.face.map = u.faces[col]; if (u.glow) u.glow.visible = !seg.gate.passed; } }
     }
     for (const tr of T.trams) if (tr.z + tr.len > s0 * SEG && tr.z < s1 * SEG) { const g = want(tr, () => this.makeTram(tr)); this.place(g, tr.z + tr.len / 2, tr.x, 0); }
+    if (T.world) this.streamWorld(G, T, s0, s1, want, night);
     for (const pd of T.peds) if (pd.seg >= s0 && pd.seg <= s1) {
       const g = want(pd, () => { const w = new T3.Group(); w.add(this.makePerson(pd.sprite)); return w; });
       this.place(g, pd.seg * SEG, pd.x, 0, pd.vx > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -4207,6 +4686,219 @@ Object.assign(R3, {
   }
 });
 
+/* ---------- 3D World Tour set pieces: decks, crossings, tunnels, boxes, slicks, movers, crowds, neon ---------- */
+const DECK_LOOK = {   // top, sides, edge light, supports
+  roof:      { top: "#7a6e86", side: "#a8644e", edge: "#ffc445", sup: "arcade", parapet: "#6a4a3e" },
+  scaffold:  { top: "#b8925a", side: "#9aa0a8", edge: "#ff7a1a", sup: "pipes", parapet: "#ff7a1a" },
+  viaduct:   { top: "#7a7c84", side: "#b0aca4", edge: "#5ff0e6", sup: "pillars", parapet: "#c8c4bc" },
+  elevated:  { top: "#5a5a62", side: "#3a5a4a", edge: "#ffc445", sup: "girders", parapet: "#3a5a4a" },
+  expressway:{ top: "#6a6c72", side: "#c8c2b4", edge: "#ffc445", sup: "pillars", parapet: "#d8d2c4" },
+  overpass:  { top: "#64666c", side: "#b8b2a4", edge: "#ffd23a", sup: "pillars", parapet: "#c8c2b4" },
+  platform:  { top: "#5a6068", side: "#e8743a", edge: "#ffd23a", sup: "pistons", parapet: "#ffd23a" },
+  footbridge:{ top: "#8a7a6a", side: "#2f6fb8", edge: "#ffffff", sup: "arch", parapet: "#2f6fb8" },
+  rampart:   { top: "#a88a62", side: "#a8443a", edge: "#ffc445", sup: "wall", parapet: "#a8443a" },
+  garage:    { top: "#707276", side: "#c8c4bc", edge: "#e8743a", sup: "pillars", parapet: "#e8743a" },
+  stage:     { top: "#2a2a32", side: "#181820", edge: "#ff4fa0", sup: "truss", parapet: "#ff4fa0" }
+};
+Object.assign(R3, {
+  /** A ribbon whose heights come from functions of the segment position (so it can climb and fall). */
+  ribbonF(a, b, lat0, lat1, y0f, y1f, step = 1) {
+    const pos = [], uv = [], idx = []; let k = 0, v = 0;
+    for (let si = a; ; si = Math.min(b, si + step)) {
+      const p0 = this.at(si * SEG, lat0, y0f(si)), p1 = this.at(si * SEG, lat1, y1f(si));
+      pos.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z); uv.push(0, v, 1, v); v += step * 0.5;
+      if (k) idx.push(k - 2, k - 1, k, k - 1, k + 1, k);
+      k += 2; if (si >= b) break;
+    }
+    const g = new T3.BufferGeometry(); g.setAttribute("position", new T3.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T3.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  },
+  deckTopTex(kind) {
+    this._dtx = this._dtx || {}; if (this._dtx[kind]) return this._dtx[kind];
+    const L = DECK_LOOK[kind] || DECK_LOOK.roof, m = mk(128, 128), x = m.x, r = RNG(kind.length * 31);
+    x.fillStyle = L.top; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 2600; i++) { const v = r() * 0.16 - 0.08; x.fillStyle = shade(L.top, v); x.fillRect(r() * 128, r() * 128, 1 + r() * 2, 1 + r() * 2); }
+    if (kind === "scaffold") { x.fillStyle = shade(L.top, -0.3); for (let y = 0; y < 128; y += 16) x.fillRect(0, y, 128, 2); }
+    else if (kind === "platform") { x.strokeStyle = shade(L.top, 0.12); x.lineWidth = 2; for (let i = -128; i < 256; i += 12) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 128); x.stroke(); } }
+    else if (kind === "rampart") { x.strokeStyle = shade(L.top, -0.22); x.lineWidth = 1.5; for (let y = 0; y < 128; y += 16) { x.beginPath(); x.moveTo(0, y); x.lineTo(128, y); x.stroke(); for (let xx = (y / 16) % 2 * 16; xx < 128; xx += 32) { x.beginPath(); x.moveTo(xx, y); x.lineTo(xx, y + 16); x.stroke(); } } }
+    else { x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(8, 0, 3, 128); x.fillRect(117, 0, 3, 128); }
+    x.fillStyle = "rgba(255,210,80,.55)"; for (const y of [30, 94]) { x.beginPath(); x.moveTo(40, y + 14); x.lineTo(64, y); x.lineTo(88, y + 14); x.lineTo(88, y + 22); x.lineTo(64, y + 8); x.lineTo(40, y + 22); x.closePath(); x.fill(); }
+    return this._dtx[kind] = this.tex(m.c, true);
+  },
+  /** One deck: top, sides, glowing edges, supports and gap markings. Pieces after a gap on a moving deck are separate groups that ride up and down. */
+  makeDeck(d) {
+    const THREE = T3, g = new THREE.Group(), L = DECK_LOOK[d.kind] || DECK_LOOK.roof, hw = DECK_HW, x0 = d.x - hw, x1 = d.x + hw, a = d.s0 - (d.inLen || 0), b = d.s1 + (d.outLen || 0);
+    const cuts = [a, ...d.gaps.flat(), b], pieces = []; for (let i = 0; i < cuts.length; i += 2) pieces.push([cuts[i], cuts[i + 1], i / 2]);
+    const prof = si => { const pf = deckProfStatic(d, si); return pf < 0 ? 0 : pf; };
+    const topM = new THREE.MeshToonMaterial({ color: "#ffffff", map: this.deckTopTex(d.kind), gradientMap: this.ramp, emissive: L.top, emissiveIntensity: 0.22 }), sideM = this.toon(L.side, { emissive: L.side, emissiveIntensity: 0.12 }), edgeM = new THREE.MeshBasicMaterial({ color: L.edge });
+    const outer = Math.sign(d.x) || 0, isRoof = d.kind === "roof";
+    g.userData.moving = [];
+    for (const [pa, pb, pi] of pieces) {
+      const pg = new THREE.Group(); g.add(pg); if (d.osc && pi > 0) { pg.userData.piece = pi; g.userData.moving.push(pg); }
+      const top = si => prof(si), bot = si => Math.max(0, prof(si) - DECK_TH), ramp = si => si < d.s0 || si > d.s1;
+      const st = Math.max(0.5, (pb - pa) / 120);
+      const t = new THREE.Mesh(this.ribbonF(pa, pb, x0, x1, top, top, st), topM); t.receiveShadow = true; pg.add(t);
+      // roof terraces reach over to the buildings on their side; the street side is open underneath
+      if (isRoof && outer) { const tt = new THREE.Mesh(this.ribbonF(Math.max(pa, d.s0), Math.min(pb, d.s1), outer > 0 ? x1 : 1.7 * outer, outer > 0 ? 1.7 : x0, top, top, st), this.toon(shade(L.top, 0.05))); tt.receiveShadow = true; pg.add(tt); }
+      for (const xx of [x0, x1]) {
+        const lowF = si => ramp(si) && !(isRoof && xx * outer > 0 && false) ? 0 : bot(si);
+        pg.add(new THREE.Mesh(this.ribbonF(pa, pb, xx, xx, lowF, top, st), sideM));
+        const e = new THREE.Mesh(this.ribbonF(pa, pb, xx, xx, si => top(si) + 6, si => top(si) + (xx * outer > 0 && isRoof ? 26 : 46), st), edgeM); pg.add(e);
+      }
+      // underside, so the slab reads as solid from the street below
+      pg.add(new THREE.Mesh(this.ribbonF(Math.max(pa, d.s0), Math.min(pb, d.s1), x1, x0, bot, bot, st), this.toon(shade(L.side, -0.25), { side: THREE.DoubleSide })));
+      // end faces at gaps (with hazard stripes) and at a drop-off
+      const face = (si, col) => { const p0 = this.at(si * SEG, x0, bot(si)), p1 = this.at(si * SEG, x1, top(si)); const m = new THREE.Mesh(this.geo("plane1"), this.toon(col, { side: THREE.DoubleSide, emissive: col, emissiveIntensity: 0.25 }));
+        m.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2); m.scale.set(hw * 2 * ROAD * W3, Math.max(0.2, (p1.y - p0.y)), 1); m.rotation.y = -p0.h + Math.PI / 2; pg.add(m); };
+      if (pi > 0) face(pa + 0.01, "#ffd23a"); if (pb < b || !d.outLen) face(pb - 0.01, "#ffd23a");
+      // supports
+      const pil = this.geo("deckPil", () => new THREE.BoxGeometry(1, 1, 1));
+      const supM = this.toon(L.sup === "pistons" ? "#3a3c44" : L.sup === "pipes" ? "#9aa0a8" : L.sup === "truss" ? "#2a2a30" : shade(L.side, -0.1));
+      const sides = d.x === 0 ? [x0 + 0.03, x1 - 0.03] : outer > 0 ? [Math.max(x1 + 0.02, 0.98)] : [Math.min(x0 - 0.02, -0.98)];
+      for (let si = Math.ceil(Math.max(pa, d.s0) + 3); si < Math.min(pb, d.s1) - 1; si += L.sup === "pipes" ? 5 : 12) for (const xx of sides) {
+        const h = bot(si); if (h < 60) continue; const p = this.at(si * SEG, xx, h / 2), w = L.sup === "pipes" ? 0.25 : L.sup === "pistons" ? 0.7 : 1.3;
+        const m = new THREE.Mesh(pil, supM); m.position.copy(p); m.scale.set(w, h * W3, w); m.rotation.y = -p.h; m.castShadow = true; pg.add(m);
+        if (L.sup === "arcade" && outer) { const ar = new THREE.Mesh(pil, supM); const q = this.at(si * SEG, xx, h - 50); ar.position.copy(q); ar.scale.set(0.9, 1.0, 12 * SEG * W3 * 0.8); ar.rotation.y = -q.h; pg.add(ar); }
+      }
+      // roof clutter: vents and water tanks on the terrace (never in the riding lane)
+      if (isRoof && outer) for (let si = Math.ceil(Math.max(pa, d.s0)) + 6; si < Math.min(pb, d.s1) - 4; si += 17) { const p = this.at(si * SEG, outer * 1.35, top(si) + 120); const m = new THREE.Mesh(this.rbox(3, 2.4, 2.6, 0.2), this.toon("#9aa0a8")); m.position.copy(p); m.rotation.y = -p.h; m.castShadow = true; pg.add(m); }
+    }
+    g.userData.own = true; g.userData.deck = d; return g;
+  },
+  /** A crossing: the vehicle (built across the road), signal poles both sides, and tracks or a zebra on the road. */
+  makeCrossing(cr) {
+    const THREE = T3, g = new THREE.Group(), V = VEHICLES[cr.kind];
+    let veh = null;
+    if (cr.kind === "tram") { veh = this.propModel("tram", 8.2, 0, V.hw * 2 * ROAD * W3 + 3, true, true) || this.makeTram({ color: ["#f2c62a", "#c8313e"], len: V.hw * 2 * ROAD / W3 * W3 * 0 + V.hw * 2 * ROAD }); }
+    if (!veh) {
+      veh = new THREE.Group(); const Lx = V.hw * 2 * ROAD * W3, H = V.h * W3, D = V.depth * SEG * W3 * 0.7, [c1, c2] = V.cols;
+      const body = new THREE.Mesh(this.rbox(D, H * 0.82, Lx, 0.5), this.toon(c1)); body.position.y = H * 0.5; body.castShadow = true; veh.add(body);
+      const win = new THREE.Mesh(this.rbox(D * 1.01, H * 0.26, Lx * 0.86, 0.2), this.toon("#1c2633", { emissive: "#ffe6a0", emissiveIntensity: 0.15 })); win.position.y = H * 0.68; veh.add(win);
+      const band = new THREE.Mesh(this.rbox(D * 1.02, H * 0.1, Lx * 0.98, 0.1), this.toon(c2)); band.position.y = H * 0.34; veh.add(band);
+      for (const z of [-Lx * 0.32, Lx * 0.32]) for (const xx of [-D * 0.45, D * 0.45]) { const w = new THREE.Mesh(this.cyl(0.9, 0.9, 0.6, 12), this.toon("#1a1a1e")); w.rotation.z = Math.PI / 2; w.position.set(xx, 0.9, z); veh.add(w); }
+      for (const s2 of [-1, 1]) { const hl = this.glowSprite(s2 > 0 ? "#fff4d0" : "#ff3030", 3, 0.8); hl.position.set(0, H * 0.3, s2 * Lx / 2); veh.add(hl); }
+      if (cr.kind === "container") { body.material = this.toon(c1); const frame = new THREE.Mesh(this.rbox(D * 1.2, 0.6, Lx * 1.1, 0.1), this.toon("#ffd23a")); frame.position.y = H + 0.3; veh.add(frame); }
+    }
+    const vg = new THREE.Group(); vg.add(veh); g.add(vg); veh.rotation.y = 0;
+    // signals
+    const sig = [];
+    for (const side of [-1, 1]) for (const dz of [-1]) {
+      const pole = new THREE.Group(), p = this.at(cr.z0 + dz * SEG * 1.5, side * 1.12, 0); pole.position.copy(p); pole.rotation.y = -p.h; g.add(pole);
+      const post = new THREE.Mesh(this.cyl(0.18, 0.22, 7, 8), this.toon("#2a2a32")); post.position.y = 3.5; pole.add(post);
+      const head = new THREE.Mesh(this.rbox(1.5, 2.6, 0.8, 0.2), this.toon("#16161c")); head.position.set(0, 6.4, 0); pole.add(head);
+      const red = new THREE.Mesh(this.sph(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: "#3a0c0c" })); red.position.set(0, 7.0, -0.45); pole.add(red);
+      const grn = new THREE.Mesh(this.sph(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: "#0c3a1a" })); grn.position.set(0, 5.8, -0.45); pole.add(grn);
+      const glow = this.glowSprite("#ff3030", 6, 0); glow.position.set(0, 7.0, -0.8); pole.add(glow);
+      sig.push({ red, grn, glow });
+    }
+    // what's painted on the road: tram tracks across, or a zebra for road traffic
+    const lineM = cr.kind === "tram" ? this.toon("#9aa0aa", { emissive: "#222" }) : this.toon("#f1ede2");
+    if (cr.kind === "tram") for (const dz of [-0.35, 0.35]) { const m = new THREE.Mesh(this.ribbonF(cr.seg + dz - 0.04, cr.seg + dz + 0.04, -1.25, 1.25, () => 4, () => 4, 0.08), lineM); g.add(m); }
+    else for (let k = -5; k <= 5; k++) { const a = k / 5.6; g.add(new THREE.Mesh(this.ribbonF(cr.seg - 1.4, cr.seg - 0.4, a - 0.05, a + 0.05, () => 3, () => 3, 1), lineM)); }
+    Object.assign(g.userData, { own: true, vg, sig, cr }); return g;
+  },
+  makeTunnel(tn) {
+    const THREE = T3, g = new THREE.Group(), H = tn.h, a = tn.s0, b = tn.s1, st = Math.max(1, (b - a) / 90);
+    const wallM = this.toon("#6a6478", { side: THREE.DoubleSide, emissive: "#2a2638", emissiveIntensity: 0.6 }), ceilM = this.toon("#3a3648", { side: THREE.DoubleSide, emissive: "#18161f", emissiveIntensity: 0.5 }), litM = new THREE.MeshBasicMaterial({ color: tn.light || "#ffc445" });
+    for (const side of [-1, 1]) { const m = new THREE.Mesh(this.ribbonF(a, b, side * 1.3, side * 1.3, () => 0, () => H, st), wallM); m.receiveShadow = true; g.add(m);
+      g.add(new THREE.Mesh(this.ribbonF(a, b, side * 1.29, side * 1.29, () => H * 0.42, () => H * 0.46, st), litM)); }
+    const c = new THREE.Mesh(this.ribbonF(a, b, -1.3, 1.3, () => H, () => H, st), ceilM); c.castShadow = true; g.add(c);
+    for (let si = a + 4; si < b; si += 8) for (const lx of [-0.5, 0.5]) { const p = this.at(si * SEG, lx, H - 6); const m = new THREE.Mesh(this.geo("box1"), litM); m.position.copy(p); m.scale.set(0.5, 0.2, 6); m.rotation.y = -p.h; g.add(m); }
+    // portal frames with a lit band
+    for (const si of [a, b]) { const p = this.at(si * SEG, 0, H + 120); const f = new THREE.Mesh(this.geo("box1"), this.toon("#4a4658")); f.position.copy(p); f.scale.set(2.6 * ROAD * W3 + 3, 3, 1.6); f.rotation.y = -p.h; g.add(f);
+      const band = new THREE.Mesh(this.geo("box1"), litM); band.position.copy(p); band.position.y -= 1.2; band.scale.set(2.6 * ROAD * W3, 0.35, 1.7); band.rotation.y = -p.h; g.add(band); }
+    g.userData.own = true; return g;
+  },
+  makeBox(it) {
+    const THREE = T3, g = new THREE.Group(), c = mk(128, 128), x = c.x; x.imageSmoothingEnabled = true;
+    const gr = x.createLinearGradient(0, 0, 128, 128); gr.addColorStop(0, "#ffd36b"); gr.addColorStop(0.5, "#ff4fa0"); gr.addColorStop(1, "#59d8e6"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = "rgba(16,14,30,.85)"; x.fillRect(10, 10, 108, 108); x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.strokeRect(14, 14, 100, 100);
+    x.fillStyle = "#ffffff"; x.beginPath(); x.moveTo(72, 22); x.lineTo(40, 70); x.lineTo(62, 70); x.lineTo(52, 106); x.lineTo(88, 54); x.lineTo(66, 54); x.closePath(); x.fill();
+    this._boxMat = this._boxMat || Object.assign(new THREE.MeshBasicMaterial({ map: this.tex(c.c) }), { userData: { shared: true } });
+    const m = new THREE.Mesh(this.rbox(3.4, 3.4, 3.4, 0.5), this._boxMat); g.add(m); g.add(this.glowSprite("#ff9ad8", 9, 0.55)); g.userData.spin = m; return g;
+  },
+  makeSlick(sl) {
+    const THREE = T3, g = new THREE.Group(), c = mk(64, 64), x = c.x; x.imageSmoothingEnabled = true;
+    const gr = x.createRadialGradient(32, 32, 4, 32, 32, 31); if (sl.kind === "oil") { gr.addColorStop(0, "rgba(30,20,50,.95)"); gr.addColorStop(0.6, "rgba(90,60,140,.8)"); gr.addColorStop(0.85, "rgba(60,200,180,.5)"); } else { gr.addColorStop(0, "rgba(120,170,220,.75)"); gr.addColorStop(1, "rgba(120,170,220,0)"); }
+    gr.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gr; x.beginPath(); x.ellipse(32, 32, 31, 31, 0, 0, 7); x.fill();
+    const m = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(c.c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.rotation.x = -Math.PI / 2; m.scale.set(sl.hw * 2 * ROAD * W3 * 1.2, 10, 1); g.add(m); return g;
+  },
+  makeMover(mv) {
+    const THREE = T3, g = new THREE.Group();
+    if (mv.kind === "cart") {
+      const cart = new THREE.Mesh(this.rbox(3.6, 1.8, 2.6, 0.2), this.toon("#8a5a3a")); cart.position.y = 1.9; cart.castShadow = true; g.add(cart);
+      for (const z of [-0.9, 0.9]) { const w = new THREE.Mesh(this.cyl(0.7, 0.7, 0.3, 10), this.toon("#222")); w.rotation.x = Math.PI / 2; w.position.set(0, 0.7, z * 1.4); g.add(w); }
+      for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(this.sph(0.5, 8, 6), this.toon(["#ffc445", "#e83a43", "#2ab07a", "#ff7a3a"][k % 4])); f.position.set(-1.2 + (k % 3) * 1.2, 3.0, (k < 3 ? -0.5 : 0.5)); g.add(f); }
+      const pole = new THREE.Mesh(this.cyl(0.08, 0.08, 4, 6), this.toon("#ddd")); pole.position.y = 4.4; g.add(pole);
+      const umb = new THREE.Mesh(this.cyl(0.1, 2.8, 1.1, 10), this.toon(mv.col)); umb.position.y = 6.6; umb.castShadow = true; g.add(umb);
+    } else {
+      const body = new THREE.Mesh(this.rbox(1.2, 1.4, 3.2, 0.4), this.toon(mv.col)); body.position.y = 1.4; body.castShadow = true; g.add(body);
+      for (const z of [-1.3, 1.3]) { const w = new THREE.Mesh(this.cyl(0.6, 0.6, 0.35, 10), this.toon("#222")); w.rotation.z = Math.PI / 2; w.position.set(0, 0.6, z); g.add(w); }
+      const rider = this.makePerson(Math.floor(Math.abs(mv.seg) % 4)); rider.position.y += 0.9; rider.scale.multiplyScalar(0.85); g.add(rider);
+    }
+    return g;
+  },
+  /** Spectators along both pavements for a stretch of road: two instanced meshes (bodies, heads), bobbing as you pass. */
+  makeCrowd(a, b) {
+    const THREE = T3, g = new THREE.Group(), r = RNG(a * 13 + 7), n = Math.round((b - a) * 1.2);
+    const bodies = new THREE.InstancedMesh(this.caps(0.75, 3.4), this.toon("#ffffff"), n), heads = new THREE.InstancedMesh(this.sph(0.62, 10, 8), this.toon("#ffffff"), n);
+    const m4 = new THREE.Matrix4(), col = new THREE.Color(), skins = ["#f0c9a4", "#d9a57c", "#a8714e", "#6e4a32", "#4a3222", "#e8b48a"], tops = ["#e83a43", "#ffc445", "#2a6ae8", "#2ab07a", "#ffffff", "#ff4fa0", "#181922", "#e8743a", "#7a3cff"];
+    const base = [];
+    for (let i = 0; i < n; i++) { const si = a + r() * (b - a), side = r() < 0.5 ? -1 : 1, p = this.at(si * SEG, side * (1.25 + r() * 0.35), 0), s2 = 0.85 + r() * 0.3;
+      base.push([p.x, p.y, p.z, s2, r() * 6]); m4.makeScale(s2, s2, s2).setPosition(p.x, p.y + 3.4 * s2, p.z); bodies.setMatrixAt(i, m4); bodies.setColorAt(i, col.set(tops[Math.floor(r() * tops.length)]));
+      m4.makeScale(s2, s2, s2).setPosition(p.x, p.y + 4.6 * s2, p.z); heads.setMatrixAt(i, m4); heads.setColorAt(i, col.set(skins[Math.floor(r() * skins.length)])); }
+    bodies.castShadow = true; g.add(bodies, heads); Object.assign(g.userData, { own: true, crowd: { bodies, heads, base } }); return g;
+  },
+  bobCrowd(g, t) {
+    const c = g.userData.crowd, m4 = this._m4 || (this._m4 = new T3.Matrix4());
+    for (let i = 0; i < c.base.length; i++) { const [x, y, z, s2, ph] = c.base[i], j = Math.max(0, Math.sin(t * 7 + ph)) * 0.6 * s2;
+      m4.makeScale(s2, s2, s2).setPosition(x, y + 3.4 * s2 + j, z); c.bodies.setMatrixAt(i, m4); m4.makeScale(s2, s2, s2).setPosition(x, y + 4.6 * s2 + j, z); c.heads.setMatrixAt(i, m4); }
+    c.bodies.instanceMatrix.needsUpdate = c.heads.instanceMatrix.needsUpdate = true;
+  },
+  /** Market stalls under umbrellas along both pavements. */
+  makeStalls(a, b) {
+    const THREE = T3, g = new THREE.Group(), r = RNG(a * 7 + 3), cols = ["#e83a43", "#ffc445", "#2ab07a", "#2a6ae8", "#ff7a3a", "#ffffff"];
+    for (let si = a + 2; si < b; si += 4) for (const side of [-1, 1]) { if (r() < 0.25 || !Game.T.segs[si] || !Game.T.segs[si].market) continue;
+      const p = this.at(si * SEG, side * (1.32 + r() * 0.1), 0), st = new THREE.Group(); st.position.copy(p); st.rotation.y = -p.h; g.add(st);
+      const tb = new THREE.Mesh(this.rbox(3.2, 1.4, 2.4, 0.15), this.toon("#8a5a3a")); tb.position.y = 0.9; st.add(tb);
+      for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(this.rbox(0.9, 0.5, 0.9, 0.1), this.toon(cols[Math.floor(r() * cols.length)])); f.position.set(-1.1 + k * 0.75, 1.85, 0); st.add(f); }
+      const pole = new THREE.Mesh(this.cyl(0.08, 0.08, 4.2, 6), this.toon("#dddddd")); pole.position.y = 2.6; st.add(pole);
+      const um = new THREE.Mesh(this.cyl(0.15, 2.7, 1.0, 10), this.toon(cols[Math.floor(r() * 5)])); um.position.y = 5.0; um.castShadow = true; st.add(um); }
+    g.userData.own = true; return g;
+  },
+  /** Neon signs over the shop fronts (generic Polish shop words, no brands). */
+  makeNeon(ns) {
+    const THREE = T3, g = new THREE.Group(), w = 256, h = 96, c = mk(w, h), x = c.x; x.imageSmoothingEnabled = true;
+    x.fillStyle = "rgba(10,8,24,.9)"; x.fillRect(0, 0, w, h); x.font = `900 ${ns.word.length > 6 ? 40 : 56}px ${HDFONT}`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.shadowColor = ns.col; x.shadowBlur = 18; x.strokeStyle = ns.col; x.lineWidth = 5; x.strokeText(ns.word, w / 2, h / 2 + 2); x.shadowBlur = 6; x.fillStyle = "#ffffff"; x.fillText(ns.word, w / 2, h / 2 + 2);
+    x.strokeStyle = ns.col; x.lineWidth = 4; x.strokeRect(6, 6, w - 12, h - 12);
+    const m = new THREE.Mesh(this.geo("plane1"), new THREE.MeshBasicMaterial({ map: this.tex(c.c), side: THREE.DoubleSide })); m.scale.set(7, 2.6, 1); g.add(m);
+    const gl = this.glowSprite(ns.col, 12, 0.45); gl.position.z = 0.6; g.add(gl); return g;
+  },
+  /** Called from stream(): everything the World Tour adds near the player. */
+  streamWorld(G, T, s0, s1, want, night) {
+    const z0 = s0 * SEG, z1 = s1 * SEG, t = G.time;
+    for (const d of T.decks) if (d.s1 + (d.outLen || 0) >= s0 - 2 && d.s0 - (d.inLen || 0) <= s1) {
+      const g = want(d, () => this.makeDeck(d));
+      for (const pg of g.userData.moving) { const pf = deckProf(d, (d.gaps[pg.userData.piece - 1][1] + 1), t); pg.position.y = (pf - d.h) * W3; }
+    }
+    for (const tn of T.tunnels) if (tn.s1 >= s0 && tn.s0 <= s1) want(tn, () => this.makeTunnel(tn));
+    for (const cr of T.crossings) if (cr.seg >= s0 - 2 && cr.seg <= s1) {
+      const g = want(cr, () => this.makeCrossing(cr)), u = g.userData, v = crossingAt(cr, t);
+      this.place(u.vg, cr.seg * SEG, v.x, 0, Math.PI / 2 * cr.dir); u.vg.visible = Math.abs(v.x) < 2.05;
+      const blink = v.warn && Math.floor(t * 4) % 2 === 0;
+      for (const sg of u.sig) { sg.red.material.color.set(v.warn ? (blink ? "#ff2a2a" : "#6a1010") : "#3a0c0c"); sg.grn.material.color.set(v.warn ? "#0c3a1a" : "#2aff6a"); sg.glow.material.opacity = blink ? 0.9 : 0; }
+    }
+    for (const m of T.movers) if (m.seg >= s0 && m.seg <= s1) { const g = want(m, () => this.makeMover(m)); this.place(g, m.seg * SEG, m.x, 0, m.vx > 0 ? -Math.PI / 2 : Math.PI / 2); }
+    for (const ms of G.missiles) { const g = want(ms, () => { const w = new T3.Group(); w.add(new T3.Mesh(this.sph(0.9, 12, 10), new T3.MeshBasicMaterial({ color: "#ff4fa0" }))); w.add(this.glowSprite("#ff4fa0", 7, 0.9)); return w; }); this.at(ms.z, ms.x, ms.y, g.position); }
+    // crowd chunks of 40 segments
+    for (let c0 = Math.floor(s0 / 40) * 40; c0 <= s1; c0 += 40) { const sg = T.segs[c0]; if (!sg || !T.segs.slice(c0, c0 + 40).some(x => x.crowd)) continue;
+      const key = "crowd" + c0; const g = want(key, () => this.makeCrowd(c0, Math.min(T.segs.length - 1, c0 + 40))); if (this.frameN % 2 === 0) this.bobCrowd(g, t); }
+    for (let c0 = Math.floor(s0 / 40) * 40; c0 <= s1; c0 += 40) { if (!T.segs.slice(c0, c0 + 40).some(x => x && x.market)) continue; want("stalls" + c0, () => this.makeStalls(c0, Math.min(T.segs.length - 1, c0 + 40))); }
+    if (T.neon) for (const ns of T.neon) if (ns.seg >= s0 && ns.seg <= s1) { const g = want(ns, () => this.makeNeon(ns)); this.place(g, ns.seg * SEG, ns.side * 1.58, ns.y, ns.side > 0 ? -Math.PI / 2 : Math.PI / 2); }
+  }
+});
+
+
 /* ---------------------------------------------------------------------
    AUDIO: procedural music per city (Web Audio), synthesized SFX,
    rolling wheels, Polish voice lines. Fails silently to subtitles.
@@ -4222,6 +4914,15 @@ const SONGS = {
 };
 SONGS.lodz = { bpm: 124, steps: 16, swing: 0, kit: "synth", bass: [28, 0, 28, 40, 0, 28, 0, 40, 31, 0, 31, 43, 0, 31, 33, 0], lead: [64, 0, 0, 67, 0, 0, 71, 0, 69, 0, 67, 0, 64, 0, 62, 0], arp: [52, 55, 59, 64], pad: [[52, 55, 59], [55, 59, 62], [57, 60, 64], [52, 55, 59]], leadWave: "square",
   drums: { k: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0], s: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0], h: [0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1] } };
+/* World Tour songs: original patterns in the feel of each city's street music (generated, no samples). */
+SONGS.brooklyn = { bpm: 120, steps: 16, swing: 0.22, kit: "jazz", bass: [38, 0, 0, 38, 0, 0, 45, 0, 36, 0, 0, 36, 0, 43, 0, 0], lead: [0, 0, 74, 0, 72, 0, 69, 0, 0, 0, 67, 69, 0, 0, 0, 0], pad: [[50, 53, 57, 60], [48, 52, 55, 59], [46, 50, 53, 57], [45, 48, 52, 55]], leadWave: "triangle",
+  drums: { k: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], s: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], h: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1] } };
+SONGS.atlanta = { bpm: 140, steps: 16, swing: 0, kit: "synth", bass: [31, 0, 0, 0, 0, 0, 31, 0, 0, 0, 34, 0, 0, 0, 0, 0], lead: [0, 0, 70, 0, 0, 67, 0, 0, 70, 0, 0, 72, 0, 0, 0, 0], arp: [55, 58, 62, 65], pad: [[55, 58, 62], [51, 55, 58], [53, 57, 60], [50, 53, 57]], leadWave: "sine",
+  drums: { k: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], s: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], h: [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1] } };
+SONGS.lagos = { bpm: 104, steps: 16, swing: 0.06, kit: "folk", bass: [41, 0, 0, 41, 0, 0, 48, 0, 0, 46, 0, 0, 45, 0, 43, 0], lead: [72, 0, 74, 0, 77, 0, 0, 74, 72, 0, 69, 0, 0, 72, 0, 0], pad: [[53, 57, 60], [58, 62, 65], [55, 58, 62], [53, 57, 60]], leadWave: "square", tremolo: 5,
+  drums: { k: [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0], s: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0], h: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1] } };
+SONGS.joburg = { bpm: 112, steps: 16, swing: 0.1, kit: "soft", bass: [33, 0, 0, 33, 0, 0, 0, 36, 0, 0, 33, 0, 0, 0, 31, 0], lead: [0, 0, 76, 0, 0, 0, 74, 0, 0, 72, 0, 0, 71, 0, 0, 0], arp: [57, 60, 64, 67], pad: [[57, 60, 64, 67], [55, 59, 62, 65], [53, 57, 60, 64], [52, 55, 59, 62]], leadWave: "triangle",
+  drums: { k: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], s: [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0], h: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1] } };
 SONGS.krakow = { bpm: 132, steps: 16, swing: 0.08, kit: "folk", bass: [43, 0, 50, 0, 43, 0, 50, 0, 48, 0, 52, 0, 50, 0, 47, 0], lead: [79, 78, 76, 0, 74, 76, 0, 79, 81, 79, 77, 0, 76, 74, 72, 0], pad: [[55, 59, 62], [55, 59, 62], [60, 64, 67], [62, 66, 69]], leadWave: "sawtooth", vibrato: 5,
   drums: { k: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], s: [0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0], h: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0] } };
 const Audio2 = {
@@ -4391,6 +5092,7 @@ const UI = {
         <button class="mbtn go" type="button" id="mCont" autofocus>${cont}</button>
         <button class="mbtn" type="button" data-go="campaign">Explore Poland <small>map</small></button>
         <button class="mbtn" type="button" id="mQuick">Quick Race <small>${esc(c.en)} · ${DIFFS[sel.diff].name}</small></button>
+        <button class="mbtn wt" type="button" data-go="world">World Tour <small>${JT.ORDER.filter(k => (S.world[k] || {}).medal).length}/8 tracks</small></button>
         <button class="mbtn" type="button" id="mScore">Score Run <small>90 s</small></button>
         <button class="mbtn" type="button" data-go="chars">Skaters <small>${esc(CHARS[sel.char].name)}</small></button>
         <button class="mbtn" type="button" data-go="custom">Garage</button>
@@ -4668,6 +5370,41 @@ const UI = {
   },
 
   /* ---------- cities ---------- */
+  /* ---------- World Tour: eight authored tracks ---------- */
+  world() {
+    const sel = JT.TRACKS[S.sel.world] ? S.sel.world : "neon", t = JT.TRACKS[sel], rec = S.world[sel] || {}, medal = ["", "Bronze", "Silver", "Gold"];
+    this.screen("world", `
+      <div class="head"><button class="back" type="button">← Back</button><h2>World Tour</h2><span class="spacer"></span><span class="chip">Medals <b>${JT.ORDER.reduce((a, k) => a + ((S.world[k] || {}).medal || 0), 0)}</b>/24</span></div>
+      <div class="wtgrid">${JT.ORDER.map(k => { const w = JT.TRACKS[k], r = S.world[k] || {}, open = JT.unlocked(S, k);
+        return `<button class="wcard ${k === sel ? "sel" : ""} ${open ? "" : "locked"}" type="button" data-wt="${k}" style="--c1:${w.colors[0]};--c2:${w.colors[1]};--c3:${w.colors[2]}" ${open ? "" : 'aria-disabled="true"'}>
+          <span class="wn">${String(w.n).padStart(2, "0")}</span><span class="wf">${esc(w.flag)}</span>
+          <span class="wb"><b>${esc(w.name)}</b><small>${esc(CITIES[w.city] ? CITIES[w.city].en : w.city)} · ${esc(w.country)}</small></span>
+          <span class="wm">${r.medal ? `<i class="md m${r.medal}">${medal[r.medal]}</i>` : ""}${r.best ? `<i>PB ${fmtTime(r.best)}</i>` : ""}${open ? "" : `<i>Locked · medal on track ${w.n - 1}</i>`}</span></button>`; }).join("")}</div>
+      <div class="panel wdet" style="--c1:${t.colors[0]};--c2:${t.colors[1]};--c3:${t.colors[2]}">
+        <h3>${esc(t.name)} <small>${esc(t.pl)}</small></h3>
+        <p class="wsig">${esc(t.signature)}</p><p>${esc(t.blurb)}</p>
+        <p class="note" style="color:#3d3a4f">${TOD_NAMES[t.tod] || t.tod} · about ${fmtTime(Math.round(t.len / 24 / 5) * 5).replace(/\.\d$/, "")} a race · 4 skaters · power-up boxes · ${esc(CHARS[S.sel.char].name)} riding</p>
+        <div class="arrows" style="flex-wrap:wrap;gap:8px">${DIFF_KEYS.map(d => `<button class="tab ${S.sel.diff === d ? "on" : ""}" type="button" data-wd="${d}">${DIFFS[d].name}</button>`).join("")}
+          <button class="tab" type="button" data-go="chars">Skater</button></div>
+        <div class="arrows"><button class="mbtn go" id="wGo" type="button" autofocus ${wtOpen(sel) ? "" : "disabled"}>Race <small>${esc(t.name)}</small></button></div>
+        ${rec.plays ? `<p class="note" style="color:#3d3a4f">Raced ${rec.plays}× · ${rec.wins} win${rec.wins === 1 ? "" : "s"}${rec.best ? ` · best ${fmtTime(rec.best)}` : ""}</p>` : ""}
+      </div>`, "full");
+    $$("[data-wt]").forEach(b => b.onclick = () => { const k = b.dataset.wt; if (!wtOpen(k)) { this.toast(!CITIES[JT.TRACKS[k].city] ? "This city is still being built." : `Win a medal on track ${JT.TRACKS[k].n - 1} to open ${JT.TRACKS[k].name}.`); return; } S.sel.world = k; save(); Audio2.sfx("ui"); this.world(); });
+    $$("[data-wd]").forEach(b => b.onclick = () => { S.sel.diff = b.dataset.wd; save(); this.world(); });
+    this.el("wGo").onclick = () => this.goWorld(sel);
+  },
+  goWorld(k) {
+    Audio2.init(); if (!wtOpen(k)) return;
+    this.el("screens").innerHTML = ""; this.cur = "play"; document.body.classList.add("playing");
+    Game.start({ world: k, diff: S.sel.diff, char: S.sel.char });
+    this.trackIntro(JT.TRACKS[k]);
+  },
+  /** Title card while the countdown runs. */
+  trackIntro(t) {
+    const b = this.el("big"); const d = document.createElement("div"); d.className = "wintro"; d.style.setProperty("--c1", t.colors[0]); d.style.setProperty("--c2", t.colors[1]); d.style.setProperty("--c3", t.colors[2]);
+    d.innerHTML = `<span class="n">${String(t.n).padStart(2, "0")} · ${esc(t.country)}</span><b>${esc(t.name)}</b><small>${esc(t.signature)}</small>`;
+    this.el("hud").appendChild(d); setTimeout(() => d.remove(), 3400);
+  },
   cities() {
     this.screen("cities", `
       <div class="head"><button class="back" type="button">← Back</button><h2>City</h2><span class="spacer"></span><span class="chip">Stars <b>${totalStars()}</b></span></div>
@@ -4846,7 +5583,8 @@ const UI = {
       <div class="res">
         <div><div class="portrait"><canvas id="pv" width="48" height="72"></canvas></div></div>
         <div class="panel">
-          <div class="place">${placeTxt}<small>${plTxt} · ${esc(CITIES[Game.city].en)} · ${DIFFS[Game.diff].name}</small></div>
+          <div class="place">${placeTxt}<small>${plTxt} · ${r.world ? esc(JT.TRACKS[r.world.key].name) : esc(CITIES[Game.city].en)} · ${DIFFS[Game.diff].name}</small></div>
+          ${r.world ? `<p class="wres">${r.world.medal ? `<i class="md m${r.world.medal}">${["", "Bronze", "Silver", "Gold"][r.world.medal]} medal${r.world.newMedal ? " · new" : ""}</i>` : "<i>No medal · finish in the top 3</i>"} ${r.world.pb ? "<i class=pb>New personal best</i>" : `<i>Best ${fmtTime(r.world.best)}</i>`}${r.world.opened.length ? ` <i class=pb>Track open: ${esc(r.world.opened.join(", "))}</i>` : ""}</p>` : ""}
           <div class="stats">
             <div class="stat"><b>${r.score.toLocaleString("en")}</b><span>Score${r.newBest ? " · new best" : ""}</span></div>
             <div class="stat"><b>${fmtTime(r.time)}</b><span>Time</span></div>
@@ -4861,12 +5599,13 @@ const UI = {
           </div>
           ${r.collected.length ? `<p><b>Found:</b> ${r.collected.length} × ${esc(CITIES[Game.city].collectName)} (${S.collect[Game.city].filter(Boolean).length}/5 in ${esc(CITIES[Game.city].en)})</p>` : ""}
           ${r.unlocks.length ? `<p style="margin:6px 0 0"><b>Unlocked:</b></p><ul class="unl">${r.unlocks.map(u => `<li>${esc(u)}</li>`).join("")}</ul>` : ""}
-          <div class="arrows" style="flex-wrap:wrap"><button class="mbtn go" id="rAgain" type="button" autofocus>Race again</button>${r.sp ? `<button class="mbtn" type="button" data-go="skills">Spend points</button>` : ""}<button class="mbtn" id="rMenu" type="button">Menu</button></div>
+          <div class="arrows" style="flex-wrap:wrap"><button class="mbtn go" id="rAgain" type="button" autofocus>Race again</button>${r.world ? `<button class="mbtn" type="button" id="rWorld">World Tour</button>` : ""}${r.sp ? `<button class="mbtn" type="button" data-go="skills">Spend points</button>` : ""}<button class="mbtn" id="rMenu" type="button">Menu</button></div>
         </div>
       </div>`, "full");
     this.portraitLoop("pv", Game.player.look, race && r.place > 1 ? "idle" : Game.player.look.pose);
     this.el("rAgain").onclick = () => { this.el("screens").innerHTML = ""; this.cur = "play"; document.body.classList.add("playing"); Game.restart(); };
     this.el("rMenu").onclick = () => this.quit();
+    if (r.world) this.el("rWorld").onclick = () => { this.quit(); this.open("world"); };
     this.showHUD(false);
   },
 
@@ -4907,7 +5646,16 @@ const UI = {
     const has = p.charges > 0 || p.shotLevel > 0; const sh = this.el("hShot");
     sh.style.display = has ? "flex" : "none";
     if (has) { sh.classList.toggle("ready", p.canShoot()); const pct = p.cool > 0 ? (1 - p.cool / (p.charges > 0 ? 0.8 : p.coolMax)) * 100 : 100; this.el("hRing").style.setProperty("--p", pct + "%"); set("hShotTxt", p.charges > 0 ? `PAINT ×${p.charges}` : "PAINT"); }
-    const cName = CITIES[G.city]; set("hCollect", G.mode === "race" && !G.mission ? `${cName.collectPl}: ${S.collect[G.city].filter(Boolean).length}/5` : "");
+    { const it = p.item, hi = this.el("hItem"); if (c.item !== it) { c.item = it; hi.classList.toggle("on", !!it); const tb = this.el("tItem"); if (tb) tb.hidden = !it;
+        if (it) { this.el("hItemIco").style.setProperty("--ic", POWERS[it].col); set("hItemG", POWER_GLYPH[it]); set("hItemTxt", POWERS[it].name.toUpperCase()); set("hItemKey", keyName((S.opt.keys.item || DEFAULT_KEYS.item)[0])); } }
+      const fx = [["turboT", "TURBO", "#ffb02e"], ["shieldT", "SHIELD", "#59d8e6"], ["magnetT", "MAGNET", "#c0c8d8"], ["multiT", "TRICK ×2", "#e83a43"], ["frozenT", "FROZEN", "#9ad6ff"], ["empT", "NO BOOST", "#7af0a0"], ["slipT", "OIL", "#b9a8ff"]].filter(f => p[f[0]] > 0);
+      const fk = fx.map(f => f[1]).join(); if (c.fx !== fk) { c.fx = fk; this.el("hFx").innerHTML = fx.map(f => `<i style="--c:${f[2]}">${f[1]}</i>`).join(""); } }
+    if (G.T && G.T.world) { let txt = "", go = false; const sp = Math.max(1500, p.speed);
+      for (const cr of G.T.crossings) { const k = (cr.z0 - p.z) / SEG; if (k < 0 || k > 70) continue; const tA = (cr.z0 - p.z) / sp, v = crossingAt(cr, G.time), va = crossingAt(cr, G.time + tA);
+        const name = { tram: "TRAM", bus: "BUS", car: "TRAFFIC", truck: "TRUCK", container: "CONTAINER" }[cr.kind], arrow = cr.dir > 0 ? "→" : "←";
+        if (cr.under) { txt = `JUMP THE ${name}!`; go = true; } else if (v.warn || va.active) txt = `${arrow} ${name} CROSSING ${arrow}`; break; }
+      const hw = this.el("hWarn"); if (c.warn !== txt) { c.warn = txt; hw.hidden = !txt; hw.textContent = txt; hw.classList.toggle("go", go); } }
+    const cName = CITIES[G.city]; set("hCollect", G.mode === "race" && !G.mission && !G.wdef ? `${cName.collectPl}: ${S.collect[G.city].filter(Boolean).length}/5` : "");
     const bal = this.el("bal"); const showBal = p.state === "grind" || p.manual; if (bal.hidden === showBal) bal.hidden = !showBal;
     if (showBal) this.el("balI").style.left = (50 + clamp(p.bal, -1, 1) * 42) + "%";
     if (G.mode === "race" && G.T) for (const s of G.all) if (s.dot) s.dot.style.left = clamp(s.z / (G.T.finish * SEG), 0, 1) * 100 + "%";
@@ -4953,7 +5701,7 @@ function setupTouchButtons() {
   const hold = (id, act) => { const b = UI.el(id); b.addEventListener("touchstart", e => { e.preventDefault(); e.stopPropagation(); Input.press(act); }, { passive: false }); b.addEventListener("touchend", e => { e.preventDefault(); Input.release(act); }); };
   hold("tGrab", "grab");
   const tap = (id, act) => UI.el(id).addEventListener("touchstart", e => { e.preventDefault(); e.stopPropagation(); Input.tap(act); }, { passive: false });
-  tap("tBoost", "boost"); tap("tFire", "fire");
+  tap("tBoost", "boost"); tap("tFire", "fire"); tap("tItem", "item");
   UI.el("tPause").addEventListener("click", () => UI.pause());
   UI.el("tPause").addEventListener("touchstart", e => { e.preventDefault(); e.stopPropagation(); UI.pause(); }, { passive: false });
 }

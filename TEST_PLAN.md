@@ -16,6 +16,11 @@ All tests run against the real game in headless Chromium (SwiftShader WebGL, no 
 
 Browser suites need Playwright and `CHROME=/path/to/chromium`. Scenario I needs the repo served under `/Jazda/` on port+2 (e.g. `mkdir srv && ln -s $PWD srv/Jazda && cd srv && python3 -m http.server 8795`).
 
+## World Tour (2.2.0)
+- `node --test tests/unit.mjs`: track data validator (lengths, gap and crossing fairness, overlapping set pieces), unlock chain, medals.
+- `node tests/world.mjs 8793`: every track raced to the finish by bots (3D and HD), checks finite physics, 100–240 s race time, power-ups collected and used, crossings active, decks ridden, result line shown and saved.
+- `node tests/perf.mjs 8793 3d warsaw neon`: frame time on a World Tour track.
+
 ## Scenarios (brief §12)
 - **A** Fresh profile → intro scene → tutorial briefing → scene → mission played to the end → rewards and unlock → outro → next briefing → replay gives no duplicate reward → reload keeps progress.
 - **B** Legacy v1 save → migration keeps XP, stars, wins, hidden items, boards, skills, bests, options; backup kept → Quick Race (3 rivals) and Score Run finish.

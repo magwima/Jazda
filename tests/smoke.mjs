@@ -25,12 +25,12 @@ for (const scr of ['chars', 'cities', 'diffs', 'custom', 'skills', 'options', 'c
 // restore sane options
 await ev(() => { Object.assign(S.opt, { gfx: '3d', quality: 'high', music: 0, sfx: 0, reduced: false }); save(); Render.setGfx('3d'); UI.main(); });
 // 2. races: every city × mode × view, autopilot for 25 s of game time, with pause/resume and a view switch
-const cities = await ev(() => Object.keys(CITIES));
+const cities = await ev(() => CITY_KEYS);
 for (const city of cities) for (const mode of ['race', 'score']) for (const gfx of ['3d', 'hd', 'pixel']) {
   phase = `${city}/${mode}/${gfx}`; console.log('phase', phase, Math.round(performance.now() / 1000));
   const r = await ev(([city, mode, gfx]) => {
     S.sel.city = city; S.sel.mode = mode; S.sel.char = CHAR_KEYS[(city.length + mode.length) % 4]; S.sel.diff = mode === 'race' ? 'hard' : 'easy';
-    if (S.unlocked) S.unlocked.cities = Object.keys(CITIES);
+    if (S.unlocked) S.unlocked.cities = CITY_KEYS;
     if (Render.gfx !== gfx) Render.setGfx(gfx);
     window.AUTOPILOT = true; UI.go(); Game.countdown = 0.62; let n = 0, bad = '';
     while (n < 60 * 25 && Game.state !== 'results') { Game.update(1 / 60); if (n % 6 === 0) Render.frame(1 / 10); n++;

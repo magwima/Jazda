@@ -154,7 +154,7 @@ await scenario('F', 'Mobile widths, touch, keyboard menus, tab blur pause, resiz
   let ok = true;
   for (const vp of [{ width: 360, height: 640 }, { width: 844, height: 390 }, { width: 1920, height: 1080 }]) {
     const { ctx, p } = await page({ viewport: vp, touch: vp.width < 900, mobile: vp.width < 900 }); await p.goto(URL0); await ready(p);
-    for (const scr of ['main', 'campaign', 'journal', 'skills', 'chars', 'custom', 'options']) {
+    for (const scr of ['main', 'campaign', 'journal', 'skills', 'chars', 'custom', 'options', 'world']) {
       const over = await p.evaluate(s => { UI.stack = ['main']; if (s === 'campaign') UI.mapCity = 'warsaw'; UI[s](); const el = document.querySelector('#screens .screen'); const wide = [...el.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed'; }).length; return { wide, sw: el.scrollWidth > el.clientWidth + 8 && getComputedStyle(el).overflowX !== 'hidden' }; }, scr);
       ok &= check(notes, !over.sw && over.wide === 0, `${vp.width}×${vp.height} ${scr}: ${over.wide} elements past the right edge`);
     }

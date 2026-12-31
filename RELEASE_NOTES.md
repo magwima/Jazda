@@ -1,5 +1,18 @@
 # Release notes
 
+## 2.2.0 — World Tour
+A new mode with eight authored race tracks. Quick Race, Score Run and the Street Signals campaign are unchanged.
+
+**Tracks:** Warsaw Neon Rush (timed tram crossings, rooftop shortcuts), Kraków Royal Run (branching streets, courtyard route), Gdańsk Baltic Blast (moving dock platforms, dockside jumps), Wrocław River Riot (footbridge shortcuts, grind lines), Brooklyn Block Party (beat pads, elevated-line shortcuts), Atlanta Street Legends (tricks fill your boost), Lagos Electric (market carts and scooters on the move), Johannesburg Gold Rush (steep descents, linked grinds). Each is about two and a half minutes. Win a medal to open the next track.
+
+**New on the street:** raised decks with ramps and gaps, moving platforms, vehicles crossing on a timer with flashing signals and an on-screen warning, intersection jumps over traffic, underpasses, road works, forks, oil and water patches, crowds and neon.
+
+**Power-ups:** boxes on every track give one of nine items: Turbo, Shield, Homing Spray, Shockwave, Freeze Pulse, Grind Magnet, Trick ×2, Oil Slick and EMP. Skaters at the back get more catch-up items. Use them with **E** or **Q** (remappable) or the ITEM touch button. Hits spin or slow you down; nobody gets hurt.
+
+**Menus:** World Tour track cards with medals and personal bests, a title card at the start, and results with your medal and best time.
+
+**Known limitations:** the four new cities use code-built art and the existing building kits until the new model sets arrive; beat pads aren't locked to the music's phase; tested in headless Chromium only (no real GPU, phone or controller).
+
 ## 2.1.0 — Street props and buildings
 - The 3D streets now use your prop models: lamps, tram shelters, benches, bins, advert columns, bike racks, trees (oak, birch, spruce, young street trees), bushes and flower planters.
 - Bench, bin, advert-column and kiosk obstacles use the models too, sized to their exact collision footprint.

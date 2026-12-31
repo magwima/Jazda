@@ -28,4 +28,8 @@ You are collaborating on Jazda! Polish Streets, an original arcade street-skate 
 - Serve: `python3 -m http.server 8793` in the repo root, open http://localhost:8793/
 - Unit + data validator: `node --test tests/unit.mjs`
 - Browser tests need Playwright and a Chromium (`CHROME=/path/to/chromium`):
-  `node tests/missions.mjs 8793` (bot clears every mission) · `node tests/e2e.mjs 8793` (scenarios A–I) · `node tests/smoke.mjs 8793` · `node tests/screens.mjs <outdir> 8793` · `node tests/perf.mjs 8793 3d warsaw` · `node tests/leak.mjs 8793`
+  `node tests/missions.mjs 8793` (bot clears every mission) · `node tests/e2e.mjs 8793` (scenarios A–I) · `node tests/smoke.mjs 8793` · `node tests/screens.mjs <outdir> 8793` · `node tests/perf.mjs 8793 3d warsaw [neon]` · `node tests/leak.mjs 8793` · `node tests/world.mjs 8793` (every World Tour track raced to the finish)
+
+## World Tour (2.2.0)
+- Brief: docs/URBAN_SKATING_BRIEF.md. Track data and validator: `js/tracks.js` (pure JS, runs in Node). Living docs: DEVELOPMENT_PROGRESS.md, TRACK_DESIGN_BIBLE.md, QUALITY_SCORECARD.md, BUG_TRACKER.md, PERFORMANCE_REPORT.md, NEXT_ACTIONS.md.
+- The owner has given standing permission to merge, push and refresh the smudgeman.com/jazda copy for each milestone that passes all tests.
