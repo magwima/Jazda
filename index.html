@@ -2,6 +2,29 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jazda! Polish Streets</title>
 <script>
+/* The game's home is smudgeman.com/jazda. The old GitHub Pages address forwards there and brings the player's
+   save along in the link (saves are stored per website, so they wouldn't follow otherwise). On arrival the save is
+   used only if this browser has none here yet; otherwise it's kept aside as a backup and the local save wins. */
+(function () {
+  var KEY = "polish-streets-save", HOME = "https://smudgeman.com/jazda/";
+  try {
+    if (/\.github\.io$/i.test(location.hostname)) {
+      var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) {}
+      var carry = raw ? "#jazda-save=" + btoa(unescape(encodeURIComponent(raw))) : "";
+      location.replace(HOME + location.search + carry);
+      return;
+    }
+    var m = /^#jazda-save=(.+)$/.exec(location.hash);
+    if (m) {
+      var inc = decodeURIComponent(escape(atob(m[1])));
+      JSON.parse(inc);   // only accept a readable save
+      if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, inc); else localStorage.setItem(KEY + "-from-github", inc);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  } catch (e) { /* a broken link never stops the game from loading */ }
+})();
+</script>
+<script>
 /* Three.js for the 3D view ships with the game (vendor/three), so 3D doesn't depend on a CDN being reachable.
    Opened straight from disk (file://), browsers refuse local modules, so it falls back to the CDN copy. */
 window.THREE_BASE = location.protocol === "file:" ? "https://cdn.jsdelivr.net/npm/three@0.160.0/" : new URL("vendor/three/", location.href).href;
@@ -438,7 +461,7 @@ const SITE_MODE = true;
 /* ---------------------------------------------------------------------
    CORE: constants, maths, seeded random
    --------------------------------------------------------------------- */
-const VERSION = "2.2.0";
+const VERSION = "2.2.1";
 const SAVE_KEY = "polish-streets-save";
 const SAVE_VERSION = 2;            // 2: campaign, mastery, new skills and cities (migrated from 1 by js/campaign.js)
 const JC = window.JazdaCampaign;   // campaign data, mission engine and progression rules

@@ -1,5 +1,8 @@
 # Release notes
 
+## 2.2.1 — New home address
+- The old GitHub Pages address (magwima.github.io/Jazda) now forwards to **smudgeman.com/jazda** and carries the player's save along, so progress isn't lost. If the browser already has a save at smudgeman.com, that one is kept and the GitHub one is stored alongside as a backup.
+
 ## 2.2.0 — World Tour
 A new mode with eight authored race tracks. Quick Race, Score Run and the Street Signals campaign are unchanged.
 
